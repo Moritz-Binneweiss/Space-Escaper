@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SpaceEscaper
@@ -10,6 +11,7 @@ namespace SpaceEscaper
     /// scene, so every text finds its language when it comes on.
     /// </summary>
     [DefaultExecutionOrder(-100)]
+    [NoAutoStaticsCleanup]
     public class LanguageManager : MonoBehaviour
     {
         [SerializeField] private LanguageCatalog m_catalog;

@@ -1,6 +1,6 @@
 # Space Escaper
 
-3-Lane Endless Runner für Android, Unity **6000.6.0f1**, URP 17.6.0.
+3-Lane Endless Runner für Android, Unity **6000.7.1f1** (6.7 LTS), URP 17.7.0.
 Ursprünglich 2020 in Unity 2019.4 gebaut und im Play Store veröffentlicht - aktuell
 ein Legacy-Projekt, das schrittweise modernisiert wird. Hobbyprojekt, kein Zeitdruck,
 Arbeit passiert in unregelmäßigen Sessions.
@@ -23,8 +23,7 @@ Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
   „Farbschemata“ unter „UI“), `Languages/LanguageManager.cs` und `UI/LocalizedText.cs`
   (Sprachen, siehe „Sprachen“ unter „UI“).
 - `Space-Escaper/Assets/Tests/` - EditMode-Tests in `EditMode/`, die PlayMode-Tests in
-  `PlayMode/`, siehe „Tests“. Dort liegt auch `TestFrameworkFix`, siehe „Play Mode
-  ohne Domain Reload“ unter „Unity-Besonderheiten“.
+  `PlayMode/`, siehe „Tests“.
 - `Space-Escaper/Assets/Editor/` - das Test-Menü im Editor, siehe „Tests“.
 - `Space-Escaper/Assets/Scenes/Game.unity` - **die einzige Szene**. Menü, Hangar/Shop
   und Gameplay laufen alle darin; "Quit" lädt die Szene komplett neu.
@@ -63,9 +62,10 @@ clean and scalable game code“ (Unity-6-Ausgabe, 2025, PDF über
 unity.com/resources/c-sharp-style-guide-unity-6). Wo er die Wahl lässt, gilt hier:
 
 - **Namespace** `SpaceEscaper` für alle Skripte. In `unity command script eval` deshalb
-  `SpaceEscaper.GameManager` usw. schreiben. Veraltete APIs lehnt `script eval` als
-  Fehler ab, in Unity 6.6 etwa `FindObjectsByType` mit `FindObjectsSortMode` und
-  `GetInstanceID`.
+  `SpaceEscaper.GameManager` usw. schreiben. Veraltete APIs meldet
+  `script eval` seit dem Update auf Unity 6.7 nur noch als Warnung, etwa
+  `FindObjectsByType` mit `FindObjectsSortMode`. Was Unity schon gesperrt hat, etwa
+  `GetInstanceID` (jetzt `GetEntityId`), kompiliert nicht.
 - **Namen:** private Felder `m_camelCase`, private statische Felder `s_camelCase`,
   Konstanten `k_PascalCase`, Typen, Methoden und Properties PascalCase, lokale
   Variablen und Parameter camelCase. Booleans beginnen mit einem Verb
@@ -98,7 +98,12 @@ unity.com/resources/c-sharp-style-guide-unity-6). Wo er die Wahl lässt, gilt hi
   in Komponenten vor `Awake`. Die ruft Unity beim Start des Play Mode als Erstes auf,
   vor dem Laden der Szene. Konstanten und `static readonly`-Werte bleiben, wie sie
   sind, eine `static readonly`-Liste wird geleert (`SpinManager`). Ein neues
-  statisches Feld gehört mit hinein, sonst meldet es `StaticFieldTests`.
+  statisches Feld gehört mit hinein, sonst meldet es `StaticFieldTests`. Unity 6.7 hat
+  dafür etwas Eigenes, `[AutoStaticsCleanup]`, und warnt vor jedem statischen Feld ohne
+  dieses oder das Gegenstück (UAL0010, UAL0013). Unsere Klassen räumen selbst auf und
+  tragen deshalb seit v1.7.0 `[NoAutoStaticsCleanup]` aus
+  `Unity.Scripting.LifecycleManagement`. Eine neue Klasse mit statischen Feldern bekommt
+  beides, die Methode und das Attribut.
 - **Kommentare** erklären das Warum, nicht das Was. `/// <summary>` nur an
   öffentlichen Membern, wo der Name nicht reicht, `[Tooltip]` statt Kommentar an
   serialisierten Feldern. Kein auskommentierter Code, keine `#region`, keine
@@ -134,7 +139,7 @@ unity.com/resources/c-sharp-style-guide-unity-6). Wo er die Wahl lässt, gilt hi
 
 ## Tests
 
-Seit v1.4.7 gibt es EditMode-Tests mit dem Unity Test Framework (1.8.0, im
+Seit v1.4.7 gibt es EditMode-Tests mit dem Unity Test Framework (1.9.0, im
 Manifest als direkte Abhängigkeit). Sie liegen in `Assets/Tests/EditMode/` und
 prüfen die Regeln des Spielstands ohne Szene: Neuinstallation, älterer Spielstand,
 unbekanntes Schiff, Kauf, Münzen nach einem Revive, Highscore, Audio-Einstellungen
@@ -308,7 +313,7 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   elf PlayMode-Tests rund 45 s, also
   vor Commits, die Run, Tod, Revive, das Spawnen, die Achievements, die Farbschemata, die
   Übergänge oder den Hangar ändern. Meldet ein asynchroner
-  PlayMode-Lauf 0/0, greift der Umweg `TestFrameworkFix` nicht mehr (siehe „Play Mode
+  PlayMode-Lauf 0/0, ist der alte Fehler des Test Frameworks zurück (siehe „Play Mode
   ohne Domain Reload“ unter „Unity-Besonderheiten“). Die CLI legt eine
   `TestResults.xml` neben den Spielstand, die darf weg. Ist die offene Szene
   ungespeichert, fragt der Test Runner vorher per Dialog, ob er sie speichern soll.
@@ -935,7 +940,7 @@ bei 8.
   hat nichts gebrochen (geprüft: kein fehlendes Skript, alle 34 OnClick-Aufrufe
   finden ihre Methode).
 - **VS Code** (seit v1.4.11): Das Paket „Visual Studio Editor“
-  (`com.unity.ide.visualstudio`, 2.0.28) hängt VS Code an Unity. Es fehlte vom
+  (`com.unity.ide.visualstudio`, 2.0.31) hängt VS Code an Unity. Es fehlte vom
   Unity-6-Update am 17.01.2026 bis v1.4.10, so lange kannte VS Code die
   Unity-Typen nicht.
   - Unity schreibt nach Änderungen an Skripten oder Assemblies
@@ -959,7 +964,7 @@ bei 8.
     Version. Nach einem Update der Erweiterung stimmt er erst wieder, wenn Unity die
     Projektdateien neu schreibt.
 - **Unity-CLI:** Sie steuert den laufenden Editor über das Paket `com.unity.pipeline` im
-  Manifest, seit v1.5.1 in Version 1.0.0. Meldet die CLI, dass das Paket veraltet ist,
+  Manifest, seit v1.7.0 in Version 1.2.0. Meldet die CLI, dass das Paket veraltet ist,
   hebt `unity pipeline upgrade` es an. Das ändert Manifest und Lock-Datei und gehört in
   einen eigenen Commit. Unity übernimmt es erst nach `unity command package resolve` oder
   wenn sein Fenster den Fokus bekommt. Seit 1.0.0 stehen die Befehle in Gruppen
@@ -968,7 +973,38 @@ bei 8.
   `--help` dahinter die Parameter. `script eval` gibt den Rückgabewert direkt zurück,
   ein Fehler endet mit Exit-Code 6. Den Play Mode starten und beenden
   `unity command editor.playmode start` und `stop`, ob er läuft, zeigt `editor status`
-  (`playMode`).
+  (`playMode`). Sind zwei Editoren offen, nennt `--project-path <Projektordner>` den
+  gemeinten, sonst antwortet der, in dessen Projekt das Terminal steht. Ein einzelnes
+  Paket ändert `unity command package add --name <Paket>@<Version> --confirm true`. Kam
+  `--wait true` dazu, blieb es bei einer Probe ohne Änderung (gesehen mit der CLI 1.4.0).
+- **Unity aktualisieren:** ab v1.7.0 immer mal wieder zwischendurch (Entscheidung
+  24.12.2026), auf die Version, die Unity empfiehlt (derzeit die LTS), mit allen Paketen
+  in einem eigenen Commit. Zuletzt in v1.7.0 von 6000.6.0f1 auf 6000.7.1f1.
+  - **Erst in einer Kopie proben:** ein `git worktree` außerhalb des Projekts, dort mit der
+    neuen Version importieren und testen. Der Pfad muss kurz sein, ab 260 Zeichen scheitern
+    die Pakete, `subst` gibt einem tiefen Ordner einen eigenen Laufwerksbuchstaben. Nur den
+    Spielstand teilt sich die Kopie mit dem echten Projekt. Ist dessen Editor zu, kommen
+    genau die geprüften Dateien hinein.
+  - **Vergleichen:** alle serialisierten Werte vorher und nachher, alle Tests, Bilder aller
+    Screens, Warnungen in Konsole und Import-Log. In v1.7.0 waren von 329.510 Werten nur
+    Versionsnummern, das iOS-Minimum und 8 Eckpunkte in `Vagor.blend` anders, das Spiel
+    nutzt dort den FBX-Export. Crash-Stelle, Draw Calls und Dreiecke blieben gleich.
+  - **Zu alte Formate** meldet Unity beim Import („below the supported minimum“). In v1.7.0
+    waren es 10 Dateien: Audio-, Physik- und 2D-Physik-Einstellungen und 7 Texturen der
+    Explosion, Unity hat sie im heutigen Format neu geschrieben.
+  - **Neue Dateien in `ProjectSettings/`** gehören ins Repo. `PackageManager.policy` legt
+    seit 6.7 fest, welchen Paketen das Projekt vertraut, Unity will sie ausdrücklich dort.
+- **Diagnosedaten bleiben aus.** Unity 6.7 sammelt sie in Projekten mit Unity Cloud von
+  selbst, das Update hatte sie hier eingeschaltet. Der Schalter „Diagnostic Data
+  Collection“ gehört zum Build-Profil, der des Android-Profils liegt nur in `Library/`:
+  Nach einem frischen Clone oder ohne `Library/` ist er wieder an und muss vor dem ersten
+  Build aus (Build Profiles oder `EngineDiagnosticsSettings.enabled = false`). Für v2.0
+  braucht es ein Build-Profil im Repo, in dem er aus ist.
+- **Compile API Level** (Player Settings, neu in 6.7): gegen welche Android-Version Unity
+  baut, getrennt vom Target API Level. Das Update hat es auf das Ziel gesetzt, 29. Ob ein
+  Android-Build damit durchläuft, ist noch nicht geprüft, installiert sind die SDK-Plattformen
+  34, 36 und 37. Scheitert er daran, hilft „Automatic (Highest Installed)“, der Standard in
+  neuen Projekten.
 - **Play Mode ohne Domain Reload** (seit v1.5.0): Project Settings > Editor, „When
   entering Play Mode“ steht auf „Reload Scene only“ (`m_EnterPlayModeOptions: 1` in
   `ProjectSettings/EditorSettings.asset`). Beim Start des Play Mode lädt Unity nur die
@@ -988,16 +1024,11 @@ bei 8.
     `EditorApplication.playModeStateChanged`: `EnteredPlayMode` kommt im ersten Frame,
     nach den `Awake` der Szene. So setzt das Test-Menü den Haken „Invincible“, bis
     v1.4.13 tat es das im statischen Konstruktor.
-  - **Fehler im Test Framework 1.8.0** (neueste Version, Oktober 2026): Ohne Domain
-    Reload laufen PlayMode-Tests nur einmal pro Kompilieren, jeder weitere Lauf findet
-    keinen Test und meldet 0 von 0, auch im Test-Runner-Fenster.
-    `PlayerTestAssemblyProvider` hält die geladenen Test-Assemblies in einer
-    statischen Liste und leert sie beim Start des Play Mode, lädt aber nur nach,
-    solange es gar keine Liste gibt. `Tests/PlayMode/TestFrameworkFix.cs` verwirft die
-    Liste beim Start jedes Play Mode wie ein Domain Reload und warnt in der Konsole,
-    wenn es das Feld nicht mehr findet. Gefunden in v1.5.0, als schon der zweite
-    `RunTests`-Lauf hintereinander 0 von 0 meldete, mit dem Umweg liefen fünf
-    hintereinander grün. Behebt Unity den Fehler, kommt die Datei weg.
+  - **Test Framework mindestens 1.9.0:** In 1.8.0 fanden PlayMode-Tests ohne Domain Reload
+    nur im ersten Lauf nach dem Kompilieren ihre Tests, jeder weitere meldete 0 von 0. Unity
+    hat das in 1.9.0 behoben (`PlayerTestAssemblyProvider` verwirft seine Liste jetzt beim
+    Start des Play Mode), unser Umweg `TestFrameworkFix.cs` ist seit v1.7.0 weg. Geprüft mit
+    zwei Läufen hintereinander, beide fanden alle Tests.
   - Mit Domain Reload läuft der Code genauso, die Einstellung lässt sich jederzeit
     zurückstellen.
 - **UI-Texte bleiben auch skaliert scharf,** seit sie TextMesh Pro sind (v1.5.1,
@@ -1036,11 +1067,12 @@ bei 8.
   - Der Floating Origin ruft `Physics.SyncTransforms()` trotzdem selbst auf und
     funktioniert auch mit aus. Neu prüfen, falls pro Frame viele Physik-Abfragen
     zwischen bewegten Collidern dazukommen.
-  - **Physik-Einstellungen per Text ändern:** `ProjectSettings/DynamicsManager.asset`
-    steht noch im alten Format (`serializedVersion: 3`, ohne die meisten heutigen
-    Felder). Über das Physik-Fenster gespeichert, schriebe Unity die Datei komplett
-    neu. Nach einer Änderung übernimmt Unity den Wert mit `AssetDatabase.Refresh()`,
-    ohne Neustart.
+  - Unity führt die Einstellung als veraltet (`Physics.autoSyncTransforms`, auch schon in
+    6.6), in 6.7 wirkt sie noch (geprüft in v1.7.0). Fällt sie weg, muss der Code selbst
+    abgleichen, vor allem dort, wo er Positionen direkt setzt.
+  - **Physik-Einstellungen** stehen in `ProjectSettings/DynamicsManager.asset`, seit v1.7.0
+    im heutigen Format (`serializedVersion: 24` statt 3, mit denselben Werten). Eine
+    Änderung per Text übernimmt Unity mit `AssetDatabase.Refresh()`, ohne Neustart.
 - **Spiellogik an die Zeit binden, nicht an Frames:** Bewegung mit
   `Time.deltaTime`, Abläufe mit `Time.time`. Vorsicht bei Glättungen, die pro
   Frame den Anteil `k × Time.deltaTime` der Reststrecke schließen: Sie hängen
@@ -1134,7 +1166,7 @@ bei 8.
   APK liegt, ist nur der Ersatz für Android vor 8 und wird nie angezeigt. Ein echtes
   adaptives Icon mit getrennten Ebenen kommt mit dem neuen Branding (v1.9.2).
 - **Grafik-API auf Android:** nur OpenGL ES 3 (Player Settings, „Auto Graphics API“
-  aus). Unity 6.6 setzt dabei immer ES 3.1 voraus, der Haken „Require ES3.1“ wirkt
+  aus). Unity setzt dabei seit 6.6 immer ES 3.1 voraus, der Haken „Require ES3.1“ wirkt
   nicht mehr (`PlayerSettings.openGLRequireES31` liefert fest `true`, egal was in
   `ProjectSettings.asset` steht). „Require ES3.1+AEP“ ist seit v1.4.12 aus: Das
   Android Extension Pack bringt Geometrie- und Tessellation-Shader, kein Shader im
@@ -2225,9 +2257,10 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
 ## Eingabe (Input System)
 
 Seit Oktober 2026 (v1.4.2) läuft alle Eingabe über das **Input System Package**
-(`com.unity.inputsystem` 1.20.1). Active Input Handling steht auf „Input System
-Package (New)" (`activeInputHandler: 1`), der alte Input Manager ist aus. Diese
-Einstellung zu ändern erfordert einen Editor-Neustart.
+(`com.unity.inputsystem` 6.7.0, seit Unity 6.7 ein Core-Paket, seine Version gehört also
+zum Editor). Active Input Handling steht auf „Input System Package (New)"
+(`activeInputHandler: 1`), der alte Input Manager ist aus. Diese Einstellung zu ändern
+erfordert einen Editor-Neustart.
 
 - **Kein `UnityEngine.Input` mehr verwenden** (`Input.GetMouseButton`, `Input.touches`,
   `Input.GetKey` …). Das kompiliert weiterhin, wirft zur Laufzeit aber eine
@@ -2476,9 +2509,10 @@ neben den fertigen Sounds (Entscheidung Oktober 2026).
 ## Render Pipeline: URP
 
 Das Projekt lief bis September 2026 auf der Built-in Render Pipeline und wurde auf
-**URP 17.6.0** umgestellt. Die Migration ist abgeschlossen: URP Asset liegt unter
-`Assets/Settings/UniversalRenderPipeline.asset` (Renderer: `UniversalRenderer.asset`)
-und ist in Project Settings > Graphics zugewiesen, alle Materialien sind konvertiert.
+**URP** umgestellt (seit v1.7.0 Version 17.7.0). Die Migration ist abgeschlossen: Das URP
+Asset liegt unter `Assets/Settings/UniversalRenderPipeline.asset` (Renderer:
+`UniversalRenderer.asset`) und ist in Project Settings > Graphics zugewiesen, alle
+Materialien sind konvertiert.
 
 **Eine Qualitätsstufe, „Mobile“** (seit v1.4.12). Bis dahin gab es die sechs Stufen
 aus Unitys Vorlage für die Built-in Pipeline, „Fastest“ bis „Fantastic“. Genutzt hat
@@ -2700,9 +2734,8 @@ wieder unkomprimiert.
   Debris an den zufällig gespawnten Hindernissen ab, und die Bilder weichen auch ohne
   Änderung ab.
 
-**`.meta` im alten Format** (Stand v1.4.12 noch 45 von 161 Texturen: 38 mit
-`serializedVersion: 11`, darunter Schiffe, Münze und Asteroiden, und 7 aus
-`Effects/EffectExamples` mit 4 und 5) per Text ändern wie Prefabs (siehe
+**`.meta` im alten Format** (Stand v1.7.0 noch 38 Texturen mit `serializedVersion: 11`,
+darunter Schiffe, Münze und Asteroiden) per Text ändern wie Prefabs (siehe
 „Code-Stil“): Über den Importer gespeichert, schreibt Unity die ganze Datei im neuen
 Format, rund 60 Zeilen Diff ohne inhaltliche Änderung. Die Max-Size steht im Eintrag
 `DefaultTexturePlatform` (die gleichnamige Zeile weiter oben zieht Unity nicht mehr

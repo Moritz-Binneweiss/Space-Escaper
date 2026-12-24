@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,6 +7,7 @@ namespace SpaceEscaper
     /// <summary>
     /// Turns touch, mouse and keys into taps, double taps and swipes, once per frame.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class MobileInput : MonoBehaviour
     {
         // In millimeters, so a swipe takes the same finger travel on every screen.

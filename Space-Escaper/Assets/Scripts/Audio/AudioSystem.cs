@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
@@ -17,6 +18,7 @@ namespace SpaceEscaper
     /// Adding a sound to the game means adding one slot to AudioBank, not two
     /// fields here.
     /// </remarks>
+    [NoAutoStaticsCleanup]
     public class AudioSystem : MonoBehaviour
     {
         // Which track the game currently wants to hear. Remembered so a style

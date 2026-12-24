@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +11,7 @@ namespace SpaceEscaper
     /// shows how far the highscore is and says when the run beats it, and an achievement the run unlocks pops up
     /// under it for a moment. The first run after the app starts shows how to change lanes.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class GameMenuScreen : MonoBehaviour
     {
         private const float k_PopupDuration = 2.5f;

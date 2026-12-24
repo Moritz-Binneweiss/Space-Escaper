@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SpaceEscaper
@@ -9,6 +10,7 @@ namespace SpaceEscaper
     /// distance. Floats lose precision far from the origin, and a run has no end. Everything
     /// moves by the same offset in the same frame, so the picture stays the same.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class FloatingOrigin : MonoBehaviour
     {
         [Tooltip("How far the ship flies from the origin before it and the world move back by this distance.")]

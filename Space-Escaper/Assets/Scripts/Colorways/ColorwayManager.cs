@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SpaceEscaper
@@ -9,6 +10,7 @@ namespace SpaceEscaper
     /// wakes before the rest of the scene, so every screen finds the colorway when it comes on.
     /// </summary>
     [DefaultExecutionOrder(-100)]
+    [NoAutoStaticsCleanup]
     public class ColorwayManager : MonoBehaviour
     {
         [SerializeField] private ColorwayCatalog m_catalog;

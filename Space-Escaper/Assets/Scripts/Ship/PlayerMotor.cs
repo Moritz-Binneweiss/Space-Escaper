@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SpaceEscaper
@@ -5,6 +6,7 @@ namespace SpaceEscaper
     /// <summary>
     /// Flies the ship forward, switches lanes on swipes and crashes it into obstacles.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class PlayerMotor : MonoBehaviour
     {
         private const string k_ObstacleTag = "Obstacle";

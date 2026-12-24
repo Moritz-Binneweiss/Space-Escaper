@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SpaceEscaper
@@ -7,6 +8,7 @@ namespace SpaceEscaper
     /// <summary>
     /// A coin on the track, collected when the ship flies through it.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class Coin : MonoBehaviour
     {
         private const string k_PlayerTag = "Player";
