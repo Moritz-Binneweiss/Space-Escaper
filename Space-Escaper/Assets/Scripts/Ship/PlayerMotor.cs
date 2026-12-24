@@ -24,12 +24,13 @@ namespace SpaceEscaper
         private const float k_SpeedIncreaseInterval = 5f;
         private const float k_SpeedIncreaseAmount = 0.2f;
 
-        // The explosion emits for at most 2 s, and its embers and smoke live up to 2 s.
-        private const float k_ExplosionLifetime = 4f;
+        // The last embers and pieces of the wreck are gone after 2.8 s.
+        private const float k_ExplosionLifetime = 3f;
 
         [SerializeField] private GameObject m_explosionVfx;
 
         private CharacterController m_controller;
+        private PlayerShip m_playerShip;
         private int m_desiredLane = k_MiddleLane;
         private float m_speed;
         private float m_timeSinceSpeedIncrease;
@@ -66,6 +67,7 @@ namespace SpaceEscaper
         {
             m_speed = k_StartSpeed;
             m_controller = GetComponent<CharacterController>();
+            m_playerShip = GetComponent<PlayerShip>();
         }
 
         private void Update()
@@ -146,6 +148,11 @@ namespace SpaceEscaper
         {
             GameManager.Instance.HandleDeath();
             GameObject explosion = Instantiate(m_explosionVfx, transform.position, Quaternion.identity);
+            if (explosion.TryGetComponent(out ShipWreck wreck))
+            {
+                wreck.ShowShip(m_playerShip.Ship);
+            }
+
             Destroy(explosion, k_ExplosionLifetime);
             AudioSystem.Instance.PlayExplosion();
         }

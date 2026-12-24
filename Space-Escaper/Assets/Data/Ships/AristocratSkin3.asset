@@ -18,3 +18,6 @@ MonoBehaviour:
   m_model: {fileID: 6490562434405623696, guid: a5e0dfd90bbb49d4395b251236c68672, type: 3}
   m_hangarScale: {x: 0.085, y: 0.085, z: 0.085}
   m_engineFlame: {fileID: 2882104008978686576, guid: ec8646348949d824eb2ca8ad28a87109, type: 3}
+  m_hullColor: {r: 0.27058825, g: 0.3529412, b: 0.39215687, a: 1}
+  m_stripeColor: {r: 1, g: 0.7921569, b: 0.15686275, a: 1}
+  m_tornWing: {fileID: 6803087334858734050, guid: 38a079fa6cccfb84c9f63865024bdb04, type: 3}

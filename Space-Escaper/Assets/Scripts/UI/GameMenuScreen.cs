@@ -73,10 +73,13 @@ namespace SpaceEscaper
 
         internal TMP_Text AchievementTitleText => m_achievementTitleText;
 
+        // For tests, which check that the hint leaves with the crash.
+        internal GameObject SwipeHint => m_swipeHint;
+
         // The editor starts Play Mode without a domain reload, so static fields would keep their
-        // values from the last one.
+        // values from the last one. Tests call it for a run like the first one after the app starts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStaticState()
+        internal static void ResetStaticState()
         {
             s_hasShownSwipeHint = false;
         }
@@ -150,9 +153,15 @@ namespace SpaceEscaper
             m_achievementRewardText.ShowNumbers(achievement.Reward);
         }
 
-        // Only what unlocks while the screen is up. What the crash unlocks comes with the death screen, on its card.
+        // Only what unlocks during the run. The screen is still up when the ship crashes, but what the crash unlocks
+        // comes with the death screen, on its card.
         private void AchievementTracker_Unlocked(IReadOnlyList<AchievementData> achievements)
         {
+            if (m_gameManager.State != GameState.Run)
+            {
+                return;
+            }
+
             for (int i = 0; i < achievements.Count; i++)
             {
                 m_achievementsToShow.Add(achievements[i]);
@@ -243,7 +252,8 @@ namespace SpaceEscaper
             }
         }
 
-        // Done after the first swipe, which shows the player has found out.
+        // Done after the first swipe, which shows the player has found out, and after a crash, as it would lie over the
+        // explosion.
         private void HideSwipeHint()
         {
             if (!m_swipeHintDrop.IsShown)
@@ -252,7 +262,8 @@ namespace SpaceEscaper
             }
 
             MobileInput input = MobileInput.Instance;
-            if (Time.time >= m_swipeHintEndTime || input.HasSwipedLeft || input.HasSwipedRight)
+            bool isOver = Time.time >= m_swipeHintEndTime || m_gameManager.State == GameState.Dead;
+            if (isOver || input.HasSwipedLeft || input.HasSwipedRight)
             {
                 m_swipeHintDrop.Leave();
             }

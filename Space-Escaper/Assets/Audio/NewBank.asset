@@ -17,7 +17,7 @@ MonoBehaviour:
   m_gameMusic: {fileID: 8300000, guid: efa6ab5cf74dc9a4685c9ebb2359e848, type: 3}
   m_buttonClick: {fileID: 8300000, guid: 2366767586f46f04381ca470814ed770, type: 3}
   m_coinPickup: {fileID: 8300000, guid: 8fb55d181b7572d42a843cc852f187a2, type: 3}
-  m_explosion: {fileID: 0}
+  m_explosion: {fileID: 8300000, guid: 429594bab99bd9d4aaf6c9716f496cf2, type: 3}
   m_engine: {fileID: 0}
   m_shipSelect: {fileID: 8300000, guid: 294a79ebaa550544c8143917436cc708, type: 3}
   m_shipDeselect: {fileID: 8300000, guid: c762d30c32ffd054b99af6a96cce2ba5, type: 3}

@@ -140,7 +140,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] Remaster effects
 - [ ] Restore the explosion distortion effect lost in the URP switch
 - 🔊 New sounds for:
-  - [ ] Explosion
+  - [x] Explosion
   - [ ] Button Press
   - [ ] Coin collected
   - [ ] Select Spaceship

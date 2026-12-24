@@ -31,6 +31,10 @@ namespace SpaceEscaper.Tests
         private const float k_MaxTimeToChangeScreens = 5f;
         private const float k_MaxTimeToReload = 5f;
 
+        // The death screen comes 0.6 s after the crash, so the explosion shows first.
+        private const float k_MinTimeBeforeDeathScreen = 0.5f;
+        private const float k_MaxTimeBeforeDeathScreen = 0.8f;
+
         // The curtain closes in 0.2 s and moves on by at most 1/30 s per frame, so a frame before it is closed it
         // covers at least 0.86.
         private const float k_NearlyClosed = 0.5f;
@@ -66,6 +70,14 @@ namespace SpaceEscaper.Tests
 
         // Far enough ahead of the ship to be collected a good while before the first obstacle.
         private const float k_CoinDistance = 15f;
+
+        // Not the starter ship, as the explosion has the wings of its family by itself.
+        private const string k_OtherShipId = "VagorSkin2";
+        private const string k_HullColorProperty = "_HullColor";
+
+        // The ship crashes into an obstacle this far ahead about a second after the start.
+        private const string k_ObstacleTag = "Obstacle";
+        private const float k_ObstacleDistance = 15f;
 
         // A popup of the run drops in from 14 units above its place in 0.5 s.
         private const float k_DropDuration = 0.5f;
@@ -168,7 +180,8 @@ namespace SpaceEscaper.Tests
             AudioListener.volume = m_listenerVolume;
         }
 
-        // Start, crash and revive through the buttons of the game. The death screen shows the
+        // Start, crash and revive through the buttons of the game. The explosion shows first, with the
+        // screen of the run still up but taking no more taps. The death screen shows the
         // distance and the time flown and the beaten highscore, whose badge drops in after the
         // screen like the card of the first flight, the score stands still there,
         // and the revive must not crash the ship again: the obstacle that killed it is only
@@ -220,6 +233,18 @@ namespace SpaceEscaper.Tests
             float flightTime = Time.time - startTime;
             TestContext.WriteLine($"Crashed at z = {crashPlace:0.0} after {flightTime:0.0} s, "
                 + $"the world moved back {m_shiftCount} times");
+            Assert.That(deathMenu.gameObject.activeSelf, Is.False, "The death screen comes with the crash");
+            Assert.That(pauseButton.gameObject.activeInHierarchy, Is.True, "The screen of the run goes with the crash");
+            AssertTapMisses(pauseButton, "The screen of the run takes taps after the crash");
+            float crashTime = Time.time;
+            while (!deathMenu.gameObject.activeSelf)
+            {
+                Assert.That(Time.time - crashTime, Is.LessThan(k_MaxTimeBeforeDeathScreen), "No death screen");
+                yield return null;
+            }
+
+            Assert.That(Time.time - crashTime, Is.GreaterThan(k_MinTimeBeforeDeathScreen),
+                "The death screen comes before the explosion has shown");
             Assert.That(reviveButton.gameObject.activeInHierarchy, Is.True, "No death menu with the revive button");
             AssertDeathIsSaved();
             Assert.That(runScore.Distance, Is.EqualTo(crashPlace - startPlace).Within(k_DistanceTolerance),
@@ -270,6 +295,89 @@ namespace SpaceEscaper.Tests
                 "The world did not move back after the revive");
         }
 
+        // A revive while the explosion shows calls the death screen off: the run goes on with its
+        // own screen, which takes taps again, and the death screen does not come late.
+        [UnityTest]
+        public IEnumerator AReviveBeforeTheDeathScreenCallsItOff()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            GameMenuScreen gameMenu = FindScreen<GameMenuScreen>();
+            DeathMenuScreen deathMenu = FindScreen<DeathMenuScreen>();
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            yield return WaitForScreens();
+            GameManager.Instance.HandleDeath();
+            yield return null;
+            Assert.That(GameManager.Instance.State, Is.EqualTo(GameState.Dead));
+            GameManager.Instance.RequestRevive();
+            AssertAtRest(gameMenu);
+
+            float reviveTime = Time.time;
+            while (Time.time - reviveTime < k_MaxTimeBeforeDeathScreen)
+            {
+                Assert.That(deathMenu.gameObject.activeSelf, Is.False, "The death screen comes after the revive");
+                yield return NextFrame();
+            }
+
+            AssertAtRest(gameMenu);
+        }
+
+        // The first run after the app starts shows how to change lanes, over the place where the ship flies. There it
+        // would cover the explosion, so it leaves with the crash.
+        [UnityTest]
+        public IEnumerator TheSwipeHintLeavesWithTheCrash()
+        {
+            GameMenuScreen.ResetStaticState();
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            GameMenuScreen gameMenu = FindScreen<GameMenuScreen>();
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            yield return WaitForScreens();
+            Assert.That(gameMenu.SwipeHint.activeSelf, Is.True, "The first run does not show how to change lanes");
+            GameManager.Instance.HandleDeath();
+            yield return WaitForScreens();
+            Assert.That(gameMenu.SwipeHint.activeSelf, Is.False, "The hint stays over the explosion");
+        }
+
+        // The wreck in the explosion has the paint and the wings of the ship that crashed. An obstacle in the way of
+        // the ship saves the flight to the first one on the track.
+        [UnityTest]
+        public IEnumerator TheWreckIsTheOneOfTheFlownShip()
+        {
+            SaveSystem.Data.SelectShip(k_OtherShipId);
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            PlayerShip playerShip = Object.FindAnyObjectByType<PlayerShip>();
+            Assert.That(playerShip.Ship.Id, Is.EqualTo(k_OtherShipId), "The ship of the save does not fly");
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            GameObject obstacle = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            obstacle.tag = k_ObstacleTag;
+            obstacle.transform.position = playerShip.transform.position + Vector3.forward * k_ObstacleDistance;
+            yield return FlyUntilCrash();
+
+            ShipWreck wreck = Object.FindAnyObjectByType<ShipWreck>();
+            Assert.That(wreck, Is.Not.Null, "The crash left no wreck");
+            ParticleSystemRenderer wings = null;
+            foreach (ParticleSystemRenderer piece in wreck.GetComponentsInChildren<ParticleSystemRenderer>())
+            {
+                if (piece.mesh == playerShip.Ship.TornWing)
+                {
+                    wings = piece;
+                }
+            }
+
+            Assert.That(wings, Is.Not.Null, "The wreck has the wings of another ship");
+            MaterialPropertyBlock paint = new MaterialPropertyBlock();
+            wings.GetPropertyBlock(paint);
+            Assert.That(GetColorDifference(paint.GetColor(k_HullColorProperty), playerShip.Ship.HullColor),
+                Is.LessThan(k_ColorTolerance), "The wreck has the paint of another ship");
+        }
+
         // Play again and the hangar on the death screen reload the scene, like the way back to
         // the main menu, and go on from there right away.
         [UnityTest]
@@ -307,7 +415,8 @@ namespace SpaceEscaper.Tests
 
         // A save with two crashes, so the first run unlocks two achievements: the first flight as it starts and the
         // third crash as it ends. Their rewards wait on the medal in the main menu and at the top of the achievements
-        // screen, and each is paid out once.
+        // screen, and each is paid out once. What the crash unlocks shows only on the card of the death screen, not as
+        // a popup of the run, whose screen is still up then.
         [UnityTest]
         public IEnumerator RewardsWaitOnTheMedalUntilTheyAreClaimed()
         {
@@ -321,6 +430,8 @@ namespace SpaceEscaper.Tests
             Assert.That(mainMenu.RewardsBadge.activeSelf, Is.False, "A save without achievements has rewards to claim");
             yield return Tap(mainMenu.StartButton);
             yield return FlyUntilCrash();
+            Assert.That(FindScreen<GameMenuScreen>().AchievementPopup.activeSelf, Is.False,
+                "What the crash unlocked pops up in the run");
             DeathMenuScreen deathMenu = FindScreen<DeathMenuScreen>();
             Assert.That(deathMenu.UnlockedTitleText.text, Is.EqualTo(FindAchievement(k_FirstFlightId).Title),
                 "The card does not show the first achievement of the run");
@@ -436,6 +547,7 @@ namespace SpaceEscaper.Tests
             Assert.That(isCoinChecked, Is.True, "The ship did not collect the coin in its way");
             Assert.That(hasRisenOut, Is.True, "The first flight does not rise out of sight");
             Assert.That(hasCoinsPoppedUp, Is.True, "The coins did not pop up after the first flight");
+            yield return WaitForScreens();
             DeathMenuScreen deathMenu = FindScreen<DeathMenuScreen>();
             Assert.That(deathMenu.UnlockedTitleText.text, Is.EqualTo(FindAchievement(k_FirstFlightId).Title),
                 "The card does not show the first achievement of the run");
@@ -912,8 +1024,7 @@ namespace SpaceEscaper.Tests
                 $"{screen.name} is out of its place");
         }
 
-        // Straight down the middle lane until the next obstacle. The death screen takes taps once it has been drawn,
-        // a frame later.
+        // Straight down the middle lane until the next obstacle, then until the death screen has come.
         private IEnumerator FlyUntilCrash()
         {
             m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
@@ -924,7 +1035,7 @@ namespace SpaceEscaper.Tests
                 yield return NextFrame();
             }
 
-            yield return null;
+            yield return WaitForScreens();
         }
 
         // Every element with a role on a screen that is on shows it in the colorway, a glow with the image of its

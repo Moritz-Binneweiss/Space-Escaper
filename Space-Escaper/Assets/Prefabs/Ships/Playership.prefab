@@ -95,7 +95,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 172c52e0e115f5a4f91b36ff85c28f89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_explosionVfx: {fileID: 1121192042590650, guid: e1b08032bec16ba4eb1ae23cbd572664,
+  m_explosionVfx: {fileID: 6150916659878982096, guid: 6b2e66f957ebded40b8b48a5ca494a8c,
     type: 3}
 --- !u!114 &2342508419539742620
 MonoBehaviour:

@@ -9,6 +9,9 @@ namespace SpaceEscaper.Tests
     {
         private const string k_CatalogPath = "Assets/Data/Ships/ShipCatalog.asset";
 
+        // Between hull and stripes, in the channel where they differ most.
+        private const float k_MinPaintDifference = 0.2f;
+
         private ShipCatalog m_catalog;
 
         [SetUp]
@@ -90,6 +93,44 @@ namespace SpaceEscaper.Tests
             {
                 Assert.That(ship.EngineFlame, Is.Not.Null, ship.name);
                 Assert.That(ship.EngineFlame.GetComponentInChildren<ParticleSystem>(), Is.Not.Null, ship.name);
+            }
+        }
+
+        // The wreck after a crash has the paint of the ship. Stripes like the hull would not show on it, and two ships
+        // with the same paint are most likely a copy that kept its colors.
+        [Test]
+        public void EveryShipHasPaintOfItsOwn()
+        {
+            HashSet<(Color, Color)> paints = new HashSet<(Color, Color)>();
+            foreach (ShipData ship in m_catalog.Ships)
+            {
+                Color difference = ship.HullColor - ship.StripeColor;
+                float largest = Mathf.Max(Mathf.Abs(difference.r), Mathf.Abs(difference.g), Mathf.Abs(difference.b));
+
+                Assert.That(ship.HullColor.a, Is.EqualTo(1f), ship.name);
+                Assert.That(ship.StripeColor.a, Is.EqualTo(1f), ship.name);
+                Assert.That(largest, Is.GreaterThan(k_MinPaintDifference), ship.name + " hides its stripes.");
+                Assert.That(paints.Add((ship.HullColor, ship.StripeColor)), Is.True,
+                    ship.name + " has the paint of another ship.");
+            }
+        }
+
+        [Test]
+        public void EveryFamilyHasATornWingOfItsOwn()
+        {
+            HashSet<Mesh> wings = new HashSet<Mesh>();
+            foreach (ShipFamily family in System.Enum.GetValues(typeof(ShipFamily)))
+            {
+                Mesh wing = m_catalog.GetFirstShipOfFamily(family).TornWing;
+
+                Assert.That(wing, Is.Not.Null, family.ToString());
+                Assert.That(wings.Add(wing), Is.True, family + " has the wing of another family.");
+            }
+
+            foreach (ShipData ship in m_catalog.Ships)
+            {
+                ShipData firstShip = m_catalog.GetFirstShipOfFamily(ship.Family);
+                Assert.That(ship.TornWing, Is.SameAs(firstShip.TornWing), ship.name);
             }
         }
 
