@@ -594,6 +594,12 @@ nur Ordner.
 - **Neue Assets** kommen in ihren Typ-Ordner und dort in die passende Gruppe,
   nicht lose in einen Typ-Ordner und nie in den Root von `Assets/`. Eine neue
   Gruppe bekommt in jedem Typ-Ordner, den sie braucht, denselben Namen.
+- **Neues aus dem Remaster liegt nach Jahr** (seit v1.7.0, Moritz, 24.12.2026: „fürs erste
+  erstmal überall dann so machen“): Neue Modelle, Materialien, Texturen, Prefabs und
+  Effekte kommen in ihrer Gruppe in einen Unterordner ihres Jahres, etwa
+  `Models/Ships/2026/` und `Textures/Ships/2026/`, wie die UI-Bilder. Das Alte bleibt, wo
+  es ist, der Classic Mode (v1.9.1) soll es zeigen. `Audio/` trennt dasselbe schon mit
+  `Classic/` und `New/`.
 - **Modellordner nur als Ganzes verschieben:** Die `.blend`-Quellen verlinken ihre
   Texturen relativ im eigenen Ordner (siehe „Benennung von Dateien und
   Objekten“), deshalb liegen sie in
@@ -994,6 +1000,17 @@ bei 8.
     Explosion, Unity hat sie im heutigen Format neu geschrieben.
   - **Neue Dateien in `ProjectSettings/`** gehören ins Repo. `PackageManager.policy` legt
     seit 6.7 fest, welchen Paketen das Projekt vertraut, Unity will sie ausdrücklich dort.
+  - **`Assets/TextMesh Pro/` zieht ein Update nicht nach,** der Ordner ist eine Kopie aus dem
+    Paket `com.unity.ugui` (`Package Resources/TMP Essential Resources.unitypackage`, ein
+    tar.gz mit einem Ordner pro GUID). Nach jedem Update vergleichen und nur die Shader
+    übernehmen, `TMP Settings.asset` und die Schrift bleiben unsere. In v1.7.0 waren drei
+    Shader-Dateien noch vom Januar 2026. Im Shader aller Schriften (`TMP_SDF-Mobile.shader`)
+    stand `#pragma enable_d3d11_debug_symbols`, und damit übersetzte Unity ihn auch für
+    OpenGL ES 3 viel umständlicher: Ohne die Zeile ist er 39 % kleiner, pro Pixel 5 statt 11
+    Anweisungen, und alle Schriften sehen bitgleich aus. Auf dem Handy ist das nicht
+    gemessen. Wer beim Vergleichen `LiberationSans SDF.asset` lädt, dem schreibt Unity die
+    Datei beim nächsten Speichern ins neue Format um, ohne inhaltliche Änderung. Dann den
+    Stand aus Git zurücklegen und neu importieren.
 - **Diagnosedaten bleiben aus.** Unity 6.7 sammelt sie in Projekten mit Unity Cloud von
   selbst, das Update hatte sie hier eingeschaltet. Der Schalter „Diagnostic Data
   Collection“ gehört zum Build-Profil, der des Android-Profils liegt nur in `Library/`:
@@ -2403,12 +2420,13 @@ Bank wechseln. Wichtig für die Erweiterung:
 - **Einen neuen Sound hinzufügen = ein Feld mit Property in `AudioBank.cs`**, dazu
   eine `Play…`-Methode im AudioSystem. Beide Banks bieten den Slot dann automatisch
   an. Nicht zurück zu Einzelfeldern im AudioSystem gehen.
-- Ein leerer Slot fällt automatisch auf die andere Bank zurück. `NewBank` enthält
-  aktuell nur die zwei neuen Musikstücke; alle SFX kommen deshalb noch aus Classic.
-  Das ist gewollt und kein Fehler. Die neuen SFX sind auf **v1.7.0** verschoben
-  (Art- und Sound-Remaster); v1.4.0 wurde ohne sie abgeschlossen. Seit v1.5.3 haben die
-  Banks einen Slot `AchievementUnlocked` für das Popup der Achievements im Run, in Classic
-  vorerst mit `ShipSelect` von 2020, in `NewBank` leer wie die übrigen SFX. Über Unity
+- Ein leerer Slot fällt automatisch auf die andere Bank zurück. `NewBank` enthält die
+  zwei neuen Musikstücke und seit Dezember 2026 fünf neue SFX (Button, Münze, Schiff
+  wählen, abwählen und kaufen), noch in Arbeit und mit Standard-Import. Explosion und
+  Motor kommen noch aus Classic. Das ist gewollt und kein Fehler, die neuen SFX gehören
+  zu **v1.7.0** (Art- und Sound-Remaster). Seit v1.5.3 haben die Banks einen Slot
+  `AchievementUnlocked` für das Popup der Achievements im Run, in Classic vorerst mit
+  `ShipSelect` von 2020, in `NewBank` leer wie Explosion und Motor. Über Unity
   gespeichert ändert eine Bank nur die Zeilen, die sich ändern, der alte Eintrag
   `Assembly-CSharp::AudioBank` bleibt stehen (geprüft in v1.5.3 an Kopien beider Banks).
 
@@ -2825,6 +2843,18 @@ Messbuild gemessen:
   localabstract:Unity-com.ANIMOGames.SpaceEscaper`, dann im Editor
   `ProfilerDriver.DirectIPConnect("127.0.0.1:34999")`. `adb` liegt im Android-SDK des
   Editors (`…/PlaybackEngines/AndroidPlayer/SDK/platform-tools/`).
+- **Profiler per Unity-CLI** (seit v1.7.0, bisher nur im Editor ausprobiert, noch nicht mit
+  dem Handy), alles unter `unity command diagnostics`: `profiler_targets` zeigt, womit er
+  sich verbinden kann, `profiler_connect --target` wählt das Ziel. `profiler_record --frames
+  300 --output-path <Datei>.data` nimmt auf, bis `profiler_record_status` `completed`
+  meldet. `profiler_session --capture <Datei>.data --confirm true` öffnet die Aufnahme und
+  nennt ihre `sessionId`, damit lesen `profiler_summary`, `profiler_markers --filter
+  PlayerLoop --sort total` und `profiler_counters --counters "Draw Calls Count"` sie aus.
+  Am Ende `profiler_close --session all`. Von Hand: Window > Analysis > Profiler (Strg+7).
+- **Im Editor misst der Profiler den Editor mit:** Draw Calls, Dreiecke, Speicher und
+  Garbage enthalten Scene View und Fenster. Brauchbar ist dort nur die Arbeit des Spiels,
+  PlayerLoop minus `WaitForTargetFPS`. Vor dem Remaster (24.12.2026) waren das im Menü 1,3 ms
+  und im Run 1,6 ms pro Frame.
 - **Android misst selbst,** auch in Release-Builds: `dumpsys SurfaceFlinger --timestats`
   (wann jedes Bild am Display ankam), `dumpsys meminfo com.ANIMOGames.SpaceEscaper`
   (Speicher als PSS) und `dumpsys thermalservice` (Temperaturen, Drosselung).
