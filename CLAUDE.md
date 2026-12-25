@@ -237,8 +237,8 @@ ist klein importiert (Decompress on Load, höchstens 22050 Hz, Vorbis bis 0,6), 
 Abspielen, und die Musik wird gestreamt (siehe „Import-Einstellungen“ unter „Audio-System“).
 Ebenso seit v1.7.0 prüft `EffectTests`, dass kein sichtbares Material des Spiels und der Effekte von 2020 Soft
 Particles nutzt, solange die Kamera keine Tiefentextur macht, und dass Feuer und Staub von 2020 leuchten (siehe
-„Effekte von 2020“ unter „Render Pipeline: URP“). `ChunkTests` prüft, dass jede Münze ihren Staub hat,
-`ShipCatalogTests`, dass jede Antriebsflamme Feuer und Schweif hat.
+„Effekte von 2020“ unter „Render Pipeline: URP“). `ChunkTests` prüft, dass jede Münze ihren Staub hat und sich an ihr
+nur das Modell dreht, nicht der Collider, `ShipCatalogTests`, dass jede Antriebsflamme Feuer und Schweif hat.
 Seit v1.5.0 prüft `StaticFieldTests`, dass
 sich jedes statische Feld des Spiels beim Start des Play Mode zurücksetzt (siehe
 „Code-Stil“): Der Test füllt alle, Enums mit ihrem letzten Wert (seit v1.5.1), ruft die
@@ -343,8 +343,8 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 301 in rund 60 s). Mit dem Wechsel in den Play Mode dauern die
-  neunzehn PlayMode-Tests rund 60 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 301 in rund 60 s, seit der neuen Münze sind es 307). Mit dem Wechsel
+  in den Play Mode dauern die neunzehn PlayMode-Tests rund 60 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
   Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
   Flamme und Münzstaub. Meldet ein asynchroner
   PlayMode-Lauf 0/0, ist der alte Fehler des Test Frameworks zurück (siehe „Play Mode
@@ -605,7 +605,8 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   Schweif, der beim Zurückrücken der Welt stehen bleibt oder doppelt rückt, einen eigenen Effekt pro Münze, Staub am
   falschen Ort und Staub, der nicht mit zurückrückt, eine Flamme, die sofort da ist, und eine, die nie ganz groß wird,
   `ShipCatalogTests` eine Flamme von 2020 und `ChunkTests` Münzen ohne Staub. `EffectTests` fand schon beim ersten Lauf
-  das unsichtbare Feuer der Explosion von 2020, das bis dahin niemandem aufgefallen war.
+  das unsichtbare Feuer der Explosion von 2020, das bis dahin niemandem aufgefallen war. Mit dem alten `Coin.prefab` fand
+  `ChunkTests` alle Münzen, deren Collider sich mitdreht.
 - Die Tests brauchen eigene Assemblies, siehe „Assembly Definitions“ unter
   „Unity-Besonderheiten“.
 
@@ -627,7 +628,7 @@ nur Ordner.
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
 | `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile, Build Profiles |
-| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader` und `EngineFlame.shader` |
+| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader` und `CoinGlow.shader` |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
 | `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe „UI“) |
@@ -683,8 +684,9 @@ nur Ordner.
   Leuchtfarbe und jedes Sternenlicht eines Farbschemas eine eigene Leuchte, nach ihrer Farbe
   benannt (`PlateGlowOrange`, `PlateGlowCyan` … und `PlateGlowGold`, `PlateGlowYellow`,
   `PlateGlowCream`, siehe „Farbschemata“ unter „UI“). Die
-  Münze ist die aus `2020/`, auf die Mutter zugeschnitten (siehe „Nicht größer importieren
-  als gezeigt“ unter „Texturen“). Das Spiel nutzt 57: die neun aus `2021/Shop/` und alle
+  Münze zeigt seit v1.7.0 die neue aus dem Spiel, von vorn gerendert, bis dahin war es die aus
+  `2020/`, auf die Mutter zugeschnitten (siehe „Nicht größer importieren als gezeigt“ unter
+  „Texturen“). Das Spiel nutzt 57: die neun aus `2021/Shop/` und alle
   aus `2026/`. Die aus `2020/` nutzt es nicht, sie bleiben für einen Classic Mode (v1.9.1,
   siehe „Bekannte Altlasten“). Neue Bilder kommen in den Ordner ihres Jahres.
 - **Woher die Zuordnung stammt** (die Namen verraten es nicht): Die Bilder von 2020
@@ -774,26 +776,75 @@ behalten dadurch ihre Weltposition.
   `PlayerMotor`), leer ist sie nach 2,8 s. Wer sie austauscht, passt die Zeit mit an. Den
   Staub gibt es seit v1.7.0 einmal pro Run für alle Münzen, bis dahin entstand für jede
   Münze ein Objekt, das sich nach 2 s löschte.
+- **Münze** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 25.12.2026: „ähnlich wie im mockup
+  und so gold leicht rostig mäßig wie bisher“): die Mutter von 2020 in Gold mit etwas Rost, mit
+  gebrochenen Kanten, abgedrehten Ecken und echtem Gewinde. Sie ist das erste Objekt im Stil
+  „SpaceEscaper Midpoly“, halb realistisch gezeichnet wie die Explosion. Das Prefab ist weiter
+  `Prefabs/Coin/Coin.prefab`, darin `Models/Coin/2026/Coin.fbx` (samt `.blend`, 812 statt 2.024
+  Dreiecke, so groß wie die alte) und `Materials/Coin/2026/Coin.mat` mit allen Farben und Mengen.
+  - **Das Gold** nimmt `ANIMO/Coin` aus einer Matcap, `Textures/Coin/2026/CoinMatcap.png`: dem Bild
+    einer goldenen Kugel in einem Studio, abgelesen nach der Richtung, in die eine Fläche von der
+    Kamera aus gesehen zeigt. Im schwarzen Weltraum hätte Metall nichts zu spiegeln, so blitzt die
+    Münze beim Drehen auf und wird nie dunkel (über eine Drehung im Mittel 37 bis 62 % hell). Vom
+    Licht der Szene hängt nur der Rost ab. `_Bulge` wölbt die flachen Seiten ein wenig, sonst hätte
+    jede nur eine einzige Farbe.
+  - **Der Rost** kommt aus dem Rauschen der Explosion, dessen langsame Wolken in zwei Größen Flecken
+    mit bröckeligem Rand geben. `_Rust` regelt die Menge, `_RustInside`, wie viel mehr davon im Loch
+    sitzt. Die feinere Größe (`_FineScale`) muss eine ganze Zahl sein, sonst hat das Gewinde eine Naht.
+  - **Das Mesh** bringt dafür mit: UV-Map „Metal“ (abgewickelt, in Wiederholungen des Rauschens, rund
+    ums Gewinde genau eine), UV-Map „Edges“ (0 und 1 sind die Kanten einer Seite, dort ist das Gold
+    blank gerieben) und im Rot der Vertexfarbe, wie viel Licht eine Stelle bekommt.
+  - **Nur das Modell dreht sich:** `Coin` und der Collider sitzen an der Wurzel, der `Spinner` am Kind
+    `Mesh`. Bis dahin drehte sich die Trefferkugel mit, und die Physik zog ihre Pose in jedem Frame nach.
+  - **Queue `Geometry+1`:** Undurchsichtiges zeichnet Unity von vorn nach hinten, Münzen und Asteroiden
+    also durcheinander, und jede Münze mit ihrem eigenen Shader kostete zwei Wechsel (14,4 statt 6,4
+    SetPass pro Frame). So kommen alle Münzen hintereinander nach den Asteroiden (7,4). Das gilt für
+    jedes Objekt, das oft vorkommt und einen eigenen Shader hat.
+  - **Nur ein Pass:** Der Shader hat kein ShadowCaster, DepthOnly und DepthNormals wie `BendWorld`.
+    Kommen Schatten oder eine Tiefentextur dazu, braucht er sie, mit derselben Krümmung.
+  - **Ein ganz leichtes Leuchten** (Moritz, 25.12.2026: „ganz leichten glow kannst mal hinzufügen“)
+    zeichnet `ANIMO/CoinGlow` am Kind `Mesh/Glow`: eine Fläche, die zur Kamera zeigt, hinter der Münze
+    liegt und ihrem Umriss folgt, von der Seite ist sie also schmal. Das Loch bleibt dunkel. Wie stark
+    es leuchtet, regelt `_Strength` in `CoinGlow.mat` (0,05).
+  - **Alle Münzen leuchten in einem Draw Call.** `CoinGlow.mat` hat GPU-Instancing an, und die Properties
+    des Shaders stehen absichtlich nicht im CBUFFER `UnityPerMaterial`, sonst nähme Unity stattdessen den
+    SRP Batcher. Im Editor kostet das Leuchten so im Mittel 1,4 Draw Calls und einen SetPass, einzeln
+    gezeichnet waren es 24,6 Draw Calls. Das lohnt sich bei allem Durchsichtigen, das oft vorkommt.
+  - **Gemessen** im Editor (derselbe Run Frame für Frame, 200 Frames, im Mittel 7 Münzen voraus):
+    Draw Calls gleich (182,5), SetPass 7,4 statt 6,4, im ganzen Bild 178.000 statt 209.000 Dreiecke.
+    Pro Pixel liest der Shader drei Texturen statt einer, die Münzen decken aber im Mittel nur 2 % des
+    Bilds und höchstens 6 %. Auf dem Handy ist noch nichts gemessen.
+  - **Die von 2020** (`CoinAnimated.fbx`, `Materials/Coin/Coin.mat`, `CoinColor.jpg` und das Icon in
+    `UI/Images/2020/`) bleibt für den Classic Mode (v1.9.1).
+  - **Neu bauen:** Die Skripte für Meshes und Matcap (Blender), Materialien, Münzstaub und Icon (`script
+    eval`, Python) liegen mit Bildern und einem Video vorher gegen nachher in
+    `Space-Escaper/Recordings/Coin/`, den Ordner ignoriert Git. Ändert sich die Münze, das Icon der UI neu
+    rendern.
 - **Münzstaub** (neu in v1.7.0, von Claude gebaut, Moritz, 25.12.2026: „so eine mischung aus
-  rostig-goldenen staub, realismus im vakuum, gerne mit bissl funken und metallsplittern“):
-  `Prefabs/Coin/2026/CoinDust.prefab`, eingetragen an `Coin.prefab`. Im Vakuum bremst nichts und
-  nichts quillt, der Staub fliegt also in geraden Strahlen auseinander, die länger und dünner
-  werden, dazu Körner, Splitter der Mutter und Funken. Alles nimmt einen Teil vom Tempo des
-  Schiffs mit, wie viel, steht pro System unter „Inherit Velocity“.
+  rostig-goldenen staub, realismus im vakuum, gerne mit bissl funken und metallsplittern“, nach dem ersten
+  Ansehen „ist das zu kleinteilig, das muss etwas simpler sein“): `Prefabs/Coin/2026/CoinDust.prefab`,
+  eingetragen an `Coin.prefab`. Die Münze zerbricht in sechs Splitter, die im Kreis auseinanderfliegen,
+  dazu vier Schwaden rostiger Staub und fünf Funken, zusammen 15 Teilchen. Im Vakuum bremst nichts und
+  nichts quillt, der Staub wird nur weiter und dünner.
   - **Ein Effekt für alle Münzen:** Die erste Münze eines Runs erzeugt ihn (`Coin.ThrowDust`),
     jede schickt ihm nur ein Teilchen an ihre Stelle. Das ist unsichtbar, seine Geburt löst die
-    fünf Systeme darunter aus (Sub Emitters, „Birth“): `Cloud`, `Rays`, `Grains`, `Splinters` und
-    `Sparks`, zusammen 243 Teilchen pro Münze. Im Edit Mode braucht er vor `Emit` ein `Play()`,
-    sonst bleibt er leer, im Play Mode nicht.
-  - **Shader:** `ANIMO/Dust` zeichnet Wolke und Strahlen, weiche Flecken, die das Rauschen der
-    Explosion in Fäden zerlegt, je dünner der Staub, desto weniger bleiben. Körner und Funken
-    zeichnet `ANIMO/Glow`, die Splitter `ANIMO/ExplosionWreck` mit den Meshes der Explosion.
-  - **Gemessen** im Editor: Eine Münze kostet den Main Thread 0,016 statt 0,18 ms, der Effekt
-    entsteht einmal in 0,55 ms. Bei einer Münze alle 0,25 s sind es im Mittel 543 Partikel statt 70,
-    4,7 statt 2,8 Draw Calls (nie mehr als fünf, egal wie viele Münzen) und 2.350 Dreiecke, ohne dass
-    der PlayerLoop länger braucht. Auf dem Handy ist noch nichts gemessen.
-  - **Neu bauen:** Das Skript für Prefab und Materialien liegt mit denen der Flammen, Bildern vorher
-    und nachher und einem Video in `Space-Escaper/Recordings/Effects/`, den Ordner ignoriert Git.
+    drei Systeme darunter aus (Sub Emitters, „Birth“): `Splinters`, `Cloud` und `Sparks`. Im Edit Mode
+    braucht er vor `Emit` ein `Play()`, sonst bleibt er leer, im Play Mode nicht.
+  - **Er bleibt auf der Spur der Münze:** Alles nimmt einen Teil vom Tempo des Schiffs mit, wie viel,
+    steht pro System unter „Inherit Velocity“. `Coin` gibt dafür nur das Tempo nach vorn weiter, sonst
+    flöge der Staub beim Spurwechsel seitlich mit dem Schiff davon.
+  - **Die Münze ist nach 0,1 s weg** (`k_ShrinkDuration`, bis v1.6.0 0,25 s), sonst stünde sie noch
+    ganz da, während ihre Splitter schon fliegen.
+  - **Shader:** Die Splitter zeichnet `ANIMO/Coin` wie die Münze selbst. Ihre Meshes `CoinSplinter1` bis
+    `3` in `CoinEffects.fbx` sind Bruchstücke der Mutter mit denselben UV-Maps und Vertexfarben. Nur
+    `_Bulge` steht auf 0: Ein Partikelsystem übergibt seine Meshes fertig in der Welt, eine Mitte zum
+    Wölben gibt es dort nicht. Den Staub zeichnet `ANIMO/Dust`, weiche Flecken, die das Rauschen der
+    Explosion in Fäden zerlegt, je dünner der Staub, desto weniger bleiben, die Funken `ANIMO/Glow`.
+  - **Gemessen** im Editor: Eine Münze kostet den Main Thread 0,01 ms, der Effekt entsteht einmal pro
+    Run in 0,55 ms. Bei einer Münze alle 0,25 s sind es im Mittel 28 Partikel, 3 Draw Calls und 1.500
+    Dreiecke. Der von 2020 kostete 0,18 ms pro Münze, bei 70 Partikeln und 2,8 Draw Calls. Auf dem Handy
+    ist noch nichts gemessen.
+  - **Neu bauen:** siehe „Münze“, erst `coin_material.cs`, dann `coin_dust_prefab.cs`.
 - **Explosion beim Crash** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut):
   `Prefabs/Explosion/2026/Explosion.prefab`, eingetragen am `PlayerMotor`. Ihre Formen sind
   Midpoly, gezeichnet ist sie halb realistisch (Moritz, 24.12.2026: „Midpoly aber semi
@@ -841,8 +892,8 @@ behalten dadurch ihre Weltposition.
   - **Höchstens vier Meshes** zeigt ein Partikelsystem, ein fünftes lässt Unity mit einer
     Warnung weg. Das Wrack ist deshalb auf `Hull`, `Wings` und `Engine` verteilt.
   - **Was nur leuchtet** (Blitz, Schein, Funken, Glut), addiert `ANIMO/Glow`, den auch Münzstaub und
-    Flammen nutzen. Mit `_Cover` verdeckt er auch, was dahinter liegt, wie ein Staubkorn. Feuer und
-    Licht schreiben keine Tiefe, was vorn liegt, legt `sortingFudge` pro System fest.
+    Flammen nutzen. Feuer und Licht schreiben keine Tiefe, was vorn liegt, legt `sortingFudge` pro
+    System fest.
   - **Alles rechnet lokal,** der Floating Origin verschiebt also nur die Wurzel. Alle drei Shader
     krümmen mit der Welt wie `BendWorld`. Read/Write ist am Modell an, denn Partikelsysteme
     lesen ihre Meshes auf der CPU.
@@ -879,8 +930,8 @@ behalten dadurch ihre Weltposition.
   alter Clip und mit dessen mittlerem Tempo, die Münze mit 100°/s um die Senkrechte, so
   schnell, wie man sie vorher beim Einsammeln sah. `Asteroid005`, `006`, `007`, `017`
   und `025` drehen sich nicht, wie schon vorher. Eingesammelt schrumpft die Münze in
-  0,25 s auf null (`Coin`). Ein neues drehendes Objekt bekommt einen `Spinner`, keinen
-  Animator.
+  0,1 s auf null (`Coin`, siehe „Münzstaub“). Ein neues drehendes Objekt bekommt einen `Spinner`,
+  keinen Animator.
 - **Was der Animator in jedem Frame überschrieb, steht jetzt im Prefab:** die
   Startdrehung von `Asteroid001` (-90° um x) und die Skalierung 1 statt 1,1 des Modells
   in `Asteroid021`. In `AsteroidField004` und `005` saßen drei Modelle versetzt zu ihrer
@@ -888,9 +939,10 @@ behalten dadurch ihre Weltposition.
   `Asteroid001` in den Feldern (Animator und Collider entfernt) behalten ihre alte
   Drehung per Override. Geprüft: Alle 564 Renderer in Chunks und Feldern stehen beim
   Spawnen an derselben Stelle, gleich groß und höchstens 0,7° anders gedreht.
-- **Die Collider drehen mit,** wie schon mit dem Animator, sie sitzen am selben Objekt
-  wie das Modell. Die Kugeln der Asteroiden liegen um den Drehpunkt, die Kollision bleibt
-  also gleich, aber die Physik zieht ihre Pose in jedem Frame nach. Gemessen im Editor
+- **Die Collider der Asteroiden drehen mit,** wie schon mit dem Animator, sie sitzen am selben
+  Objekt wie das Modell. Ihre Kugeln liegen um den Drehpunkt, die Kollision bleibt
+  also gleich, aber die Physik zieht ihre Pose in jedem Frame nach. Bei den Münzen dreht sich
+  seit v1.7.0 nur noch das Modell (siehe „Münze“). Gemessen im Editor in v1.4.12
   im Hauptmenü: Animation 0,28 ms pro Frame vorher, 0,065 ms nachher (es bleibt der Puls
   von „Tap to Start“). Dafür kostet der `SpinManager` 0,07 ms für 184 Spinner, die 25
   mitdrehenden Collider 0,05 ms Physik (im selben Lauf mit ausgeschalteten Collidern
@@ -1083,11 +1135,12 @@ bei 8.
   bis 24 Ecken, Fugen, Lüfter und Fenster sind echte Flächen, Felsen haben kleine Facetten und
   runde Dellen, die Farben kommen aus der PixPal-Palette. Vorlage ist der Midpoly-ARISTOCRAT,
   Bilder davon liegen in `Space-Escaper/Recordings/ArtStyle/` („8-Midpoly“), den Ordner
-  ignoriert Git. Im Spiel sind so bisher nur die Effekte: Explosion und Münzstaub (siehe „Aufbau der
-  Szene“) und die Antriebsflammen (siehe „Shop“). Die ersten beiden sind dazu halb realistisch gezeichnet,
+  ignoriert Git. Im Spiel sind so bisher die Münze, ihr Staub und die Explosion (siehe „Aufbau der
+  Szene“) und die Antriebsflammen (siehe „Shop“). Die ersten drei sind dazu halb realistisch gezeichnet,
   ob das auch für Schiffe und Asteroiden gilt, ist offen.
 - **Schmal gebrochene Kanten überstehen den Export** (geprüft in v1.7.0 in Blender, hinaus und
-  wieder herein, in Unity noch nicht): Shade Smooth und ein Bevel-Modifier mit 1 Segment und
+  wieder herein, und in Unity an der Münze: Ihre eigenen Normalen, die Vertexfarbe und die zweite
+  UV-Map kamen an): Shade Smooth und ein Bevel-Modifier mit 1 Segment und
   „Harden Normals“ halten große Flächen ganz flach und runden nur die Kante. Shade Smooth allein
   kippt die Normalen auf ihnen um bis zu 29°. Unity nimmt bei allen Modellen die Normalen aus
   der Datei (Normals: Import).
@@ -1641,8 +1694,9 @@ der Szene ließ den FREETER von v1.4.0 bis v1.4.2 ohne sichtbaren Antrieb fliege
 - **Gemessen** im Editor: 2,2 statt 0,9 zusätzliche Draw Calls, beim VAGOR 4,1 statt 1,9, und 884 Dreiecke
   mehr, beim VAGOR 1.662. Auf dem Handy ist noch nichts gemessen.
 - **An ein neues Schiff anpassen:** ein Prefab mit einem `EngineFlame` pro Düse. Platz und Größe stehen in
-  echten Einheiten im Bau-Skript `flame_prefabs.cs` (siehe „Münzstaub“ unter „Aufbau der Szene“), es
-  rechnet die Drehung und die Skalierung 0,085 von `Playership/Ship` ein.
+  echten Einheiten im Bau-Skript `flame_prefabs.cs`, es rechnet die Drehung und die Skalierung 0,085 von
+  `Playership/Ship` ein. Es liegt mit dem fürs Mesh, Bildern und einem Video in
+  `Space-Escaper/Recordings/Effects/`, den Ordner ignoriert Git.
 - **Die von 2020** aus Partikeln bleiben in `Prefabs/Ships/` für den Classic Mode (v1.9.1).
 
 **Der Preis ist Text** (seit v1.5.1): Der Shop zeigt `ShipData.Price`, ein neuer Preis
@@ -2366,8 +2420,9 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     eingefärbt. Das Logo ist Bruno Ace SC als Bild mit 3 Pixeln pro Einheit, die Schrift
     selbst liegt nicht im Projekt. `SkinFrame`, die Ecken um den gezeigten Skin, ist ein
     9-Slice mit 2 Pixeln pro Einheit. Nur die Münze und das Schiff der Credits sind kein
-    HTML: Die Münze ist die rostige Mutter von 2020, enger zugeschnitten (siehe „Texturen“),
-    ihr Rechteck zeigt also die ganze Mutter. Das Schiff (`CreditsShip`, seit v1.5.2) ist das
+    HTML: Die Münze ist seit v1.7.0 ein Bild der neuen aus dem Spiel, bis dahin war sie die
+    rostige Mutter von 2020, beide so zugeschnitten, dass sie ihr Rechteck füllen (siehe
+    „Texturen“). Das Schiff (`CreditsShip`, seit v1.5.2) ist das
     Bild von Aristocrat Skin 1 aus `2021/Shop/` ohne seine Platte, 122 × 124 Pixel.
 - **Ein Canvas pro Screen,** damit eine Änderung nur ihren eigenen Screen neu baut. Im
   Run baut der Canvas nur noch neu, wenn sich Score oder Münzen ändern (gemessen in 2
@@ -2896,11 +2951,11 @@ Build die Dateien erneut, etwa nach Änderungen an Qualitätsstufen oder Rendere
 neuen Stand in einem eigenen Commit aufnehmen, nicht vermischt mit inhaltlichen
 Änderungen.
 
-Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, seit v1.7.0 13 für Explosion, Flammen und Münzstaub
-(6 auf `ANIMO/Glow`, 3 auf `ANIMO/ExplosionWreck`, 2 auf `ANIMO/Dust`, je 1 auf `ANIMO/ExplosionFire` und
-`ANIMO/EngineFlame`), 13 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 2 TextMesh Pro (dazu das Material in jedem Font Asset), 1 auf
-dem eingebauten `Unlit/Texture` (der Sternenhintergrund,
-`Materials/Skybox/Background.mat`).
+Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, seit v1.7.0 13 für Münze, Münzstaub, Explosion und
+Flammen (5 auf `ANIMO/Glow`, je 2 auf `ANIMO/ExplosionWreck` und `ANIMO/Coin`, je 1 auf `ANIMO/ExplosionFire`,
+`ANIMO/EngineFlame`, `ANIMO/Dust` und `ANIMO/CoinGlow`), 13 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur
+noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in jedem Font Asset), 1 auf dem eingebauten
+`Unlit/Texture` (der Sternenhintergrund, `Materials/Skybox/Background.mat`).
 
 **Always Included Shaders** (Project Settings > Graphics) kommen in jeden Build, auch
 wenn nichts sie nutzt. Seit v1.4.12 stehen dort nur noch Unitys Helfer für UI,
@@ -2969,14 +3024,17 @@ danach, wie groß eine Textur höchstens auf dem Bildschirm erscheint. Gemessen 
 
 - `UI/Images/2026/CoinIcon.png` hat 128 px (seit v1.5.1): Die Münze ist im Canvas
   höchstens 30 Einheiten groß, mit dem Pop im Run 32, auf einem 3200 px hohen Display
-  rund 100 px. Das Bild ist die Mutter aus `2020/CoinIcon.png`, auf ihren Umriss
-  zugeschnitten (2 px Rand) und über die Fläche gemittelt verkleinert, im linearen Licht.
-  Das alte Bild hat 2000 px, die Mutter darin nur 1067 × 924. Im UI füllte sie ihr
-  Rechteck deshalb nur zur Hälfte und war kaum zu sehen.
+  rund 100 px. Das Bild zeigt seit v1.7.0 die neue Münze von vorn, in 2048 px gerendert, auf
+  ihren Umriss zugeschnitten (2 px Rand) und über die Fläche gemittelt verkleinert, im linearen
+  Licht. Bis dahin war es die Mutter aus `2020/CoinIcon.png`, ebenso zugeschnitten: Das alte Bild
+  hat 2000 px, die Mutter darin nur 1067 × 924. Im UI füllte sie ihr Rechteck deshalb nur zur
+  Hälfte und war kaum zu sehen.
 - Die neun Schiffspaletten 512 ohne Alphakanal, `Asteroid016To025Color.png` 256,
   siehe Paletten.
 - `Textures/Coin/CoinColor.jpg` 512: Münzen auf der Strecke nutzen höchstens die
-  Mip-Stufe 256, eine Münze direkt vor der Kamera 512.
+  Mip-Stufe 256, eine Münze direkt vor der Kamera 512. Seit v1.7.0 braucht sie nur noch der
+  Classic Mode. Die Matcap der neuen Münze (`CoinMatcap.png`) hat 128 und ist unkomprimiert
+  (64 KiB): Sie besteht nur aus weichen Verläufen, darin sähe man die Blöcke von ETC2.
 - Münzstaub, Feuer und Rauch der Explosion von 2020 1024, seit v1.7.0 zeigt das Spiel sie nicht
   mehr (die neuen Effekte teilen sich ein Rauschen mit 256, siehe „Aufbau der Szene“), der
   Sternenhintergrund 1024×512. Das Handy
@@ -3013,8 +3071,8 @@ wieder unkomprimiert.
 
 - Größe im Android-Format über `TextureUtil.GetStorageMemorySizeLong` (intern, per
   Reflection), alle Texturen der Szene über `AssetDatabase.GetDependencies` auf
-  `Game.unity`. Stand v1.4.12: 73 Texturen, 17,4 MB (vorher 62,6), Stand v1.7.0
-  nach den neuen Effekten 94 Texturen, 9,4 MiB. Die Editor-Zahl
+  `Game.unity`, auch die in den Font Assets. Stand v1.4.12: 73 Texturen, 17,4 MB (vorher 62,6),
+  Stand v1.7.0 nach den neuen Effekten und der neuen Münze 94 Texturen, 9,3 MiB. Die Editor-Zahl
   von `Profiler.GetRuntimeMemorySizeLong` liegt höher, der Editor hält Kopien.
 - Welche Mip-Stufe die GPU wählt: die Textur im Play Mode durch eine gleich große
   ersetzen, deren Stufen verschiedene Farben haben (rot, gelb, grün …), mit

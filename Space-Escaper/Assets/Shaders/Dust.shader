@@ -1,5 +1,5 @@
-// Dust in the light of the sun: soft clouds and rays that the noise splits into fine threads. The thinner the dust, the
-// fewer of them are left. It hides what is behind it.
+// Dust in the light of the sun: soft clouds that the noise splits into fine threads. The thinner the dust, the fewer of
+// them are left. It hides what is behind it.
 // The particle system brings the color, its alpha says how thick the dust is, and behind the UV a random number, so no
 // two clouds look the same. The noise has billows in r, flames in g and slow clouds in a.
 Shader "ANIMO/Dust"
@@ -7,11 +7,9 @@ Shader "ANIMO/Dust"
     Properties
     {
         [NoScaleOffset] _Noise ("Noise", 2D) = "gray" {}
-        _NoiseAlong ("Noise along the Flight", Range(0.02, 2)) = 0.35
-        _NoiseAcross ("Noise across", Range(0.02, 2)) = 0.35
-        _Threads ("Threads", Range(0, 6)) = 2.5
-        _Falloff ("Soft Outline", Range(0.5, 6)) = 1.5
-        _Ahead ("Thinner ahead", Range(0, 1)) = 0
+        _NoiseScale ("Noise Scale", Range(0.02, 2)) = 0.15
+        _Threads ("Threads", Range(0, 6)) = 1.6
+        _Falloff ("Soft Outline", Range(0.5, 6)) = 2.2
         _Curvature ("Curvature", Float) = 0.001
     }
 
@@ -43,11 +41,9 @@ Shader "ANIMO/Dust"
             SAMPLER(sampler_Noise);
 
             CBUFFER_START(UnityPerMaterial)
-                float _NoiseAlong;
-                float _NoiseAcross;
+                float _NoiseScale;
                 half  _Threads;
                 half  _Falloff;
-                half  _Ahead;
                 float _Curvature;
             CBUFFER_END
 
@@ -78,7 +74,7 @@ Shader "ANIMO/Dust"
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.color      = input.color;
                 output.disc       = half3(input.uv.xy * 2.0 - 1.0, 1.1 - 0.5 * sqrt(input.color.a));
-                output.grain      = output.disc.xy * float2(_NoiseAlong, _NoiseAcross) + input.uv.z * float2(7.3, 13.1);
+                output.grain      = output.disc.xy * _NoiseScale + input.uv.z * float2(7.3, 13.1);
                 return output;
             }
 
@@ -87,8 +83,7 @@ Shader "ANIMO/Dust"
                 half4 noise   = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, input.grain);
                 half  near    = saturate(1.0 - dot(input.disc.xy, input.disc.xy));
                 half  threads = saturate((noise.g * 0.7 + noise.a * 0.7 - input.disc.z) * _Threads + 0.5);
-                half  behind  = 1.0 - _Ahead * (input.disc.x * 0.5 + 0.5);
-                half  alpha   = input.color.a * pow(near, _Falloff) * threads * behind;
+                half  alpha   = input.color.a * pow(near, _Falloff) * threads;
                 half3 color   = input.color.rgb * (0.55 + 0.7 * noise.r);
                 return half4(color * alpha, alpha);
             }

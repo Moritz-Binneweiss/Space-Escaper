@@ -29,12 +29,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Ahead: 0
     - _Curvature: 0.001
-    - _Falloff: 1.6
-    - _NoiseAcross: 0.3
-    - _NoiseAlong: 0.3
-    - _Threads: 3
+    - _Falloff: 2.2
+    - _NoiseScale: 0.15
+    - _Threads: 1.6
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

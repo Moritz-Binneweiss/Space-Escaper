@@ -26,10 +26,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Core: 1
-    - _Cover: 0
     - _Curvature: 0.001
     - _Falloff: 2
-    - _Glitter: 0
     - _Tail: 1
     - _ZTest: 4
     m_Colors: []

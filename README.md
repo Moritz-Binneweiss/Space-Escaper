@@ -135,7 +135,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] Remaster all spaceships
 - [ ] Ship tilts into lane changes
 - [ ] Remaster obstacles
-- [ ] Remaster collectible coins
+- [x] Remaster collectible coins
 - [ ] Remaster structures
 - [x] Remaster effects
 - 🔊 New sounds for:

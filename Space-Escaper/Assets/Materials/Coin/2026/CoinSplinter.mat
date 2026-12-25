@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: CoinSplinter
-  m_Shader: {fileID: 4800000, guid: 8ac965c5098ce584591b950aa73e447f, type: 3}
+  m_Shader: {fileID: 4800000, guid: 90604055080be0a488a6f2c883c4a954, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -23,31 +23,32 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _Matcap:
+        m_Texture: {fileID: 2800000, guid: 8c9296e50a23c7d4bbdf9d8dbbbb52be, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Noise:
         m_Texture: {fileID: 2800000, guid: 05e61a29d8949fe4aa4366008e048397, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Brightness: 11
+    - _Bulge: 0
     - _Curvature: 0.001
-    - _Dirt: 0.25
-    - _FireStrength: 0
-    - _NoiseScale: 1
-    - _Sharpness: 42
-    - _Shine: 3.4
-    - _Uneven: 1.4
-    - _Wear: 0.5
+    - _Dents: 0.1
+    - _FineScale: 5
+    - _Grain: 1
+    - _Rust: 0.48
+    - _RustInside: 0.6
+    - _Scratches: 0.2
+    - _Worn: 0.5
     m_Colors:
-    - _BareMetal: {r: 1, g: 0.8784314, b: 0.627451, a: 1}
-    - _CoolTint: {r: 1, g: 0.19999996, b: 0.02, a: 1}
-    - _FillLight: {r: 0.41568628, g: 0.36078432, b: 0.2901961, a: 1}
-    - _FireLight: {r: 1, g: 0.54999995, b: 0.23999995, a: 1}
-    - _HotTint: {r: 1, g: 0.53, b: 0.19999996, a: 1}
-    - _HullColor: {r: 0.84705883, g: 0.57254905, b: 0.22745098, a: 1}
-    - _MetalColor: {r: 0.9098039, g: 0.6901961, b: 0.3764706, a: 1}
-    - _RimLight: {r: 0.3529412, g: 0.2509804, b: 0.1254902, a: 1}
-    - _Soot: {r: 0.12999997, g: 0.11499997, b: 0.10499997, a: 1}
-    - _StripeColor: {r: 0.5411765, g: 0.27058825, b: 0.1254902, a: 1}
+    - _FillLight: {r: 0.45, g: 0.41999996, b: 0.39999998, a: 1}
+    - _Gold: {r: 1, g: 0.925, b: 0.81, a: 1}
+    - _GoldInside: {r: 0.765, g: 0.50499994, b: 0.21499997, a: 1}
+    - _RustDark: {r: 0.35499996, g: 0.16499996, b: 0.079999976, a: 1}
+    - _RustLight: {r: 0.71, g: 0.38499996, b: 0.16499996, a: 1}
+    - _Stain: {r: 0.81499994, g: 0.56499994, b: 0.31499997, a: 1}
+    - _WornGold: {r: 1, g: 0.8, b: 0.41999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

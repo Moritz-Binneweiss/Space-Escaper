@@ -12,9 +12,9 @@ namespace SpaceEscaper
     public class Coin : MonoBehaviour
     {
         private const string k_PlayerTag = "Player";
-        private const float k_ShrinkDuration = 0.25f;
+        private const float k_ShrinkDuration = 0.1f;
 
-        [Tooltip("Every particle it emits stands for a coin and sets off the dust, sparks and splinters around it.")]
+        [Tooltip("Every particle it emits stands for a coin and sets off the splinters, dust and sparks around it.")]
         [SerializeField] private ParticleSystem m_dustVfx;
 
         // One effect for the coins of the whole run. The dust of one coin still flies when the ship reaches the next.
@@ -44,7 +44,7 @@ namespace SpaceEscaper
             GetComponent<CapsuleCollider>().enabled = false;
             AudioSystem.Instance.PlayCoinPickup();
             OnCollected();
-            ThrowDust(other.GetComponent<CharacterController>().velocity);
+            ThrowDust(other.GetComponent<CharacterController>().velocity.z);
             StartCoroutine(ShrinkAway());
         }
 
@@ -53,8 +53,9 @@ namespace SpaceEscaper
             Collected?.Invoke();
         }
 
-        // The dust takes along part of the velocity of the ship. How much is set in the prefab.
-        private void ThrowDust(Vector3 shipVelocity)
+        // The dust takes along part of the speed of the ship, how much is set in the prefab. It stays on its lane. On a
+        // lane change it would otherwise fly off sideways with the ship.
+        private void ThrowDust(float shipSpeed)
         {
             if (s_dust == null)
             {
@@ -64,7 +65,7 @@ namespace SpaceEscaper
             ParticleSystem.EmitParams coin = new ParticleSystem.EmitParams
             {
                 position = transform.position,
-                velocity = shipVelocity,
+                velocity = Vector3.forward * shipSpeed,
             };
             s_dust.Emit(coin, 1);
         }
