@@ -11,6 +11,7 @@ namespace SpaceEscaper.Tests
         private const string k_AsteroidFieldFolder = "Assets/Prefabs/AsteroidFields";
         private const string k_ObstacleTag = "Obstacle";
         private const string k_CoinTag = "Coin";
+        private const string k_DustField = "m_dustVfx";
 
         // PlayerMotor crashes the ship only on colliders tagged Obstacle. Any other solid
         // collider stops the ship without a crash, and it hangs there while the score runs on.
@@ -43,6 +44,22 @@ namespace SpaceEscaper.Tests
             }
 
             Assert.That(strayTriggers, Is.Empty);
+        }
+
+        // Without its dust a coin throws an error when the ship collects it, and stays on the track.
+        [Test]
+        public void EveryCoinInAChunkHasItsDust()
+        {
+            List<string> coinsWithoutDust = new List<string>();
+            foreach (Coin coin in GetComponentsInPrefabs<Coin>(k_ChunkFolder))
+            {
+                if (new SerializedObject(coin).FindProperty(k_DustField).objectReferenceValue == null)
+                {
+                    coinsWithoutDust.Add(GetPath(coin.transform));
+                }
+            }
+
+            Assert.That(coinsWithoutDust, Is.Empty);
         }
 
         // The asteroid fields are scenery beside the track. Without colliders they cost the

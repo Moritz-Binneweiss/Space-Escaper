@@ -75,6 +75,10 @@ namespace SpaceEscaper.Tests
         // Far enough ahead of the ship to be collected a good while before the first obstacle.
         private const float k_CoinDistance = 15f;
 
+        // The first dust of a coin is at most a few units away from it. The ship, the start of the run and the place
+        // the world moves back to are all further off.
+        private const float k_DustDistance = k_CoinDistance / 2f;
+
         // Not the starter ship, as the explosion has the wings of its family by itself.
         private const string k_OtherShipId = "VagorSkin2";
         private const string k_HullColorProperty = "_HullColor";
@@ -113,6 +117,10 @@ namespace SpaceEscaper.Tests
         private const float k_MaxStepPerFrame = k_FloatingOriginDistance / 2f;
         private const float k_PlaceTolerance = 0.001f;
 
+        // The streak behind the engine lasts a third of a second. With the longest frame on top the ship flies less
+        // than this in that time.
+        private const float k_MaxStreakLength = k_FloatingOriginDistance / 2f;
+
         // A new installation shows the default colorway. The test chooses one that differs from it in every color.
         private const string k_DefaultColorwayId = "Toxic";
         private const string k_ChosenColorwayId = "Nebula";
@@ -134,8 +142,10 @@ namespace SpaceEscaper.Tests
         private Transform m_camera;
         private float m_shiftedDistance;
         private int m_shiftCount;
+        private bool m_hasStreakMovedBack;
         private float m_lastShipPlace;
         private float m_lastCameraPlace;
+        private float m_coinPlace;
 
         [SetUp]
         public void SetUp()
@@ -169,6 +179,7 @@ namespace SpaceEscaper.Tests
             m_places.Clear();
             m_shiftedDistance = 0f;
             m_shiftCount = 0;
+            m_hasStreakMovedBack = false;
             FloatingOrigin.WorldShifted += FloatingOrigin_WorldShifted;
 
             m_originalPlayerLoop = PlayerLoop.GetCurrentPlayerLoop();
@@ -302,6 +313,7 @@ namespace SpaceEscaper.Tests
             Assert.That(pauseButton.gameObject.activeInHierarchy, Is.True, "No game menu after the revive");
             Assert.That(m_shiftCount, Is.GreaterThan(shiftsBeforeRevive),
                 "The world did not move back after the revive");
+            Assert.That(m_hasStreakMovedBack, Is.True, "The ship had no streak when the world moved back");
         }
 
         // A revive while the explosion shows calls the death screen off: the run goes on with its
@@ -387,8 +399,8 @@ namespace SpaceEscaper.Tests
                 Is.LessThan(k_ColorTolerance), "The wreck has the paint of another ship");
         }
 
-        // The launch sounds as the run starts, and the engine fades in under it instead of being there at once. In the
-        // pause it fades out, and it comes back when the run goes on.
+        // The launch sounds as the run starts, and the engine fades in under it instead of being there at once, while
+        // its flame grows out of the nozzle. In the pause it fades out, and it comes back when the run goes on.
         [UnityTest]
         public IEnumerator TheLaunchFadesIntoTheEngine()
         {
@@ -403,6 +415,9 @@ namespace SpaceEscaper.Tests
             AudioSource engine = FindEngine();
             Assert.That(engine.isPlaying, Is.True, "No engine under the launch");
             Assert.That(engine.volume, Is.LessThan(1f), "The engine is there at once");
+            EngineFlame flame = Object.FindAnyObjectByType<EngineFlame>();
+            Assert.That(flame, Is.Not.Null, "The ship launches without a flame");
+            Assert.That(flame.Fire.localScale.x, Is.LessThan(1f), "The flame is there at once");
 
             // After a pause the engine comes up faster, so a focus change in the editor would spoil the time.
             float startTime = Time.realtimeSinceStartup;
@@ -417,6 +432,12 @@ namespace SpaceEscaper.Tests
 
             Assert.That(wasPaused || Time.realtimeSinceStartup - startTime > k_MinTimeOfLaunch, Is.True,
                 "The engine covers the launch");
+            while (flame.Fire.localScale != Vector3.one)
+            {
+                Assert.That(Time.realtimeSinceStartup - startTime, Is.LessThan(k_MaxTimeToFade),
+                    "The flame does not grow to its full size");
+                yield return NextFrame();
+            }
 
             yield return Tap(FindScreen<GameMenuScreen>().PauseButton);
             yield return WaitForScreens();
@@ -639,6 +660,33 @@ namespace SpaceEscaper.Tests
                 "The card does not show the first achievement of the run");
             Assert.That(deathMenu.UnlockedLabelText.text, Is.EqualTo("ACHIEVEMENT UNLOCKED · +1"),
                 "The card does not count the achievement of the coin");
+        }
+
+        // The dust of all coins comes from one effect and bursts where the ship collects them, also when the last one
+        // was a while ago. It flies in world space, so it has to move back with the world.
+        [UnityTest]
+        public IEnumerator EveryCoinThrowsItsDustFromOneEffect()
+        {
+            Random.InitState(k_RandomSeed);
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            m_ship = Object.FindAnyObjectByType<PlayerMotor>().transform;
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            yield return CollectCoin();
+            ParticleSystem dust = FindDust();
+            while (dust.IsAlive(true))
+            {
+                Assert.That(GameManager.Instance.State, Is.Not.EqualTo(GameState.Dead), "The dust does not go away");
+                yield return NextFrame();
+            }
+
+            yield return CollectCoin();
+            Object.FindAnyObjectByType<FloatingOrigin>().Distance = k_FloatingOriginDistance;
+            yield return null;
+            Assert.That(m_shiftCount, Is.GreaterThan(0), "The world did not move back");
+            AssertDustIsAtTheCoin();
         }
 
         // Every screen but the main menu is switched off until the game gets there.
@@ -1214,6 +1262,67 @@ namespace SpaceEscaper.Tests
 
         // Every element with a role on a screen that is on shows it in the colorway, a glow with the image of its
         // color.
+        // Puts a coin in the way of the ship and returns when its dust flies.
+        private IEnumerator CollectCoin()
+        {
+            RunScore runScore = Object.FindAnyObjectByType<RunScore>();
+            int coinsBefore = runScore.Coins;
+            Transform coin = Object.FindAnyObjectByType<Coin>().transform;
+            coin.position = m_ship.position + Vector3.forward * k_CoinDistance;
+            m_coinPlace = GetPlace(coin);
+            while (runScore.Coins == coinsBefore)
+            {
+                Assert.That(GameManager.Instance.State, Is.Not.EqualTo(GameState.Dead),
+                    "The ship did not collect the coin in its way");
+                yield return NextFrame();
+            }
+
+            // The particle that stands for the coin sets off the dust when the particles move on.
+            yield return NextFrame();
+            yield return NextFrame();
+            AssertDustIsAtTheCoin();
+        }
+
+        // Effects start at the root of the scene. Before the crash the dust of the coins is the only one.
+        private static ParticleSystem FindDust()
+        {
+            ParticleSystem dust = null;
+            foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                if (root.TryGetComponent(out ParticleSystem effect))
+                {
+                    Assert.That(dust, Is.Null, "A coin brought an effect of its own");
+                    dust = effect;
+                }
+            }
+
+            Assert.That(dust, Is.Not.Null, "The coin threw no dust");
+            return dust;
+        }
+
+        private void AssertDustIsAtTheCoin()
+        {
+            ParticleSystem dust = FindDust();
+            foreach (ParticleSystem part in dust.GetComponentsInChildren<ParticleSystem>())
+            {
+                // The effect itself has one particle per coin, which nobody sees.
+                if (part == dust)
+                {
+                    continue;
+                }
+
+                ParticleSystem.Particle[] particles = new ParticleSystem.Particle[part.particleCount];
+                int count = part.GetParticles(particles);
+                Assert.That(count, Is.GreaterThan(0), $"No {part.name} around the coin");
+                for (int i = 0; i < count; i++)
+                {
+                    float place = particles[i].position.z + m_shiftedDistance;
+                    Assert.That(place, Is.EqualTo(m_coinPlace).Within(k_DustDistance),
+                        $"{part.name} far from the coin");
+                }
+            }
+        }
+
         private static void AssertShowsColorway(Component screen, ColorwayData colorway)
         {
             ColorwayTint[] tints = screen.GetComponentsInChildren<ColorwayTint>();
@@ -1447,6 +1556,25 @@ namespace SpaceEscaper.Tests
             }
 
             AssertWorldKeepsItsPlace();
+            AssertStreakStaysBehindTheShip();
+        }
+
+        // The streak of the engine keeps points of its own in world space. Left where they were when the world moves
+        // back, or moved twice, they draw a line across the whole screen.
+        private void AssertStreakStaysBehindTheShip()
+        {
+            foreach (TrailRenderer streak in m_ship.GetComponentsInChildren<TrailRenderer>())
+            {
+                Vector3[] points = new Vector3[streak.positionCount];
+                streak.GetPositions(points);
+                foreach (Vector3 point in points)
+                {
+                    float length = streak.transform.position.z - point.z;
+                    Assert.That(length, Is.InRange(-k_PlaceTolerance, k_MaxStreakLength), "The streak jumped");
+                }
+
+                m_hasStreakMovedBack |= m_shiftCount > 0 && points.Length > 1;
+            }
         }
 
         // A tile manager spawns its tiles end to end, the next one where the last one ends.

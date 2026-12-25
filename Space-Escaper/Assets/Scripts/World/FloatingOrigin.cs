@@ -100,10 +100,17 @@ namespace SpaceEscaper
 
         private static void Move(Transform target, Vector3 offset)
         {
+            // The points of a trail go first: its newest one moves along with the object and
+            // would otherwise move twice.
+            foreach (TrailRenderer trail in target.GetComponentsInChildren<TrailRenderer>())
+            {
+                MoveTrail(trail, offset);
+            }
+
             target.position += offset;
 
             // Particles simulated in world space stay where they are when their system
-            // moves, like the smoke trails of the explosion debris.
+            // moves, like the dust of the coins.
             foreach (ParticleSystem system in target.GetComponentsInChildren<ParticleSystem>())
             {
                 if (system.main.simulationSpace == ParticleSystemSimulationSpace.World)
@@ -123,6 +130,18 @@ namespace SpaceEscaper
             }
 
             system.SetParticles(particles, count);
+        }
+
+        private static void MoveTrail(TrailRenderer trail, Vector3 offset)
+        {
+            Vector3[] points = new Vector3[trail.positionCount];
+            trail.GetPositions(points);
+            for (int i = 0; i < points.Length; i++)
+            {
+                points[i] += offset;
+            }
+
+            trail.SetPositions(points);
         }
     }
 }

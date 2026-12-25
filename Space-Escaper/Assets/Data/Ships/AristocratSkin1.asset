@@ -17,7 +17,7 @@ MonoBehaviour:
   m_price: 0
   m_model: {fileID: 1426097394027238562, guid: 76d3cc7b1f8b1074d93b1655a1b06c61, type: 3}
   m_hangarScale: {x: 0.085, y: 0.085, z: 0.085}
-  m_engineFlame: {fileID: 2882104008978686576, guid: ec8646348949d824eb2ca8ad28a87109, type: 3}
+  m_engineFlame: {fileID: 5603654383117085310, guid: e5fb813b69b070345bba4d12b7acca55, type: 3}
   m_hullColor: {r: 0.6901961, g: 0.74509805, b: 0.77254903, a: 1}
   m_stripeColor: {r: 0.8980392, g: 0.22352941, b: 0.20784314, a: 1}
   m_tornWing: {fileID: 6803087334858734050, guid: 38a079fa6cccfb84c9f63865024bdb04, type: 3}

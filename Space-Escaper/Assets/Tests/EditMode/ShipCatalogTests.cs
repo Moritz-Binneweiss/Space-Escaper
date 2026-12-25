@@ -86,13 +86,20 @@ namespace SpaceEscaper.Tests
             }
         }
 
+        // One flame per nozzle, each with its fire and its streak.
         [Test]
         public void EveryShipHasEngineFlame()
         {
             foreach (ShipData ship in m_catalog.Ships)
             {
                 Assert.That(ship.EngineFlame, Is.Not.Null, ship.name);
-                Assert.That(ship.EngineFlame.GetComponentInChildren<ParticleSystem>(), Is.Not.Null, ship.name);
+                EngineFlame[] flames = ship.EngineFlame.GetComponentsInChildren<EngineFlame>();
+                Assert.That(flames, Is.Not.Empty, ship.name);
+                foreach (EngineFlame flame in flames)
+                {
+                    Assert.That(flame.Fire, Is.Not.Null, ship.name);
+                    Assert.That(flame.Streak, Is.Not.Null, ship.name);
+                }
             }
         }
 

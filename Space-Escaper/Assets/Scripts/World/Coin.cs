@@ -14,10 +14,11 @@ namespace SpaceEscaper
         private const string k_PlayerTag = "Player";
         private const float k_ShrinkDuration = 0.25f;
 
-        // The dust emits for at most 1 s, and each speck lives up to 1 s.
-        private const float k_DustLifetime = 2f;
+        [Tooltip("Every particle it emits stands for a coin and sets off the dust, sparks and splinters around it.")]
+        [SerializeField] private ParticleSystem m_dustVfx;
 
-        [SerializeField] private GameObject m_dustVfx;
+        // One effect for the coins of the whole run. The dust of one coin still flies when the ship reaches the next.
+        private static ParticleSystem s_dust;
 
         /// <summary>
         /// Raised for every coin the ship flies through.
@@ -30,6 +31,7 @@ namespace SpaceEscaper
         private static void ResetStaticState()
         {
             Collected = null;
+            s_dust = null;
         }
 
         private void OnTriggerEnter(Collider other)
@@ -42,14 +44,29 @@ namespace SpaceEscaper
             GetComponent<CapsuleCollider>().enabled = false;
             AudioSystem.Instance.PlayCoinPickup();
             OnCollected();
-            GameObject dust = Instantiate(m_dustVfx, transform.position, Quaternion.identity);
-            Destroy(dust, k_DustLifetime);
+            ThrowDust(other.GetComponent<CharacterController>().velocity);
             StartCoroutine(ShrinkAway());
         }
 
         private static void OnCollected()
         {
             Collected?.Invoke();
+        }
+
+        // The dust takes along part of the velocity of the ship. How much is set in the prefab.
+        private void ThrowDust(Vector3 shipVelocity)
+        {
+            if (s_dust == null)
+            {
+                s_dust = Instantiate(m_dustVfx);
+            }
+
+            ParticleSystem.EmitParams coin = new ParticleSystem.EmitParams
+            {
+                position = transform.position,
+                velocity = shipVelocity,
+            };
+            s_dust.Emit(coin, 1);
         }
 
         private IEnumerator ShrinkAway()

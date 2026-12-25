@@ -137,8 +137,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] Remaster obstacles
 - [ ] Remaster collectible coins
 - [ ] Remaster structures
-- [ ] Remaster effects
-- [ ] Restore the explosion distortion effect lost in the URP switch
+- [x] Remaster effects
 - 🔊 New sounds for:
   - [x] Explosion
   - [x] Launch

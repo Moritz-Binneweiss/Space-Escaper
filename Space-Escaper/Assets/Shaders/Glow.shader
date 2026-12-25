@@ -1,12 +1,15 @@
-// Everything about the explosion that only shines: flash, glow, sparks and embers. Adds its light to what lies behind
-// it, without a texture. The particle system brings the color, its alpha is the brightness.
-Shader "ANIMO/ExplosionGlow"
+// Soft discs and streaks without a texture: flash, glow, sparks and embers of the explosion, the trail of an engine and
+// the sparks and the dust of a collected coin. They add their light to what lies behind them, dust also hides it. The
+// particle system brings the color, its alpha is the brightness, and behind the UV a random number for the glitter.
+Shader "ANIMO/Glow"
 {
     Properties
     {
         _Falloff ("Falloff", Range(1, 12)) = 2
         _Core ("Bright Core", Range(0, 20)) = 1
         [Toggle] _Tail ("Head and Tail", Float) = 0
+        _Cover ("Hides what is behind it", Range(0, 1)) = 0
+        _Glitter ("Glitter", Range(0, 8)) = 0
         [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("Depth Test", Float) = 4
         _Curvature ("Curvature", Float) = 0.001
     }
@@ -25,7 +28,7 @@ Shader "ANIMO/ExplosionGlow"
             Name "Forward"
             Tags { "LightMode" = "UniversalForward" }
 
-            Blend One One
+            Blend One OneMinusSrcAlpha
             ZWrite Off
             ZTest [_ZTest]
             Cull Off
@@ -40,6 +43,8 @@ Shader "ANIMO/ExplosionGlow"
                 half  _Falloff;
                 half  _Core;
                 half  _Tail;
+                half  _Cover;
+                half  _Glitter;
                 float _ZTest;
                 float _Curvature;
             CBUFFER_END
@@ -48,7 +53,7 @@ Shader "ANIMO/ExplosionGlow"
             {
                 float3 positionOS : POSITION;
                 half4  color      : COLOR;
-                float2 uv         : TEXCOORD0;
+                float3 uv         : TEXCOORD0; // place on the disc, random number
             };
 
             struct Varyings
@@ -69,7 +74,11 @@ Shader "ANIMO/ExplosionGlow"
 
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.color      = input.color;
-                output.disc       = input.uv * 2.0 - 1.0;
+                output.disc       = input.uv.xy * 2.0 - 1.0;
+
+                // A flake flashes each time it tumbles into the sun, every one at a pace of its own.
+                float turn        = sin(_Time.y * (9.0 + 14.0 * input.uv.z) + input.uv.z * 40.0);
+                output.color.rgb *= 1.0 + _Glitter * pow(abs(turn), 10.0);
                 return output;
             }
 
@@ -87,7 +96,8 @@ Shader "ANIMO/ExplosionGlow"
 
                 // Fire turns redder where it gets weaker, otherwise the edge of an orange glow looks brown.
                 half3 color = input.color.rgb * lerp(input.color.rgb, 1.0, saturate(fade));
-                return half4(color * (input.color.a * fade), 1.0);
+                half  light = input.color.a * fade;
+                return half4(color * light, light * _Cover);
             }
             ENDHLSL
         }
