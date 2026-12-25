@@ -147,11 +147,11 @@ The full license texts roll at the end of the credits in the game and lie next t
   - [x] New highscore
   - [x] Achievement unlocked
   - [x] Hangar platform
-  - [ ] Button Press
-  - [ ] Coin collected
-  - [ ] Select Spaceship
-  - [ ] Buy new Ship
-  - [ ] Not enough coins
+  - [x] Button Press
+  - [x] Coin collected
+  - [x] Select Spaceship
+  - [x] Buy new Ship
+  - [x] Not enough coins
 
 ### **v1.6.0** | Localization _(November 27, 2026)_
 

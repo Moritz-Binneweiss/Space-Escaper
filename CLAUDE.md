@@ -2590,7 +2590,7 @@ Bank wechseln. Wichtig für die Erweiterung:
   `UnityEngine.Random` änderte die Strecke, die `RunTests` mit festem Zufall fliegt.
 - Ein leerer Slot fällt automatisch auf die andere Bank zurück. Seit v1.7.0 hat `NewBank` in
   jedem Slot einen eigenen Sound: die zwei neuen Musikstücke, fünf SFX von Moritz (Button,
-  Münze, Schiff wählen, kaufen und zu wenig Münzen, noch in Arbeit) und sieben von Claude
+  Münze, Schiff wählen, kaufen und zu wenig Münzen, fürs Erste fertig) und sieben von Claude
   (Explosion, Motor, Achievement, Start, Spurwechsel, Highscore und Plattform, siehe unten). In
   Classic sind alle leer, die es 2020 nicht gab, dort spielt das Spiel die neuen, nur das Popup der
   Achievements klingt wie `ShipSelect` von 2020. Über
