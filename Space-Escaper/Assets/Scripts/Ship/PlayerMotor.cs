@@ -127,9 +127,18 @@ namespace SpaceEscaper
             m_speed += k_SpeedIncreaseAmount;
         }
 
-        private void ChangeLane(int direction)
+        // A swipe towards the edge from the outer lane changes nothing, so it makes no sound. Tests steer the ship with
+        // it too.
+        internal void ChangeLane(int direction)
         {
-            m_desiredLane = Mathf.Clamp(m_desiredLane + direction, k_LeftLane, k_RightLane);
+            int lane = Mathf.Clamp(m_desiredLane + direction, k_LeftLane, k_RightLane);
+            if (lane == m_desiredLane)
+            {
+                return;
+            }
+
+            m_desiredLane = lane;
+            AudioSystem.Instance.PlayLaneChange();
         }
 
         // Forward at full speed, sideways towards the lane. The gap to the lane

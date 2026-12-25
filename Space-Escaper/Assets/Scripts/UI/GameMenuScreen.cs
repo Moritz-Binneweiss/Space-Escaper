@@ -199,6 +199,7 @@ namespace SpaceEscaper
                     m_highscoreBarDrop.Leave();
                     m_newHighscoreBannerDrop.Play();
                     m_newHighscoreBannerEndTime = Time.time + k_PopupDuration;
+                    AudioSystem.Instance.PlayNewHighscore();
                 }
 
                 return;

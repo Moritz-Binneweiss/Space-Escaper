@@ -17,7 +17,7 @@ namespace SpaceEscaper
             In,
         }
 
-        // As fast as the platform in the hangar of the mockups.
+        // As fast as the platform in the hangar of the mockups. Its sound follows the same curves and locks at the end.
         private const float k_SlideOutDuration = 0.26f;
         private const float k_SlideInDuration = 0.34f;
 
@@ -138,6 +138,7 @@ namespace SpaceEscaper
             m_distance = GetDistanceOutOfSight();
             m_slideTime = 0f;
             m_slide = Slide.Out;
+            AudioSystem.Instance.PlayPlatformSlide();
         }
 
         // Out of sight, the next family takes the stand and comes back from as far out as its ship needs.

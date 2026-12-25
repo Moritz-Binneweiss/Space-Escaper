@@ -19,7 +19,11 @@ MonoBehaviour:
   m_coinPickup: {fileID: 8300000, guid: 8d365abe56e65ea4e8850db7a6b1a6db, type: 3}
   m_explosion: {fileID: 8300000, guid: 8e75346e85b428540ab97e01eb9e39b8, type: 3}
   m_engine: {fileID: 8300000, guid: 139982ee37a243d40aab3b2b96b2c253, type: 3}
+  m_launch: {fileID: 0}
+  m_laneChanges: []
+  m_newHighscore: {fileID: 0}
   m_shipSelect: {fileID: 8300000, guid: d057a4fbd9a096c4e8409e9697760cc8, type: 3}
-  m_shipDeselect: {fileID: 0}
   m_shipPurchase: {fileID: 0}
+  m_purchaseDenied: {fileID: 0}
+  m_platformSlide: {fileID: 0}
   m_achievementUnlocked: {fileID: 8300000, guid: d057a4fbd9a096c4e8409e9697760cc8, type: 3}

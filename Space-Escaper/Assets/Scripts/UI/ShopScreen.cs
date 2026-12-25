@@ -120,6 +120,7 @@ namespace SpaceEscaper
 
             if (!saveData.TryBuyShip(m_shownShip.Id, m_shownShip.Price))
             {
+                AudioSystem.Instance.PlayPurchaseDenied();
                 return;
             }
 

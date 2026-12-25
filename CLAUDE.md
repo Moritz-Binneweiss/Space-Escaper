@@ -9,7 +9,7 @@ Arbeit passiert in unregelmäßigen Sessions.
 
 Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 
-- `Space-Escaper/Assets/Scripts/` - 74 Skripte, ~7500 Zeilen, alle im Namespace
+- `Space-Escaper/Assets/Scripts/` - 75 Skripte, ~7700 Zeilen, alle im Namespace
   `SpaceEscaper` (Stil siehe „Code-Stil“), in Ordnern nach Bereich (siehe
   „Ordnerstruktur“). Einstiegspunkte: `Game/GameManager.cs` (Spielzustand),
   `Game/RunScore.cs` (Score und Münzen eines Runs), `Ship/PlayerMotor.cs` und
@@ -228,6 +228,10 @@ Kürzel darauf. Jedes Zeichen jedes Texts steht in jeder Sprache in seiner Schri
 Skripte zeigen, in jeder Schrift der Texte mit Schlüssel. `NumberFormatTests` prüft die Zahlen in den Formaten:
 Tausender ab 1000 mit dem Trenner der Sprache, auf Deutsch Punkt und Komma getauscht, Stellen, Nachkommastellen
 und Runden, und dass ein `LocalizedText` sie so zeigt. Die Beispiele in der Szene haben die Trenner von Englisch.
+Seit v1.7.0 prüft `AudioBankTests` die Sounds: Die `NewBank` hat in jedem Slot einen, für den Spurwechsel
+mindestens zwei verschiedene, jeder Effekt beider Banks
+ist klein importiert (Decompress on Load, höchstens 22050 Hz, Vorbis bis 0,6), die neuen laden vor dem ersten
+Abspielen, und die Musik wird gestreamt (siehe „Import-Einstellungen“ unter „Audio-System“).
 Seit v1.5.0 prüft `StaticFieldTests`, dass
 sich jedes statische Feld des Spiels beim Start des Play Mode zurücksetzt (siehe
 „Code-Stil“): Der Test füllt alle, Enums mit ihrem letzten Wert (seit v1.5.1), ruft die
@@ -298,6 +302,14 @@ belebt das Schiff in dieser Zeit wieder: Der Todesbildschirm bleibt dann weg, un
 an. Ein dreizehnter (`TheSwipeHintLeavesWithTheCrash`) stellt den ersten Run nach dem Start der App nach und
 prüft, dass der Wisch-Hinweis mit dem Crash verschwindet. Ein vierzehnter (`TheWreckIsTheOneOfTheFlownShip`)
 fliegt VAGOR Skin 2 in ein Hindernis 15 Einheiten vor dem Start und prüft Lack und Flügel des Wracks.
+Vier weitere hören seit v1.7.0 mit, welcher Sound wann spielt (`AudioSystem.EffectPlayed`, verglichen mit den Slots
+der `NewBank`). `TheLaunchFadesIntoTheEngine` prüft den Startsound beim Start des Runs, dass der Motor darunter erst
+nach und nach kommt, in der Pause ausblendet und mit Continue zurückkommt, ohne neuen Startsound.
+`LaneChangesTakeTurnsWithTheirSounds` wechselt die Spuren und verlangt jedes Mal eine andere Variante als davor und
+keinen Sound, wenn es am Rand nicht weitergeht. `TooFewCoinsDenyThePurchase` tippt im Hangar ohne Münzen auf den
+Preis. `TheSfxSliderSoundsWhenLetGo` verschiebt den Regler der Effekte, die Münze klingt erst beim Loslassen. Der Test
+des Popups im Run prüft dazu den Sound jedes Achievements und den des Highscores, der des Hangars einen pro Fahrt der
+Plattform.
 Ebenfalls seit v1.5.5 prüft `EasingTests` die Kurven der Bewegungen gegen Werte, die ein
 Browser für dieselben Kurven zeigt (unabhängig in Python mit exakten Brüchen gerechnet),
 `SwayEffectTests` das Pendeln des Wisch-Hinweises gegen die Keyframes des Mockups,
@@ -318,10 +330,10 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 290 in rund 60 s). Mit dem Wechsel in den Play Mode dauern die
-  vierzehn PlayMode-Tests rund 55 s, also
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 301 in rund 60 s). Mit dem Wechsel in den Play Mode dauern die
+  achtzehn PlayMode-Tests rund 55 s, also
   vor Commits, die Run, Tod, Revive, das Spawnen, die Achievements, die Farbschemata, die
-  Übergänge oder den Hangar ändern. Meldet ein asynchroner
+  Übergänge, den Hangar oder die Sounds ändern. Meldet ein asynchroner
   PlayMode-Lauf 0/0, ist der alte Fehler des Test Frameworks zurück (siehe „Play Mode
   ohne Domain Reload“ unter „Unity-Besonderheiten“). Die CLI legt eine
   `TestResults.xml` neben den Spielstand, die darf weg. Ist die offene Szene
@@ -569,7 +581,14 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   für mehrere Achievements zurückließ. In v1.7.0 fanden die Tests des Wracks einen Crash ohne `ShowShip`, Flügel, die
   niemand tauscht, Streifen in der Farbe des Rumpfs, Splitter ohne Lack, zwei Skins mit demselben Lack, einen Flügel
   der falschen Familie und einen, der fehlt, `RunTests` dazu einen Todesbildschirm, den ein Revive nicht absagt, und
-  einen Wisch-Hinweis, der über der Explosion stehen bleibt.
+  einen Wisch-Hinweis, der über der Explosion stehen bleibt. `AudioBankTests` fand die beiden leeren Slots der
+  `NewBank` und die fünf Sounds von Moritz mit Unitys Standard-Import, mit verstellten Importen einen alten Effekt,
+  der komprimiert im Speicher bleibt, und Musik, die nicht gestreamt oder nicht im Hintergrund geladen wird. Für die
+  Sounds danach fand er einen leeren Slot, eine fehlende, eine einzige und eine doppelte Variante, `RunTests` jeden der
+  neuen Sounds, wenn er fehlte, einen Spurwechsel, der am Rand klingt, sich wiederholt oder wie eine Münze klingt, eine
+  Plattform, die bei jedem Tipp klingt, einen Kaufsound ohne Kauf, einen Regler, der schon beim Aufsetzen klingt, einen
+  Highscore, der doppelt klingt, und einen Motor, der sofort oder zu früh da ist, nie ganz kommt, in der Pause
+  weiterläuft, danach wegbleibt, leise bleibt oder noch einmal startet.
 - Die Tests brauchen eigene Assemblies, siehe „Assembly Definitions“ unter
   „Unity-Besonderheiten“.
 
@@ -685,6 +704,10 @@ behalten dadurch ihre Weltposition.
   jedem Speichern per Skript den Diff ansehen. Wer die Datei per Text ändert, tut das bei offener leerer Szene
   und ruft danach `AssetDatabase.Refresh()`, bevor er `Game.unity` öffnet. Sonst hält der Dialog „The open
   scene(s) have been modified externally“ den Editor an, bis jemand klickt (passiert in v1.6.0).
+  **Unity 6.7 schreibt beim ersten Speichern die ganze Szene ins neue Format:** 1.674 Zeilen
+  (`serializedVersion: 2` an 954 RectTransforms, `m_TextDirection` statt `m_isRightToLeft` und
+  `m_EnableAdvancedText` an 240 Texten), kein Wert ändert sich (geprüft in v1.7.0). Das gehört in einen
+  eigenen Commit. Bis dahin kommen kleine Änderungen per Text hinein, so der `SliderReleaseSound`.
 - **Was sich ständig bewegt, bleibt flach.** Unity aktualisiert Transforms pro
   Hierarchie, bewegte Kinder in großen Hierarchien kosten mehr. Deshalb liegt
   `Playership` mit dem Schiff im Root, und die Streckenabschnitte spawnen dort
@@ -1053,7 +1076,8 @@ bei 8.
   Button unter dem Schiff im Hangar, seit v1.5.5 für `ScreenManager.IsChanging`, die Blende und
   das Sheet der Pause, Plattform, Ständer und Kamera des Hangars, den Pfeil, das gezeigte Schiff,
   den Schalter „Classic Mode“ und den Knopf eines Schalters, seit v1.6.0 für die Buttons der Sprachen und
-  ihre Platten, seit v1.7.0 für den Wisch-Hinweis und `GameMenuScreen.ResetStaticState`. Seit v1.5.1 öffnet sie auch den
+  ihre Platten, seit v1.7.0 für den Wisch-Hinweis, `GameMenuScreen.ResetStaticState`, `PlayerMotor.ChangeLane`, den
+  Regler der Effekte und `AudioSystem.NewSounds` und `EffectPlayed`. Seit v1.5.1 öffnet sie auch den
   EditMode-Tests `internal`, für `SafeArea.Fit`, seit v1.5.3 für `DeathMenuScreen.ShowUnlocked` und
   `GameMenuScreen.ShowAchievement`, seit v1.5.5 für `Easing.CubicBezier`, `SwayEffect.GetOffset`,
   `ScreenManager.GetAlphaBelow` und `DragThreshold.GetPixels`, seit v1.6.0 für `LanguageManager.Show` und `Reload`,
@@ -1504,7 +1528,7 @@ Prefab.
   (`SelectOrBuyShownShip`). Seine Komponente `SelectOrBuyButton` zeigt den Preis aus dem
   `ShipData` mit Münze, SELECT oder SELECTED in der Leuchtfarbe (seit v1.5.1, bis dahin
   Bilder). Reichen die Münzen nicht, ist er halb durchsichtig (Canvas Group), ein Tipp
-  kauft dann nichts.
+  kauft dann nichts und klingt seit v1.7.0 auch so (`PurchaseDenied`).
 - **Die Plattform fährt wie auf einem Förderband** (seit v1.5.5, Moritz, 24.11.2026: „wie
   rausgeschoben auf einem förderband nach unten des bildschirms“): Ein Pfeil lässt
   `Hangar.SlideToFamily` Plattform (`Environment/Hangar/Platform`) und Ständer
@@ -1517,8 +1541,9 @@ Prefab.
   Radius 4,8 fährt zwischen ihnen. Bis zum Durchsehen fuhr sie wie im Hangar von Version 6 der Mockups zur Seite
   hinaus, dazwischen kurz senkrecht durch den Boden. Ein Tipp auf einen Pfeil während der Fahrt tut
   nichts (wie im Mockup), ein Skin wechselt weiter sofort. Schließt der Hangar mitten in der Fahrt,
-  springt sie ans Ziel und zeigt die neue Familie. Die Fahrt läuft in der Zeit des Spiels, einen
-  Sound hat sie nicht, der kommt mit den neuen Sounds (v1.7.0).
+  springt sie ans Ziel und zeigt die neue Familie. Die Fahrt läuft in der Zeit des Spiels. Ihr
+  Sound (`PlatformSlide`, seit v1.7.0) startet mit ihr, folgt ihren Kurven und rastet nach
+  0,6 s ein. Wer ihre Zeiten ändert, muss ihn neu bauen.
 - **Was der Hangar sonst zeigt** (seit v1.5.1): die Münzen oben rechts, den Namen der
   Familie über den Skins und an jedem Skin-Button Ecken, solange sein Schiff auf dem
   Ständer steht, und einen Haken, sobald es gekauft ist, grün unter dem geflogenen Schiff,
@@ -1622,8 +1647,8 @@ hinter dem Todesbildschirm weiter, bis ein Revive ihn zurücksetzte.
 
 | Wer | hört auf | und tut |
 |---|---|---|
-| `AudioSystem` | `RunStarted` | Spielmusik und Motor an |
-| | `RunPaused`, `RunResumed` | Motor aus und wieder an, die Musik läuft weiter (siehe „Pause“) |
+| `AudioSystem` | `RunStarted` | Spielmusik und Startsound, der Motor blendet darunter ein |
+| | `RunPaused`, `RunResumed` | Motor blendet aus und wieder ein, die Musik läuft weiter (siehe „Pause“) |
 | | `ShipCrashed` | Musik anhalten, Motor aus (siehe „Audio-System“) |
 | | `ShipRevived` | Musik an derselben Stelle weiter, Motor an |
 | `RunScore` | `RunStarted` | den Highscore merken, den der Run schlagen kann |
@@ -1781,7 +1806,7 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
   schon der Score dieses Runs. Der allererste Run hat keinen Highscore zu schlagen.
 - **Einblendungen im Run** (seit v1.5.1): Alle 100 Punkte zeigt die Spiel-UI 2,5 s lang
   die Leiste bis zum Highscore (`m_highscoreBarStep` im Inspector), hat der Run ihn
-  geschlagen, einmal „NEW HIGHSCORE!“. Im ersten Run nach dem Start der App steht „SWIPE
+  geschlagen, einmal „NEW HIGHSCORE!“, seit v1.7.0 mit einem leisen Sound. Im ersten Run nach dem Start der App steht „SWIPE
   TO CHANGE LANES“ über dem Schiff, bis zum ersten Wischer oder 6 s lang, seit v1.7.0 höchstens
   bis zum Crash, sonst läge es über der Explosion. Seit v1.5.3 kommt
   unter der Leiste 2,5 s lang, was der Run an Achievements freischaltet (siehe „Achievements“).
@@ -1914,8 +1939,8 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     Crash freischaltet (ANOTHER HAPPY LANDING), zeigt nur die Karte: Die Spielanzeige steht dann
     zwar noch, nimmt aber nur an, was im Zustand `Run` freischaltet, nach einem Revive kommt es also
     nicht noch einmal. Dazu klingt
-    `AchievementUnlocked` aus der `AudioBank`, bis zu eigenen neuen Sounds (v1.7.0) `ShipSelect`
-    von 2020. Ob jedes Achievement hineinpasst, prüft `LayoutTests`.
+    `AchievementUnlocked` aus der `AudioBank`, seit v1.7.0 ein eigener Sound (siehe „Audio-System“), im
+    Classic Mode `ShipSelect` von 2020. Ob jedes Achievement hineinpasst, prüft `LayoutTests`.
   - **Todesbildschirm:** die Karte „ACHIEVEMENT UNLOCKED“ des Mockups unter den Kacheln
     (`DeathMenu/SafeArea/Top/UnlockedCard`), sobald der Run etwas freigeschaltet hat, auch vor
     einem Revive: das erste mit seiner Belohnung, mehr als eins zählt das Label als „· +1“. Ihr
@@ -2548,29 +2573,76 @@ Zentral ist `AudioSystem` (DontDestroyOnLoad, Singleton) mit drei AudioSources:
 One-Shot-SFX, Motor-Loop, Musik. Alle drei routen in `GameAudio.mixer`
 (Master → Music / SFX).
 
+**Die Gruppe Master steht auf -3 dB** (seit v1.7.0, Moritz, 24.12.2026): Die neue Spielmusik ist
+bis 0 dB ausgesteuert, mit Motor und Effekten darüber übersteuerte die Summe. In 32 s aus dem
+Spiel (siehe „Die fertige Mischung aufnehmen“) läge sie mit 0 dB an 10 Stellen über der Grenze,
+mit -3 dB an keiner, die lauteste liegt bei -0,05 dB. Der Wert steht im Snapshot des Mixers
+(`m_FloatValues`), die Regler im Spiel ändern nur Music und SFX.
+
 **Clips liegen nicht im AudioSystem, sondern in `AudioBank`-ScriptableObjects** -
 `ClassicBank.asset` (Originalsounds 2020) und `NewBank.asset`. Umschalten heißt
 Bank wechseln. Wichtig für die Erweiterung:
 
 - **Einen neuen Sound hinzufügen = ein Feld mit Property in `AudioBank.cs`**, dazu
   eine `Play…`-Methode im AudioSystem. Beide Banks bieten den Slot dann automatisch
-  an. Nicht zurück zu Einzelfeldern im AudioSystem gehen.
-- Ein leerer Slot fällt automatisch auf die andere Bank zurück. `NewBank` enthält die
-  zwei neuen Musikstücke, seit Dezember 2026 fünf neue SFX von Moritz (Button, Münze, Schiff
-  wählen, abwählen und kaufen), noch in Arbeit und mit Standard-Import, und die Explosion
-  (siehe unten). Der Motor kommt noch aus Classic. Das ist gewollt und kein Fehler, die neuen
-  SFX gehören zu **v1.7.0** (Art- und Sound-Remaster). Seit v1.5.3 haben die Banks einen Slot
-  `AchievementUnlocked` für das Popup der Achievements im Run, in Classic vorerst mit
-  `ShipSelect` von 2020, in `NewBank` leer wie der Motor. Über Unity
-  gespeichert ändert eine Bank nur die Zeilen, die sich ändern, der alte Eintrag
+  an. Nicht zurück zu Einzelfeldern im AudioSystem gehen. Hört man einen Sound ständig, bekommt
+  er mehrere Varianten in einer Liste wie `m_laneChanges`. Sie kommen reihum, denn Zufall aus
+  `UnityEngine.Random` änderte die Strecke, die `RunTests` mit festem Zufall fliegt.
+- Ein leerer Slot fällt automatisch auf die andere Bank zurück. Seit v1.7.0 hat `NewBank` in
+  jedem Slot einen eigenen Sound: die zwei neuen Musikstücke, fünf SFX von Moritz (Button,
+  Münze, Schiff wählen, kaufen und zu wenig Münzen, noch in Arbeit) und sieben von Claude
+  (Explosion, Motor, Achievement, Start, Spurwechsel, Highscore und Plattform, siehe unten). In
+  Classic sind alle leer, die es 2020 nicht gab, dort spielt das Spiel die neuen, nur das Popup der
+  Achievements klingt wie `ShipSelect` von 2020. Über
+  Unity gespeichert ändert eine Bank nur die Zeilen, die sich ändern, der alte Eintrag
   `Assembly-CSharp::AudioBank` bleibt stehen (geprüft in v1.5.3 an Kopien beider Banks).
-- **`New/Explosion.wav`** (seit v1.7.0, von Claude, 24.12.2026, gefällt Moritz) ist
-  gerechnet statt aufgenommen, in Python nur aus Rauschen und Sinus, ohne fremde Samples:
-  Knall, zwei Schläge, Grollen, Feuer, Druckwelle, klirrendes Metall, Knistern und etwas Raum.
-  2,9 s, so laut wie die von 2020 (-7,6 LUFS in den lautesten 400 ms). Was ein
-  Handy-Lautsprecher davon wiedergibt (über 350 Hz), ist rechnerisch 2,6 dB lauter. Import wie
-  die übrigen SFX (22050 Hz, Vorbis 0,6), nur „Preload Audio Data“ ist an, damit der Frame des
-  Crashs nicht auf das Laden wartet.
+- **Zu wenig Münzen** klingt nach `PurchaseDenied.wav`, bis v1.7.0 `ShipDeselect.wav` (Moritz,
+  24.12.2026: „ShipDeselect in Kaufen ohne genug münzen umfunktionieren“): Ein Schiff abwählen gibt
+  es im Spiel nicht, der Sound spielte also nirgends. Im Live-Set heißt seine Spur noch „Deselect“,
+  der Export gehört unter den neuen Namen.
+- **Sieben Sounds sind gerechnet statt aufgenommen** (seit v1.7.0, von Claude auf Wunsch von
+  Moritz, 24.12.2026), in Python nur aus Rauschen und Sinus, ohne fremde Samples. Die Skripte
+  liegen in `Space-Escaper/Recordings/`, unter `Explosion/Scripts/` und `Sounds/Scripts/`, den
+  Ordner ignoriert Git.
+  - **`New/Explosion.wav`** (gefällt Moritz): Knall, zwei Schläge, Grollen, Feuer, Druckwelle,
+    klirrendes Metall, Knistern und etwas Raum. 2,9 s, so laut wie die von 2020 (-7,6 LUFS in den
+    lautesten 400 ms). Was ein Handy-Lautsprecher davon wiedergibt (über 350 Hz), ist rechnerisch
+    2,6 dB lauter.
+  - **`New/Engine.wav`:** eine Schleife von 6 s aus Triebwerksrauschen, Grollen und einem Brummton
+    auf F, dem häufigsten Ton der neuen Spielmusik, so reibt er sich nicht mit ihr. Nahtlos ist
+    sie, weil sich alles darin nach genau 6 s wiederholt, auch das Rauschen. Die Datei hat schon
+    22050 Hz, denn beim Umrechnen im Import entstünde eine Naht. -19 LUFS: Unter der neuen Musik
+    ist er rechnerisch so präsent wie der alte Motor unter der alten. Der liegt fast ganz unter 160 Hz,
+    auf einem Handy-Lautsprecher kommt der neue rund 10 dB lauter an.
+  - **`New/AchievementUnlocked.wav`:** ein dumpfer Schlag und vier schnelle Glockentöne (F, A, C, F)
+    mit den Obertönen der neuen Münze, der letzte klingt mit einem leisen Akkord aus. 1,7 s,
+    -16,5 LUFS, damit das Popup mitten im Run über der Musik zu hören ist.
+  - **`New/Launch.wav`** (Moritz: „wo kurz so engine start kommt, aber so ohne klickern“): Das
+    Triebwerk läuft an, 1,7 s lang. Rauschen, Brummen und Turbine steigen mit der Drehzahl, nach
+    0,37 s ist es am lautesten (-14 LUFS), dann bleibt der Motor übrig. Nichts darin tickt oder
+    klingelt, nur im allerersten Run klingen die Glocken des Achievements LIFTOFF dazu.
+  - **`New/LaneChange1.wav` bis `3`:** ein kurzer, leiser Luftzug (0,3 s, -27 LUFS).
+  - **`New/NewHighscore.wav`** (Moritz: „aber subtle“): drei weiche Töne (F, C, F) mit leisem Akkord,
+    2,2 s, -21 LUFS.
+  - **`New/PlatformSlide.wav`:** Rollen und Motor der Plattform, dann rastet sie ein, 1,05 s, -20,5 LUFS.
+- **Der Motor blendet ein und aus** (seit v1.7.0): beim Start des Runs 1,2 s lang unter dem
+  Startsound, sonst in 0,1 s, gerade langsam genug, dass nichts knackt. `Launch.wav` enthält nur,
+  was der Loop in dieser Zeit noch nicht bringt, `k_LaunchFadeDuration` im `AudioSystem` und `FADE`
+  im Skript des Sounds gehören also zusammen. Gerechnet wird mit der echten Uhr
+  (`Time.realtimeSinceStartup`): Der Startsound läuft auch in den langen Ladeframes nach „Play
+  again“ weiter, und in der Pause steht die Zeit des Spiels. Geht die App in den Hintergrund, ist
+  der Motor sofort still, denn danach kommt vielleicht kein Frame mehr.
+- **Die fertige Mischung aufnehmen** (seit v1.7.0): `python record.py Run` in
+  `Recordings/Sounds/Scripts/` spielt im offenen Editor einen Ablauf über die echten Buttons und
+  schreibt `Recordings/Sounds/Run.wav`, in 35 s und ohne einen Ton aus den Lautsprechern. Es zeigt,
+  wann welcher Sound spielt und ob etwas übersteuert, einen eigenen Ablauf nimmt es als zweites
+  Argument. Was dabei zählt, falls man es ändert:
+  - `AudioListener.volume` springt beim Start des Play Mode auf 1 zurück, still bleibt es nur über
+    den Mute-Knopf der Game View (`EditorUtility.audioMasterMute`). Läuft `AudioRenderer`, gibt
+    Unity nichts mehr an die Lautsprecher, erst dann löst das Skript ihn.
+  - `AudioRenderer` braucht `Time.captureFramerate` und rechnet in Blöcken von 1024 Samples, ein
+    Frame hat nur 800. Den Rest merkt es sich nur, wenn `Render` in jedem Frame läuft, auch mit 0
+    Samples, sonst kommt nie etwas.
 
 Vier Fallen, die hier schon einmal Bugs verursacht haben:
 
@@ -2585,7 +2657,9 @@ Vier Fallen, die hier schon einmal Bugs verursacht haben:
     eine Gesamtlautstärke) und `ClassicModeToggle` (bis v1.5.0 „Use new Sound“, seit
     v1.5.1 umgekehrt: an heißt die Sounds von 2020), unter `UI/PauseMenu` der
     `PauseMenuScreen` die Schalter `MusicButton` und `SfxButton` (seit v1.5.1, bis dahin in
-    den Settings). Ein neues Bedienelement für den Ton kommt in einen der beiden. Bis v1.4.13
+    den Settings). Ein neues Bedienelement für den Ton kommt in einen der beiden. Am `SfxSlider`
+    selbst sitzt seit v1.7.0 ein `SliderReleaseSound`: Beim Loslassen klingt eine Münze in der neuen
+    Lautstärke. Die Musik braucht das nicht, sie läuft beim Ziehen. Bis v1.4.13
     hielt das AudioSystem die Referenzen selbst und übernahm sie nach jedem Reload
     von seiner Szenenkopie (`AdoptSceneReferencesFrom`). Geprüft in v1.5.0 über die
     echten Buttons: Öffnen aus Hauptmenü und Pause, alle vier Elemente umschalten,
@@ -2593,7 +2667,7 @@ Vier Fallen, die hier schon einmal Bugs verursacht haben:
   - Klicksounds kommen von der Komponente `ButtonClickSound` am jeweiligen Button.
     Die alten Klick-Events zeigten seit Februar 2026 ins Leere. Kauf-Buttons haben
     bewusst keinen Klick, sie spielen eigene Select-/Kauf-Sounds; der Start-Button
-    hatte nie einen. Die beiden Stumm-Schalter spielen ihren Klick seit v1.5.0 über
+    hatte nie einen, seit v1.7.0 klingt dort der Startsound. Die beiden Stumm-Schalter spielen ihren Klick seit v1.5.0 über
     ihren Screen (seit v1.5.1 die Pause), nach dem Umschalten: Wer die SFX ausschaltet, hört
     keinen Klick, wer sie einschaltet, hört ihn. Vorher ergab sich das nur aus der
     Reihenfolge, in der die Listener dazukamen.
@@ -2605,7 +2679,8 @@ Vier Fallen, die hier schon einmal Bugs verursacht haben:
   kompiliert also nicht. Bis v1.4.13 teilten sich `GameManager`,
   `PlayerMotor` und `PauseMenu` diese Aufgabe, und ein Musik-Stopp in
   `PlayerMotor.StartRunning()` würgte früher die gerade gestartete Spielmusik ab.
-  Einzelne Sounds (Explosion, Münze, Klicks, Kauf) spielt weiter, wer sie auslöst.
+  Einzelne Sounds (Explosion, Münze, Klicks, Kauf, Spurwechsel, Highscore, Plattform) spielt
+  weiter, wer sie auslöst, nur der Startsound gehört zum Motor.
 - **Mute ist Pause, nicht Lautstärke 0.** Musik wird pausiert (Position bleibt
   erhalten, Dekodierung stoppt wirklich), SFX werden gar nicht erst abgespielt.
   Beim Tod hält das Spiel die Musik seit v1.4.4 genauso an (`PauseMusic`, heute bei
@@ -2638,6 +2713,16 @@ Vier Fallen, die hier schon einmal Bugs verursacht haben:
 *Streaming* + Load In Background, SFX auf *Decompress on Load* mit 22050 Hz und
 Vorbis-Qualität 0.6. Das hat den PCM-Speicher von ~75 MB auf ~0,8 MB gesenkt. Neue
 Clips entsprechend importieren, sonst landen sie wieder komplett im RAM.
+
+- **Die SFX der `NewBank` haben dazu „Preload Audio Data“ an** (seit v1.7.0). Sonst lädt jeder
+  erst, wenn er zum ersten Mal spielt, und der Frame der Münze oder des Crashs wartet darauf (im
+  Editor 0,2 bis 3,7 ms). Zusammen belegen sie 1,7 MB und 200 KB im Build. Die von 2020 laden
+  weiter erst bei Bedarf, also nur im Classic Mode.
+- **Eine neue WAV** importiert Unity mit voller Rate und Qualität 1, das meldet `AudioBankTests`.
+  Ersetzt man eine unter demselben Namen, behält sie ihre Einstellungen.
+- **Hörbar kostet das nichts:** Über 11 kHz, was bei 22050 Hz wegfällt, liegen Moritz' Sounds
+  mindestens 45 dB unter dem Rest, und Pegel und Klang blieben gleich. Was Unity nach dem Import
+  wirklich abspielt, gibt `AudioClip.GetData` her, damit ist auch die Naht des Motors geprüft.
 
 **Ableton-Projekt der neuen SFX:** In `Audio/New/SoundEffects Project/` entstehen
 die neuen Sounds als Live-Set (seit Oktober 2026). Es liegt bewusst in `Assets/`,

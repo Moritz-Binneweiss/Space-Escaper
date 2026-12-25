@@ -141,12 +141,17 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] Restore the explosion distortion effect lost in the URP switch
 - 🔊 New sounds for:
   - [x] Explosion
+  - [x] Launch
+  - [x] Engine
+  - [x] Lane change
+  - [x] New highscore
+  - [x] Achievement unlocked
+  - [x] Hangar platform
   - [ ] Button Press
   - [ ] Coin collected
   - [ ] Select Spaceship
-  - [ ] Deselect Spaceship
   - [ ] Buy new Ship
-  - [ ] Engine
+  - [ ] Not enough coins
 
 ### **v1.6.0** | Localization _(November 27, 2026)_
 

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -45,6 +47,12 @@ namespace SpaceEscaper
         // Keeps a style switch from seeking to the very end of a shorter track.
         private const float k_TrackEndMargin = 0.05f;
 
+        // The engine fades in under the sound of the launch, which makes room for it in the same time.
+        private const float k_LaunchFadeDuration = 1.2f;
+
+        // At any other time it comes and goes just slowly enough not to click.
+        private const float k_EngineFadeDuration = 0.1f;
+
         [Header("Sound Banks")]
         [SerializeField] private AudioBank m_classicBank;
         [SerializeField] private AudioBank m_newBank;
@@ -73,6 +81,13 @@ namespace SpaceEscaper
         // Set while the death screen is up. The track is paused rather than
         // stopped, so a revive picks it up exactly where it was.
         private bool m_isMusicOnHold;
+
+        // Where the volume of the engine is heading, how long the whole way takes and when it went its last step.
+        private bool m_isEngineOn;
+        private float m_engineFadeDuration = k_EngineFadeDuration;
+        private float m_engineFadeTime;
+
+        private int m_laneChangeTurn;
 
         public static AudioSystem Instance { get; private set; }
 
@@ -111,9 +126,13 @@ namespace SpaceEscaper
             }
         }
 
-        private AudioBank NewSounds => m_newBank != null ? m_newBank : EmptyBank;
+        // For tests too, which compare what plays with its slots.
+        internal AudioBank NewSounds => m_newBank != null ? m_newBank : EmptyBank;
 
         private AudioBank ClassicSounds => m_classicBank != null ? m_classicBank : EmptyBank;
+
+        // For tests, which listen to what plays when.
+        internal event Action<AudioClip> EffectPlayed;
 
         // The editor starts Play Mode without a domain reload, so static fields would keep their
         // values from the last one.
@@ -176,6 +195,11 @@ namespace SpaceEscaper
             PlayMenuMusic();
         }
 
+        private void Update()
+        {
+            FadeEngine();
+        }
+
         private void OnDestroy()
         {
             if (Instance == this)
@@ -186,10 +210,16 @@ namespace SpaceEscaper
 
         private void OnApplicationPause(bool isPaused)
         {
-            if (isPaused)
+            // The copy is already on its way out, see Awake.
+            if (!isPaused || Instance != this)
             {
-                SaveSystem.Save();
+                return;
             }
+
+            SaveSystem.Save();
+
+            // No frame may follow to fade the engine out, and it would still be heard for a moment on the way back.
+            m_engineSource.volume = 0f;
         }
 
         private void OnApplicationQuit()
@@ -247,15 +277,34 @@ namespace SpaceEscaper
 
         public void PlayExplosion() => PlaySfx(PickClip(NewSounds.Explosion, ClassicSounds.Explosion));
 
+        public void PlayNewHighscore() => PlaySfx(PickClip(NewSounds.NewHighscore, ClassicSounds.NewHighscore));
+
         public void PlayShipSelect() => PlaySfx(PickClip(NewSounds.ShipSelect, ClassicSounds.ShipSelect));
 
-        public void PlayShipDeselect() => PlaySfx(PickClip(NewSounds.ShipDeselect, ClassicSounds.ShipDeselect));
-
         public void PlayShipPurchase() => PlaySfx(PickClip(NewSounds.ShipPurchase, ClassicSounds.ShipPurchase));
+
+        public void PlayPurchaseDenied() => PlaySfx(PickClip(NewSounds.PurchaseDenied, ClassicSounds.PurchaseDenied));
+
+        public void PlayPlatformSlide() => PlaySfx(PickClip(NewSounds.PlatformSlide, ClassicSounds.PlatformSlide));
 
         public void PlayAchievementUnlocked()
         {
             PlaySfx(PickClip(NewSounds.AchievementUnlocked, ClassicSounds.AchievementUnlocked));
+        }
+
+        /// <summary>
+        /// The variants take turns, as one and the same sound every second would grate.
+        /// </summary>
+        public void PlayLaneChange()
+        {
+            IReadOnlyList<AudioClip> variants = PickVariants(NewSounds.LaneChanges, ClassicSounds.LaneChanges);
+            if (variants.Count == 0)
+            {
+                return;
+            }
+
+            PlaySfx(variants[m_laneChangeTurn % variants.Count]);
+            m_laneChangeTurn++;
         }
 
         /// <summary>
@@ -297,7 +346,8 @@ namespace SpaceEscaper
         private void GameManager_RunStarted()
         {
             PlayGameMusic();
-            StartEngine();
+            PlaySfx(PickClip(NewSounds.Launch, ClassicSounds.Launch));
+            StartEngine(k_LaunchFadeDuration);
         }
 
         // The music plays on in the pause, so the volume slider in the settings can be heard.
@@ -308,7 +358,7 @@ namespace SpaceEscaper
 
         private void GameManager_RunResumed()
         {
-            StartEngine();
+            StartEngine(k_EngineFadeDuration);
         }
 
         // Paused, not stopped, so a revive continues the track where it was.
@@ -322,7 +372,7 @@ namespace SpaceEscaper
         private void GameManager_ShipRevived()
         {
             ResumeMusic();
-            StartEngine();
+            StartEngine(k_EngineFadeDuration);
         }
 
         // The game only ever reloads back into the main menu, so reset to that state.
@@ -332,7 +382,7 @@ namespace SpaceEscaper
             PlayMenuMusic();
         }
 
-        private void StartEngine()
+        private void StartEngine(float fadeDuration)
         {
             AudioClip clip = PickClip(NewSounds.Engine, ClassicSounds.Engine);
             if (clip == null)
@@ -347,15 +397,35 @@ namespace SpaceEscaper
             }
 
             m_engineSource.mute = IsSfxSilent;
+            m_isEngineOn = true;
+            m_engineFadeDuration = fadeDuration;
+            m_engineFadeTime = Time.realtimeSinceStartup;
             if (!m_engineSource.isPlaying)
             {
+                m_engineSource.volume = 0f;
                 m_engineSource.Play();
             }
         }
 
         private void StopEngine()
         {
-            if (m_engineSource.isPlaying)
+            m_isEngineOn = false;
+            m_engineFadeDuration = k_EngineFadeDuration;
+        }
+
+        // In real time. The launch plays on through the long frames of a scene that just loaded, and the pause stops
+        // the time of the game while the engine still fades out.
+        private void FadeEngine()
+        {
+            if (!m_engineSource.isPlaying)
+            {
+                return;
+            }
+
+            float step = (Time.realtimeSinceStartup - m_engineFadeTime) / m_engineFadeDuration;
+            m_engineFadeTime = Time.realtimeSinceStartup;
+            m_engineSource.volume = Mathf.MoveTowards(m_engineSource.volume, m_isEngineOn ? 1f : 0f, step);
+            if (!m_isEngineOn && m_engineSource.volume <= 0f)
             {
                 m_engineSource.Stop();
             }
@@ -440,6 +510,17 @@ namespace SpaceEscaper
             return fromClassic != null ? fromClassic : fromNew;
         }
 
+        private IReadOnlyList<AudioClip> PickVariants(
+            IReadOnlyList<AudioClip> fromNew, IReadOnlyList<AudioClip> fromClassic)
+        {
+            if (m_useNewSounds)
+            {
+                return fromNew.Count > 0 ? fromNew : fromClassic;
+            }
+
+            return fromClassic.Count > 0 ? fromClassic : fromNew;
+        }
+
         private void PlaySfx(AudioClip clip)
         {
             // Muted SFX are not played at all - cheaper than playing them at zero volume.
@@ -449,7 +530,10 @@ namespace SpaceEscaper
             }
 
             m_sfxSource.PlayOneShot(clip);
+            OnEffectPlayed(clip);
         }
+
+        private void OnEffectPlayed(AudioClip clip) => EffectPlayed?.Invoke(clip);
 
         private void PlayTrack(Track track)
         {

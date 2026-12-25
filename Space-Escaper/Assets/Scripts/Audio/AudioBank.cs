@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SpaceEscaper
@@ -31,9 +33,18 @@ namespace SpaceEscaper
         [SerializeField] private AudioClip m_coinPickup;
         [SerializeField] private AudioClip m_explosion;
         [SerializeField] private AudioClip m_engine;
+        [Tooltip("The start of the engine. Its loop fades in under it, see AudioSystem.")]
+        [SerializeField] private AudioClip m_launch;
+        [Tooltip("Variants of one sound, which take turns.")]
+        [SerializeField] private AudioClip[] m_laneChanges = Array.Empty<AudioClip>();
+        [Tooltip("Plays as the banner says that the run has beaten the highscore.")]
+        [SerializeField] private AudioClip m_newHighscore;
         [SerializeField] private AudioClip m_shipSelect;
-        [SerializeField] private AudioClip m_shipDeselect;
         [SerializeField] private AudioClip m_shipPurchase;
+        [Tooltip("Plays when the coins are not enough for the shown ship.")]
+        [SerializeField] private AudioClip m_purchaseDenied;
+        [Tooltip("The platform of the hangar changes the ship. As long as its slide, then it locks into its place.")]
+        [SerializeField] private AudioClip m_platformSlide;
         [Tooltip("Plays as an achievement the run unlocks pops up.")]
         [SerializeField] private AudioClip m_achievementUnlocked;
 
@@ -44,9 +55,13 @@ namespace SpaceEscaper
         public AudioClip CoinPickup => m_coinPickup;
         public AudioClip Explosion => m_explosion;
         public AudioClip Engine => m_engine;
+        public AudioClip Launch => m_launch;
+        public IReadOnlyList<AudioClip> LaneChanges => m_laneChanges;
+        public AudioClip NewHighscore => m_newHighscore;
         public AudioClip ShipSelect => m_shipSelect;
-        public AudioClip ShipDeselect => m_shipDeselect;
         public AudioClip ShipPurchase => m_shipPurchase;
+        public AudioClip PurchaseDenied => m_purchaseDenied;
+        public AudioClip PlatformSlide => m_platformSlide;
         public AudioClip AchievementUnlocked => m_achievementUnlocked;
     }
 }

@@ -56,6 +56,10 @@ namespace SpaceEscaper.Tests
         private const float k_SwitchTime = 0.3f;
         private const float k_KnobTolerance = 0.5f;
 
+        // The engine fades in under the launch for 1.2 s, and in and out around a pause within 0.1 s.
+        private const float k_MinTimeOfLaunch = 1f;
+        private const float k_MaxTimeToFade = 5f;
+
         // The first run beats it on the way to its first obstacle, at about 13 points.
         private const int k_HighscoreToBeat = 5;
 
@@ -119,6 +123,7 @@ namespace SpaceEscaper.Tests
         private readonly Dictionary<Transform, float> m_places = new Dictionary<Transform, float>();
         private readonly List<TileManager> m_tileManagers = new List<TileManager>();
         private readonly List<Transform> m_groups = new List<Transform>();
+        private readonly List<AudioClip> m_playedEffects = new List<AudioClip>();
         private string m_saveDirectory;
         private float m_listenerVolume;
         private PlayerLoopSystem m_originalPlayerLoop;
@@ -178,6 +183,10 @@ namespace SpaceEscaper.Tests
             PlayerLoop.SetPlayerLoop(m_originalPlayerLoop);
             FloatingOrigin.WorldShifted -= FloatingOrigin_WorldShifted;
             AudioListener.volume = m_listenerVolume;
+            if (AudioSystem.Instance != null)
+            {
+                AudioSystem.Instance.EffectPlayed -= AudioSystem_EffectPlayed;
+            }
         }
 
         // Start, crash and revive through the buttons of the game. The explosion shows first, with the
@@ -378,6 +387,77 @@ namespace SpaceEscaper.Tests
                 Is.LessThan(k_ColorTolerance), "The wreck has the paint of another ship");
         }
 
+        // The launch sounds as the run starts, and the engine fades in under it instead of being there at once. In the
+        // pause it fades out, and it comes back when the run goes on.
+        [UnityTest]
+        public IEnumerator TheLaunchFadesIntoTheEngine()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            ListenToEffects();
+            AudioBank bank = AudioSystem.Instance.NewSounds;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            Assert.That(m_playedEffects, Has.Exactly(1).EqualTo(bank.Launch), "The run starts without its sound");
+            AudioSource engine = FindEngine();
+            Assert.That(engine.isPlaying, Is.True, "No engine under the launch");
+            Assert.That(engine.volume, Is.LessThan(1f), "The engine is there at once");
+
+            // After a pause the engine comes up faster, so a focus change in the editor would spoil the time.
+            float startTime = Time.realtimeSinceStartup;
+            bool wasPaused = false;
+            while (engine.volume < 1f)
+            {
+                Assert.That(Time.realtimeSinceStartup - startTime, Is.LessThan(k_MaxTimeToFade),
+                    "The engine does not come up");
+                wasPaused |= GameManager.Instance.State == GameState.Paused;
+                yield return NextFrame();
+            }
+
+            Assert.That(wasPaused || Time.realtimeSinceStartup - startTime > k_MinTimeOfLaunch, Is.True,
+                "The engine covers the launch");
+
+            yield return Tap(FindScreen<GameMenuScreen>().PauseButton);
+            yield return WaitForScreens();
+            Assert.That(engine.isPlaying, Is.False, "The engine goes on in the pause");
+            yield return Tap(m_continueButton);
+            yield return WaitForScreens();
+            Assert.That(engine.isPlaying, Is.True, "The engine does not come back with the run");
+            Assert.That(engine.volume, Is.EqualTo(1f), "The engine comes back faint");
+            Assert.That(m_playedEffects, Has.Exactly(1).EqualTo(bank.Launch),
+                "The ship launches again after the pause");
+        }
+
+        // Every lane change sounds, with another variant than the one before. From the outer lane a swipe towards the
+        // edge changes nothing, so it stays silent.
+        [UnityTest]
+        public IEnumerator LaneChangesTakeTurnsWithTheirSounds()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+
+            PlayerMotor ship = Object.FindAnyObjectByType<PlayerMotor>();
+            ListenToEffects();
+            ship.ChangeLane(1);
+            ship.ChangeLane(1);
+            Assert.That(m_playedEffects, Has.Count.EqualTo(1), "A swipe at the edge sounds like a lane change");
+            ship.ChangeLane(-1);
+            ship.ChangeLane(-1);
+            Assert.That(m_playedEffects, Has.Count.EqualTo(3), "A lane change has no sound");
+            for (int i = 0; i < m_playedEffects.Count; i++)
+            {
+                Assert.That(AudioSystem.Instance.NewSounds.LaneChanges, Has.Member(m_playedEffects[i]),
+                    "A lane change has the sound of something else");
+                if (i > 0)
+                {
+                    Assert.That(m_playedEffects[i], Is.Not.EqualTo(m_playedEffects[i - 1]),
+                        "A lane change sounds like the one before");
+                }
+            }
+        }
+
         // Play again and the hangar on the death screen reload the scene, like the way back to
         // the main menu, and go on from there right away.
         [UnityTest]
@@ -471,7 +551,7 @@ namespace SpaceEscaper.Tests
         // A save one coin short of the achievement for coins, and a coin put in the way of the ship, as the straight
         // way to the first obstacle has none. The first flight drops in as the run starts, the coins as soon as the
         // first flight has risen out again. What unlocks in the middle of the run is saved at once, and the longest run
-        // counts while the run grows.
+        // counts while the run grows. Each achievement sounds as it pops up, and the beaten highscore once.
         [UnityTest]
         public IEnumerator AchievementsPopUpAsTheRunUnlocksThem()
         {
@@ -489,6 +569,7 @@ namespace SpaceEscaper.Tests
             RunScore runScore = Object.FindAnyObjectByType<RunScore>();
             Transform ship = Object.FindAnyObjectByType<PlayerMotor>().transform;
             m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            ListenToEffects();
             yield return Tap(FindScreen<MainMenuScreen>().StartButton);
 
             // The popup comes at the end of the frame of the tap and drops in from above while it fades in.
@@ -547,6 +628,11 @@ namespace SpaceEscaper.Tests
             Assert.That(isCoinChecked, Is.True, "The ship did not collect the coin in its way");
             Assert.That(hasRisenOut, Is.True, "The first flight does not rise out of sight");
             Assert.That(hasCoinsPoppedUp, Is.True, "The coins did not pop up after the first flight");
+            AudioBank bank = AudioSystem.Instance.NewSounds;
+            Assert.That(m_playedEffects, Has.Exactly(2).EqualTo(bank.AchievementUnlocked),
+                "Not every achievement sounds as it pops up");
+            Assert.That(m_playedEffects, Has.Exactly(1).EqualTo(bank.NewHighscore),
+                "The beaten highscore does not sound once");
             yield return WaitForScreens();
             DeathMenuScreen deathMenu = FindScreen<DeathMenuScreen>();
             Assert.That(deathMenu.UnlockedTitleText.text, Is.EqualTo(FindAchievement(k_FirstFlightId).Title),
@@ -838,6 +924,7 @@ namespace SpaceEscaper.Tests
             int familyCount = System.Enum.GetValues(typeof(ShipFamily)).Length;
             ShipFamily nextFamily = (ShipFamily)(((int)family + 1) % familyCount);
 
+            ListenToEffects();
             yield return Tap(shop.NextFamilyButton);
             Assert.That(hangar.IsSliding, Is.True, "The platform does not slide");
             Assert.That(view.WorldToViewportPoint(platform.position).y, Is.LessThan(restHeight),
@@ -865,10 +952,70 @@ namespace SpaceEscaper.Tests
 
             Assert.That(hasChanged, Is.True, "The family does not change while the platform slides");
             Assert.That(shop.ShownShip.Family, Is.EqualTo(nextFamily), "The tap during the slide changed the family");
+            Assert.That(m_playedEffects, Has.Exactly(1).EqualTo(AudioSystem.Instance.NewSounds.PlatformSlide),
+                "The platform does not sound once per slide");
             Assert.That(Vector3.Distance(platform.position, platformRest), Is.LessThan(k_PlaceTolerance),
                 "The platform does not come back to its place");
             Assert.That(Vector3.Distance(hangar.Stand.position, standRest), Is.LessThan(k_PlaceTolerance),
                 "The stand does not come back to its place");
+        }
+
+        // A new install has no coins, so every ship but the starter is too expensive. A tap on its price buys nothing
+        // and says so with a sound.
+        [UnityTest]
+        public IEnumerator TooFewCoinsDenyThePurchase()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+            yield return Tap(FindScreen<MainMenuScreen>().HangarButton);
+            yield return WaitForScreens();
+
+            ShopScreen shop = FindScreen<ShopScreen>();
+            foreach (ShipButton shipButton in shop.GetComponentsInChildren<ShipButton>())
+            {
+                if (!SaveSystem.Data.IsShipUnlocked(shipButton.Ship.Id))
+                {
+                    yield return Tap(shipButton.GetComponent<Button>());
+                    break;
+                }
+            }
+
+            string shipId = shop.ShownShip.Id;
+            Assert.That(SaveSystem.Data.IsShipUnlocked(shipId), Is.False, "The hangar shows no ship to buy");
+            ListenToEffects();
+            yield return Tap(shop.SelectOrBuyLook.GetComponent<Button>());
+            Assert.That(m_playedEffects, Is.EqualTo(new[] { AudioSystem.Instance.NewSounds.PurchaseDenied }),
+                "The tap on the price does not say that the coins are not enough");
+            Assert.That(SaveSystem.Data.IsShipUnlocked(shipId), Is.False, "The ship was bought without coins");
+        }
+
+        // Letting go of the slider for the sound effects plays a coin at the new volume, not every step on the way
+        // there. Set back at the end, as the audio system keeps it for the other tests.
+        [UnityTest]
+        public IEnumerator TheSfxSliderSoundsWhenLetGo()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+            yield return Tap(FindScreen<MainMenuScreen>().SettingsButton);
+            yield return WaitForScreens();
+
+            Slider slider = FindScreen<SettingsScreen>().SfxSlider;
+            float volume = AudioSystem.Instance.SfxVolume;
+            PointerEventData finger = AimAt(slider);
+            List<RaycastResult> hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(finger, hits);
+            Assert.That(hits, Is.Not.Empty, "Nothing on the slider takes a finger");
+            ListenToEffects();
+            finger.pointerPressRaycast = hits[0];
+            GameObject pressed = ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, finger,
+                ExecuteEvents.pointerDownHandler);
+            Assert.That(pressed, Is.EqualTo(slider.gameObject), "The finger does not reach the slider");
+            Assert.That(AudioSystem.Instance.SfxVolume, Is.Not.EqualTo(volume), "The finger does not move the slider");
+            Assert.That(m_playedEffects, Is.Empty, "The slider sounds before the finger lets go");
+            ExecuteEvents.Execute(pressed, finger, ExecuteEvents.pointerUpHandler);
+            AudioSystem.Instance.SetSfxVolume(volume);
+            Assert.That(m_playedEffects, Is.EqualTo(new[] { AudioSystem.Instance.NewSounds.CoinPickup }),
+                "The new volume cannot be heard");
         }
 
         // A switch in the settings slides its knob over instead of letting it jump. Switched back at the end, so the
@@ -999,6 +1146,33 @@ namespace SpaceEscaper.Tests
                 Assert.That(GeometryUtility.TestPlanesAABB(view, renderer.bounds), Is.False,
                     $"{message}: {renderer.name}");
             }
+        }
+
+        // Everything the game plays from here on. The audio system survives a reload, so it stays the same one.
+        private void ListenToEffects()
+        {
+            m_playedEffects.Clear();
+            AudioSystem.Instance.EffectPlayed -= AudioSystem_EffectPlayed;
+            AudioSystem.Instance.EffectPlayed += AudioSystem_EffectPlayed;
+        }
+
+        private void AudioSystem_EffectPlayed(AudioClip clip)
+        {
+            m_playedEffects.Add(clip);
+        }
+
+        private static AudioSource FindEngine()
+        {
+            foreach (AudioSource source in AudioSystem.Instance.GetComponents<AudioSource>())
+            {
+                if (source.clip == AudioSystem.Instance.NewSounds.Engine)
+                {
+                    return source;
+                }
+            }
+
+            Assert.Fail("No source holds the engine");
+            return null;
         }
 
         // A finger on the pause moves by this many units, a step per frame, the way the EventSystem passes it on.
