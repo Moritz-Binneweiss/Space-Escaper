@@ -1312,10 +1312,11 @@ bei 8.
   Build aus (Build Profiles oder `EngineDiagnosticsSettings.enabled = false`). Für v2.0
   braucht es ein Build-Profil im Repo, in dem er aus ist.
 - **Compile API Level** (Player Settings, neu in 6.7): gegen welche Android-Version Unity
-  baut, getrennt vom Target API Level. Das Update hat es auf das Ziel gesetzt, 29. Ob ein
-  Android-Build damit durchläuft, ist noch nicht geprüft, installiert sind die SDK-Plattformen
-  34, 36 und 37. Scheitert er daran, hilft „Automatic (Highest Installed)“, der Standard in
-  neuen Projekten.
+  baut, getrennt vom Target API Level. Seit v1.7.0 steht es auf „Automatic (Highest Installed)“,
+  dem Standard in neuen Projekten, und nimmt Plattform 36. Das Update hatte es auf das Ziel
+  gesetzt, 29. Damit brach jeder Build sofort ab: Unity verlangte genau Plattform 32, installiert
+  sind 34, 36 und 37. Geprüft mit einem kleinen Testprojekt mit unseren Player Settings, die
+  ganze APK ist seit Unity 6.7 noch nicht gebaut.
 - **Play Mode ohne Domain Reload** (seit v1.5.0): Project Settings > Editor, „When
   entering Play Mode“ steht auf „Reload Scene only“ (`m_EnterPlayModeOptions: 1` in
   `ProjectSettings/EditorSettings.asset`). Beim Start des Play Mode lädt Unity nur die
