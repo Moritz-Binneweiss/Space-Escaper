@@ -237,8 +237,8 @@ ist klein importiert (Decompress on Load, höchstens 22050 Hz, Vorbis bis 0,6), 
 Abspielen, und die Musik wird gestreamt (siehe „Import-Einstellungen“ unter „Audio-System“).
 Ebenso seit v1.7.0 prüft `EffectTests`, dass kein sichtbares Material des Spiels und der Effekte von 2020 Soft
 Particles nutzt, solange die Kamera keine Tiefentextur macht, und dass Feuer und Staub von 2020 leuchten (siehe
-„Effekte von 2020“ unter „Render Pipeline: URP“). `ChunkTests` prüft, dass jede Münze ihren Staub hat und sich an ihr
-nur das Modell dreht, nicht der Collider, und dass die Kugeln, an denen das Schiff in einen Asteroiden crasht, alle
+„Effekte von 2020“ unter „Render Pipeline: URP“). `ChunkTests` prüft, dass jede Münze ihren Staub hat und sich dreht,
+dass sich auf der Strecke kein Collider dreht und dass die Kugeln, an denen das Schiff in einen Asteroiden crasht, alle
 gleich groß sind, `ShipCatalogTests`, dass jede Antriebsflamme Feuer und Schweif hat.
 Seit v1.5.0 prüft `StaticFieldTests`, dass
 sich jedes statische Feld des Spiels beim Start des Play Mode zurücksetzt (siehe
@@ -354,7 +354,7 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 301 in rund 60 s, inzwischen sind es 312). Mit dem Wechsel
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 301 in rund 60 s, inzwischen sind es 313). Mit dem Wechsel
   in den Play Mode dauern die zweiundzwanzig PlayMode-Tests rund 80 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
   Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
   Flamme, Münzstaub, Neigung, Rolle, Kamera-Shake und Vibration. Meldet ein asynchroner
@@ -618,7 +618,8 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `ShipCatalogTests` eine Flamme von 2020 und `ChunkTests` Münzen ohne Staub. `EffectTests` fand schon beim ersten Lauf
   das unsichtbare Feuer der Explosion von 2020, das bis dahin niemandem aufgefallen war. Mit dem alten `Coin.prefab` fand
   `ChunkTests` alle Münzen, deren Collider sich mitdreht, mit dem alten Radius am neuen Modell alle sieben Kugeln von
-  `Asteroid001`, die über das Prefab in den Abschnitten stehen. Für die Neigung fand `RunTests` eine zur falschen Seite,
+  `Asteroid001`, die über das Prefab in den Abschnitten stehen, mit der Kugel am drehenden Modell alle zehn von
+  `Asteroid003` und ohne `Spinner` alle Münzen. Für die Neigung fand `RunTests` eine zur falschen Seite,
   eine zu starke und eine zu schwache, eine, die den Collider mitdreht, die Flamme gerade lässt oder sich nicht wieder
   aufrichtet, dazu eine Nase, die sich zur falschen Seite, zu weit oder gar nicht mitdreht oder gedreht bleibt, für die
   Rolle eine, die fehlt, zur falschen Seite oder nur halb herum geht, nicht zu Ende kommt, den Collider mitdreht, am Rand
@@ -942,43 +943,68 @@ behalten dadurch ihre Weltposition.
     beiden Fassungen davor als Sicherung, `LowPoly/` mit großen Facetten und `Midpoly/` mit
     flachen Farben. `Realistic/` zeigt nur zum Vergleich, wie so eine Explosion im Vakuum
     wirklich aussähe und klänge.
-- **Asteroiden:** Der erste im Stil „SpaceEscaper Midpoly“ ist `Asteroid001` (neu in v1.7.0, auf Wunsch von
-  Moritz von Claude gebaut, 25.12.2026: „an sich sollen die Formen/looks von denen ähnlich bleiben nur eben
-  im neuen artstyle und verbessert hat“), die übrigen 24 sind noch von 2020. Umriss, Kerben und Löcher sitzen,
-  wo sie waren, die ausgefransten Löcher sind jetzt saubere Mulden mit Rand, und gezeichnet ist er halb
-  realistisch wie Münze und Explosion. Das Modell ist `Models/Asteroids/2026/Asteroid001.fbx` samt `.blend`
-  (614 statt 489 Dreiecke, aber 494 statt 1.335 Eckpunkte), das Material
-  `Materials/Asteroids/2026/AsteroidGray.mat` mit allen Farben und Mengen. Es gibt ihn an 33 Stellen, 10 auf der
-  Strecke und 23 im Hintergrund, am selben Platz und so groß wie vorher.
+- **Asteroiden:** Alle 25 sind neu im Stil „SpaceEscaper Midpoly“ (v1.7.0, auf Wunsch von Moritz von Claude gebaut,
+  25.12.2026: „an sich sollen die Formen/looks von denen ähnlich bleiben nur eben im neuen artstyle und verbessert
+  hat“), 20 runde (`Asteroid001` bis `004`, `008` bis `022` und `024`) und fünf große mit Löchern (siehe unten).
+  Umriss, Kerben und Löcher sitzen, wo sie waren, aus ausgefransten Löchern sind saubere Mulden mit Rand geworden,
+  und gezeichnet sind alle halb realistisch wie Münze und Explosion. Die Modelle sind
+  `Models/Asteroids/2026/Asteroid001.fbx` usw. samt `.blend`, die runden mit je 614 bis 694 Dreiecken und 444 bis 616
+  Eckpunkten (die alten 270 bis 2.430 und 754 bis 6.619). Es gibt sie an 355 Stellen, 103 auf der Strecke und 252 im
+  Hintergrund, alle am selben Platz wie vorher.
+  - **Farben:** Jede ist ein Material in `Materials/Asteroids/2026/`, mit allen Farben und Mengen, nah an der des alten
+    Felsens und nur aus der PixPal-Palette: `AsteroidGray` (001, 011, 012, 017, 018, 022), `AsteroidWhite` (002),
+    `AsteroidPale` (009, 014, 015), `AsteroidLight` (008), `AsteroidDark` (013), `AsteroidBlack` (003), `AsteroidSand`
+    (020), `AsteroidWarm` (010), `AsteroidClay` (021), `AsteroidBrown` (004, 016, 019) und `AsteroidMixed` (024). Nur
+    der letzte ist bunt gefleckt, seine dunklen Stellen kommen aus der Farbtextur des alten (Grün der Vertexfarbe).
+    Die großen haben eigene mit größeren Flecken und Buckeln: `AsteroidLargeDark` (005), `AsteroidLargeWarm` (006, 007,
+    025) und `AsteroidLargeSand` (023).
   - **Die Facetten** kosten keine Eckpunkte: Das Mesh hat die weichen Normalen des Felsens, die flachen rechnet
     `ANIMO/Asteroid` aus den Ableitungen der Position. `_Facets` regelt, wie deutlich sie sind (über 1
-    übertrieben), `_Tones` gibt jeder ihren eigenen Grauton. In der Ferne, wo eine Facette nur noch ein paar
+    übertrieben), `_Tones` gibt jeder ihre eigene Helligkeit. In der Ferne, wo eine Facette nur noch ein paar
     Pixel hat, bleibt der weiche Fels.
   - **Zwei Fallen bei solchen Ableitungen:** Die Position zählt ab der Kamera, denn kurz bevor die Welt
     zurückrückt (z bis 5100), sind Weltpositionen dafür zu grob, aus der Nähe blieben schwarze Flecken. Und in
     welche Richtung sie zeigen, hängt von Grafik-API und Ziel ab: Der Shader dreht die Normale deshalb immer
     zur Kamera, sonst lag der Fels in der Game View ohne Sonne da, in einem Kamera-Render aber richtig.
   - **Ein wenig echter Stein:** Körnung, hellere Flecken und kleine Buckel kommen aus dem Rauschen der Explosion
-    (`ExplosionNoise.png`). Die Grautöne sind welche der PixPal-Palette, ein Fels hat eine Farbe.
+    (`ExplosionNoise.png`).
   - **Das Mesh** bringt dafür mit: die UV-Map (in Einheiten auf dem Fels, von der Seite gesehen, zu der ein
     Dreieck zeigt) und in der Vertexfarbe, wie viel Licht eine Stelle bekommt (Rot), den dunklen Grund der Mulden
-    und Flecken (Grün), abgeriebene Kanten (Blau) und den Zufall für den Grauton (Alpha).
+    und Flecken (Grün), abgeriebene Kanten (Blau) und den Zufall für die Helligkeit (Alpha).
   - **Queue `Geometry-1` und nur ein Pass,** aus denselben Gründen wie bei der Münze: So kommen alle
     hintereinander vor dem Rest. Dunst kann der Shader schon (`MixFog`), die Szene hat keinen.
-  - **Echte Größe:** Das Prefab hat Skalierung 1 statt 1,75. Bekommt ein Asteroid so ein Modell, müssen drei
-    Dinge mit: der Radius seiner Kugel (in der Welt 2,89, das prüft `ChunkTests`), die Skalierung in den Feldern
-    (aus 3 wurde 3 / 1,75) und Kopien ohne Prefab, in Chunk001 und Chunk002 stehen drei.
-  - **Gemessen** im Editor (ein Run, alt und neu im Wechsel von Frame zu Frame, im Mittel 25 im Bild): Draw Calls
-    gleich (185), SetPass 8,0 statt 7,1, 180.900 statt 178.800 Dreiecke. Pro Pixel liest der Shader zwei Texturen
-    statt einer und braucht 119 statt 23 Anweisungen, so viele wie das Wrack der Explosion. Auf dem Handy ist noch
-    nichts gemessen.
-  - **Den von 2020** (`Asteroid001Animated.blend`, `Asteroid001.mat`, `Asteroid001Color.png`) nutzt das Spiel
-    nicht mehr, er bleibt für den Classic Mode (v1.9.1).
-  - **Der nächste:** Die Skripte liegen mit Bild und Video vorher gegen nachher in
+  - **Die fünf großen** (25.12.2026, „Wir machen erstmal die großen noch“) haben große, klare Facetten: `005` ist ein C,
+    zur Seite offen (1.248 Dreiecke statt 2.256), `006` ein Ring um eine Spur (1.132 statt 3.340), `007` der Berg mit
+    dem Tunnel in Chunk007 (5.350 statt 19.996, 3.479 statt 41.168 Eckpunkte), `023` der Ring um die ganze Strecke
+    (1.924 statt 1.318) und `025` eine Wand mit einem Tor (1.606 statt 1.664).
+    - Drehpunkt, Größe und Ausrichtung sind die alten, und alle 382 Collider in Chunks, Feldern und Prefabs stehen
+      genau, wo sie waren (vorher und nachher verglichen).
+    - Durch jede Öffnung passen Schiff und Kamera, und beim Crash steckt die Nase 0,5 bis 1,8 Einheiten im Fels. Das
+      misst `asteroid_clearance.py`, nach jeder Änderung an ihrer Form laufen lassen. Nur wer in Chunk020 zwischen den
+      Armen von `005` rollt, streift sie mit den Flügeln.
+    - Wer im Tunnel gleich nach dem Tor nach rechts wechselte, flog bis v1.6.0 mit der Kamera durch die rechte Säule.
+      Die neuen lehnen sich nach oben auseinander.
+  - **Größe:** Auf der Strecke ist jeder runde 3 bis 3,5 Einheiten lang und reicht höchstens 1,9 von seinem Drehpunkt
+    weg. So explodiert das Schiff nicht sichtbar vor dem Fels, und der Fels ragt nicht ins Schiff auf der Spur daneben.
+    Zehn zu kleine sind dafür gewachsen (am meisten `011`, um 22 %), zwei zu große (`003` und `004`) um 2 bis 4 %
+    geschrumpft. Im Hintergrund sind alle mit eigener Größe so groß wie vorher.
+  - **Skalierung 1:** Die Modelle haben ihre echte Größe, die alten Prefabs hatten 1 bis 2,2, die großen 3 bis 32 (ihre
+    Boxen und Kapseln sind umgerechnet). Bekommt ein runder so ein Modell, müssen vier Dinge mit: der Radius seiner
+    Kugel (in der Welt 2,89, das prüft `ChunkTests`), die Kugel an die Wurzel (siehe „Kein Collider dreht sich“), die
+    Skalierung in den Feldern (geteilt durch die alte) und Kopien ohne Prefab, in Chunk001 und Chunk002 stehen fünf.
+  - **Gemessen** im Editor (ein Run, alt und neu im Wechsel von Frame zu Frame): Draw Calls gleich (183), SetPass 8,1
+    statt 7,1, 130.000 statt 176.000 Dreiecke und 112.000 statt 450.000 Eckpunkte. Die Felsen füllen im
+    Mittel 11 % des Bilds, höchstens 20 %. In einem Run nur durch Abschnitte mit den großen sind es 136.000 statt
+    195.000 Dreiecke und 113.000 statt 497.000 Eckpunkte, dort füllen sie im Mittel 51 % des Bilds und im Tunnel bis
+    zu 96 %. Pro Pixel liest der Shader zwei Texturen statt einer und braucht 119 statt 23 Anweisungen, so viele wie das
+    Wrack der Explosion. Auf dem Handy ist noch nichts gemessen, am meisten verlangt ihm der Tunnel ab.
+  - **Die von 2020** (`Asteroid001Animated.blend`, `Asteroid002Animated.fbx` usw. mit ihren Materialien und
+    Farbtexturen) nutzt das Spiel nicht mehr, sie bleiben für den Classic Mode (v1.9.1).
+  - **Neu bauen:** Die Skripte liegen mit Bildern und Videos vorher gegen nachher in
     `Space-Escaper/Recordings/Asteroids/`, den Ordner ignoriert Git, die Schritte stehen dort in
-    `Scripts/Anleitung.md`. Sie lesen die alte Skulptur als Höhe über einer Kugel und bauen sie neu, von Hand
-    kommt nur, wo ihre Mulden sitzen. Für die fünf großen Hindernisse mit Löchern (`Asteroid005`, `006`, `007`,
-    `023` und `025`) geht das nicht.
+    `Scripts/Anleitung.md`. Bei den runden lesen sie die alte Skulptur als Höhe über einer Kugel und bauen sie neu, von
+    Hand kommt nur, wo ihre Mulden sitzen. Durch die großen gehen Löcher ganz hindurch, sie entstehen deshalb als
+    Volumen: außen die alte Skulptur mit gefüllten Löchern, darin die Öffnung neu ausgeschnitten.
 - **Drehen ohne Animator** (seit v1.4.12): Asteroiden und Münzen tragen einen
   `Spinner` mit Grad pro Sekunde um die x-, y- und z-Achse ihres Parents, und
   `Systems/SpinManager` dreht alle in einem einzigen `Update`. Mehrere Achsen lassen
@@ -993,19 +1019,18 @@ behalten dadurch ihre Weltposition.
   keinen Animator.
 - **Was der Animator in jedem Frame überschrieb, steht jetzt im Prefab:** die
   Startdrehung von `Asteroid001` (-90° um x, seit v1.7.0 steckt sie in seinem neuen Modell) und die
-  Skalierung 1 statt 1,1 des Modells in `Asteroid021`. In `AsteroidField004` und `005` saßen drei Modelle
+  Skalierung 1 statt 1,1 des alten Modells in `Asteroid021`. In `AsteroidField004` und `005` saßen drei Modelle
   versetzt zu ihrer Wurzel, im Spiel war das nie zu sehen, die Verschiebung ist weg. Geprüft in v1.4.12: Alle
   564 Renderer in Chunks und Feldern standen beim Spawnen an derselben Stelle, gleich groß und höchstens 0,7°
   anders gedreht. Elf stehende `Asteroid001` in den Feldern (ohne `Spinner` und Collider) hatten die
   Startdrehung nie, sie stehen seit dem neuen Modell um 90° anders.
-- **Die Collider der Asteroiden drehen mit,** wie schon mit dem Animator, sie sitzen am selben
-  Objekt wie das Modell. Ihre Kugeln liegen um den Drehpunkt, die Kollision bleibt
-  also gleich, aber die Physik zieht ihre Pose in jedem Frame nach. Bei den Münzen dreht sich
-  seit v1.7.0 nur noch das Modell (siehe „Münze“). Gemessen im Editor in v1.4.12
-  im Hauptmenü: Animation 0,28 ms pro Frame vorher, 0,065 ms nachher (es bleibt der Puls
-  von „Tap to Start“). Dafür kostet der `SpinManager` 0,07 ms für 184 Spinner, die 25
-  mitdrehenden Collider 0,05 ms Physik (im selben Lauf mit ausgeschalteten Collidern
-  verglichen).
+- **Kein Collider dreht sich** (seit v1.7.0, das prüft `ChunkTests`): Bei Asteroiden und Münzen sitzt die Kugel an
+  der Wurzel, der `Spinner` am Modell darunter. Bis dahin drehten die Kugeln mit, und die Physik zog ihre Pose in jedem
+  Frame nach, obwohl sich eine Kugel um ihren Drehpunkt dabei nicht ändert. Still sparen die 16, die im Mittel da
+  sind, im Editor 3 bis 4 % der Arbeit pro Frame (zwei Läufe, 0,79 statt 0,82 ms).
+- **Was das Drehen kostet,** gemessen im Editor in v1.4.12 im Hauptmenü: mit den Animatoren 0,28 ms Animation pro
+  Frame, ohne sie 0,065 ms (es blieb der Puls von „Tap to Start“), dafür 0,07 ms für den `SpinManager` mit 184
+  Spinnern.
 - **Die Reihenfolge im UI ist die Zeichenreihenfolge:** Spätere Geschwister
   liegen oben. Zwischen den Screens zählt sie seit v1.5.5 wieder, während eines Übergangs sind
   zwei an (siehe „Übergänge“ unter „UI“): Ein Screen, der über einen anderen fährt, liegt nach
@@ -1026,9 +1051,9 @@ behalten dadurch ihre Weltposition.
 - **Hindernisse auf der Strecke:** `PlayerMotor` crasht nur an Collidern mit Tag
   `Obstacle`. Ein fester Collider ohne das Tag hält das Schiff bloß auf, es hängt
   dann fest, und der Score läuft weiter. So war es bis v1.4.8 an `Asteroid017` in
-  Chunk023, Chunk027 und Chunk029. Die Asteroiden-Prefabs (`Prefabs/Asteroids/`)
-  betten das Modell als Prefab ein: `Obstacle` steht an ihrer Wurzel und als
-  Override am eingebetteten Modell, das den Collider trägt. Der große Felsbogen
+  Chunk023, Chunk027 und Chunk029. In den Asteroiden-Prefabs (`Prefabs/Asteroids/`)
+  steht `Obstacle` an der Wurzel und am Modell darunter: Die runden haben ihre Kugel seit
+  v1.7.0 an der Wurzel, die großen ihre Boxen und Kapseln am Modell. Der große Felsbogen
   `Asteroid023` (Chunk022, Chunk027) hat bewusst keinen Collider: Er lässt alle drei
   Spuren frei, das Schiff fliegt hindurch. Nach jedem neuen oder getauschten
   Hindernis (etwa im Remaster, v1.7.0) `ChunkTests` laufen lassen.
@@ -1178,7 +1203,7 @@ bei 8.
   Unity -y, angewendet in Blenders Reihenfolge x, y, z (in v1.4.12 an den
   Asteroiden-Clips nachgemessen, auf 0,4° genau).
 - **Die `.blend` der neuen Modelle zeigen den Look des Spiels** (seit v1.7.0, Wunsch Moritz,
-  25.12.2026): `Coin`, `Explosion`, `EngineFlame` und `Asteroid001` in ihren `2026/`-Ordnern öffnen
+  25.12.2026): `Coin`, `Explosion`, `EngineFlame` und die 25 Asteroiden in ihren `2026/`-Ordnern öffnen
   sich in Material Preview und sehen dort fast aus wie im Spiel. Jedes Material ist der Shader des
   Spiels als ein Node mit denselben Reglern, Rauschen und Matcap liegen in der Datei.
   - Regler in Blender ändern nur das Bild dort. Ins Spiel kommen Werte über das Material in Unity.
@@ -1202,13 +1227,13 @@ bei 8.
   Midpoly richtung sehr gut“). Die Originale werden verbessert und nur minimal geändert:
   Umriss, Teile und Farben bleiben, Schiffe sehen im Prinzip genauso aus, jeder Asteroid
   behält seine eigene Form. Harte Kanten sind schmal gebrochen (siehe unten), Rundes hat 16
-  bis 24 Ecken, Fugen, Lüfter und Fenster sind echte Flächen, Felsen haben kleine Facetten und
-  runde Dellen, die Farben kommen aus der PixPal-Palette. Vorlage ist der Midpoly-ARISTOCRAT,
-  Bilder davon liegen in `Space-Escaper/Recordings/ArtStyle/` („8-Midpoly“), den Ordner
-  ignoriert Git. Im Spiel sind so bisher die Münze, ihr Staub, die Explosion und der erste Asteroid
-  (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe „Shop“). Alle außer den Flammen sind dazu halb
-  realistisch gezeichnet, auch der Asteroid (Moritz, 25.12.2026: „finde asteroid001 den neuen gut“). Ob das
-  auch für die Schiffe gilt, ist offen.
+  bis 24 Ecken, Fugen, Lüfter und Fenster sind echte Flächen, Felsen haben kleine Facetten (die
+  großen Hindernisse größere) und runde Dellen, die Farben kommen aus der PixPal-Palette. Vorlage
+  ist der Midpoly-ARISTOCRAT, Bilder davon liegen in `Space-Escaper/Recordings/ArtStyle/`
+  („8-Midpoly“), den Ordner ignoriert Git. Im Spiel sind so bisher die Münze, ihr Staub, die Explosion
+  und alle Asteroiden (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe „Shop“). Alle außer den
+  Flammen sind dazu halb realistisch gezeichnet, auch die Asteroiden (Moritz, 25.12.2026, zum ersten:
+  „finde asteroid001 den neuen gut“). Ob das auch für die Schiffe gilt, ist offen.
 - **Schmal gebrochene Kanten überstehen den Export** (geprüft in v1.7.0 in Blender, hinaus und
   wieder herein, und in Unity an der Münze: Ihre eigenen Normalen, die Vertexfarbe und die zweite
   UV-Map kamen an): Shade Smooth und ein Bevel-Modifier mit 1 Segment und
@@ -3076,9 +3101,9 @@ Build die Dateien erneut, etwa nach Änderungen an Qualitätsstufen oder Rendere
 neuen Stand in einem eigenen Commit aufnehmen, nicht vermischt mit inhaltlichen
 Änderungen.
 
-Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, seit v1.7.0 14 für Münze, Münzstaub, Explosion, Flammen
-und `Asteroid001` (5 auf `ANIMO/Glow`, je 2 auf `ANIMO/ExplosionWreck` und `ANIMO/Coin`, je 1 auf
-`ANIMO/ExplosionFire`, `ANIMO/EngineFlame`, `ANIMO/Dust`, `ANIMO/CoinGlow` und `ANIMO/Asteroid`), 13 auf
+Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, seit v1.7.0 27 für Münze, Münzstaub, Explosion, Flammen
+und Asteroiden (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`, je 2 auf `ANIMO/ExplosionWreck` und
+`ANIMO/Coin`, je 1 auf `ANIMO/ExplosionFire`, `ANIMO/EngineFlame`, `ANIMO/Dust` und `ANIMO/CoinGlow`), 13 auf
 URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
 jedem Font Asset), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund,
 `Materials/Skybox/Background.mat`).
@@ -3155,8 +3180,8 @@ danach, wie groß eine Textur höchstens auf dem Bildschirm erscheint. Gemessen 
   Licht. Bis dahin war es die Mutter aus `2020/CoinIcon.png`, ebenso zugeschnitten: Das alte Bild
   hat 2000 px, die Mutter darin nur 1067 × 924. Im UI füllte sie ihr Rechteck deshalb nur zur
   Hälfte und war kaum zu sehen.
-- Die neun Schiffspaletten 512 ohne Alphakanal, `Asteroid016To025Color.png` 256,
-  siehe Paletten.
+- Die neun Schiffspaletten 512 ohne Alphakanal, `Asteroid016To025Color.png` 256 (seit
+  v1.7.0 nur noch für den Classic Mode), siehe Paletten.
 - `Textures/Coin/CoinColor.jpg` 512: Münzen auf der Strecke nutzen höchstens die
   Mip-Stufe 256, eine Münze direkt vor der Kamera 512. Seit v1.7.0 braucht sie nur noch der
   Classic Mode. Die Matcap der neuen Münze (`CoinMatcap.png`) hat 128 und ist unkomprimiert
@@ -3198,7 +3223,7 @@ wieder unkomprimiert.
 - Größe im Android-Format über `TextureUtil.GetStorageMemorySizeLong` (intern, per
   Reflection), alle Texturen der Szene über `AssetDatabase.GetDependencies` auf
   `Game.unity`, auch die in den Font Assets. Stand v1.4.12: 73 Texturen, 17,4 MB (vorher 62,6),
-  Stand v1.7.0 nach den neuen Effekten, der neuen Münze und dem ersten neuen Asteroiden 93 Texturen, 9,3 MiB. Die Editor-Zahl
+  Stand v1.7.0 nach den neuen Effekten, der neuen Münze und den Asteroiden 76 Texturen, 9,1 MiB. Die Editor-Zahl
   von `Profiler.GetRuntimeMemorySizeLong` liegt höher, der Editor hält Kopien.
 - Welche Mip-Stufe die GPU wählt: die Textur im Play Mode durch eine gleich große
   ersetzen, deren Stufen verschiedene Farben haben (rot, gelb, grün …), mit

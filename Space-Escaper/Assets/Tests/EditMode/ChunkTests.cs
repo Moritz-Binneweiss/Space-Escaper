@@ -82,22 +82,36 @@ namespace SpaceEscaper.Tests
             Assert.That(coinsWithoutDust, Is.Empty);
         }
 
-        // The physics follows every collider that turns, in every frame. The one of a coin is a ball, turning it would
-        // change nothing.
+        // The physics follows every collider that turns, in every frame. Asteroids and coins have balls, turning them
+        // would change nothing, so only their models turn.
         [Test]
-        public void OnlyTheModelOfACoinTurns()
+        public void NoColliderTurns()
         {
-            List<string> wrongCoins = new List<string>();
-            foreach (Coin coin in GetComponentsInPrefabs<Coin>(k_ChunkFolder))
+            List<string> turningColliders = new List<string>();
+            foreach (Collider collider in GetComponentsInPrefabs<Collider>(k_ChunkFolder))
             {
-                Spinner spinner = coin.GetComponentInChildren<Spinner>(true);
-                if (spinner == null || spinner.GetComponentInChildren<Collider>(true) != null)
+                if (collider.GetComponentInParent<Spinner>(true) != null)
                 {
-                    wrongCoins.Add(GetPath(coin.transform));
+                    turningColliders.Add(GetPath(collider.transform));
                 }
             }
 
-            Assert.That(wrongCoins, Is.Empty);
+            Assert.That(turningColliders, Is.Empty);
+        }
+
+        [Test]
+        public void EveryCoinTurns()
+        {
+            List<string> stillCoins = new List<string>();
+            foreach (Coin coin in GetComponentsInPrefabs<Coin>(k_ChunkFolder))
+            {
+                if (coin.GetComponentInChildren<Spinner>(true) == null)
+                {
+                    stillCoins.Add(GetPath(coin.transform));
+                }
+            }
+
+            Assert.That(stillCoins, Is.Empty);
         }
 
         // The asteroid fields are scenery beside the track. Without colliders they cost the

@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9019044902803590745}
+  - component: {fileID: 4837803419528283249}
   m_Layer: 0
   m_Name: Asteroid002
   m_TagString: Obstacle
@@ -25,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 848983607334368074}
   m_LocalRotation: {x: 0.6608836, y: -0.14290059, z: 0.19875975, w: 0.70944124}
   m_LocalPosition: {x: -3.5, y: 0, z: 19}
-  m_LocalScale: {x: 1.75, y: 1.75, z: 1.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
   - {fileID: 6875609355435936501}
   m_Father: {fileID: 8771295927926782593}
@@ -42,7 +43,6 @@ GameObject:
   - component: {fileID: 6875609355435936501}
   - component: {fileID: 282906308769211716}
   - component: {fileID: 8149590036255039233}
-  - component: {fileID: 4837803419528283249}
   - component: {fileID: 3621346277788236126}
   m_Layer: 0
   m_Name: Asteroid002
@@ -72,7 +72,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1618207719712421887}
-  m_Mesh: {fileID: 6287019776659532853, guid: 8274420446584284b8bdfda4d19b51df, type: 3}
+  m_Mesh: {fileID: -416373693216300413, guid: 35742cf454fe9874ab6f39ee352aeea5, type: 3}
 --- !u!23 &8149590036255039233
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -91,7 +91,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 35e306af7b8e7e8429bfc64ae82f62a7, type: 2}
+  - {fileID: 2100000, guid: 32994f0a8b977944e9d95aafa3780ab0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -118,12 +118,12 @@ SphereCollider:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1618207719712421887}
+  m_GameObject: {fileID: 848983607334368074}
   m_Material: {fileID: 0}
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1.65
+  m_Radius: 2.8875
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &3621346277788236126
 MonoBehaviour:
@@ -149,7 +149,6 @@ GameObject:
   - component: {fileID: 1462951594157690970}
   - component: {fileID: 7879896831263632431}
   - component: {fileID: 6455499857651556098}
-  - component: {fileID: 4839933542392867127}
   - component: {fileID: 576231357280747375}
   m_Layer: 0
   m_Name: Asteroid001
@@ -225,7 +224,7 @@ SphereCollider:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2589704889567321131}
+  m_GameObject: {fileID: 3099136747404588699}
   m_Material: {fileID: 0}
   m_IsTrigger: 0
   m_Enabled: 1
@@ -254,6 +253,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4367622316138985474}
+  - component: {fileID: 4839933542392867127}
   m_Layer: 0
   m_Name: Asteroid001
   m_TagString: Obstacle

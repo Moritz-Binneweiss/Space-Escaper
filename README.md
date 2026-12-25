@@ -137,7 +137,9 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [x] Ship rolls on two quick swipes to the same side
 - [x] Camera shakes on a crash
 - [x] Phone vibrates on crashes and coins, with a switch in the settings
-- [ ] Remaster obstacles
+- [x] Remaster obstacles
+  - [x] 20 round asteroids
+  - [x] 5 large obstacles
 - [x] Remaster collectible coins
 - [ ] Remaster structures
 - [x] Remaster effects
