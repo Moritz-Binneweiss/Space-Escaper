@@ -1,0 +1,12 @@
+apply plugin: 'com.android.library'
+
+// Unity would write this file itself, but without a namespace, and then the build of the whole app fails. Without a
+// minSdk Android takes the library for one from 2008, and the app would ask for the storage and the state of the phone.
+android {
+    namespace "com.animogames.spaceescaper.vibration"
+    compileSdk getProperty("unity.compileSdkVersion") as int
+
+    defaultConfig {
+        minSdk getProperty("unity.minSdkVersion") as int
+    }
+}

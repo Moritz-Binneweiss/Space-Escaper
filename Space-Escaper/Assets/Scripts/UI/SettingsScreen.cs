@@ -8,8 +8,8 @@ namespace SpaceEscaper
     /// <summary>
     /// The settings, opened from the main menu or the pause menu. Connects its audio controls to
     /// <see cref="AudioSystem"/>, which survives scene reloads, so the audio system needs no references
-    /// into the scene, opens the colorways and the credits and shows the version of the game. In the editor and
-    /// in builds with checks it also has an Invincible switch for testing.
+    /// into the scene, switches the vibration, opens the colorways and the credits and shows the version of the game.
+    /// In the editor and in builds with checks it also has an Invincible switch for testing.
     /// </summary>
     public class SettingsScreen : MonoBehaviour
     {
@@ -28,6 +28,7 @@ namespace SpaceEscaper
         [SerializeField] private LocalizedText m_sfxVolumeText;
         [Tooltip("The sounds of the 2020 original. Its look comes with the remaster in v1.7.0.")]
         [SerializeField] private Toggle m_classicModeToggle;
+        [SerializeField] private Toggle m_vibrationToggle;
         [SerializeField] private Button m_colorwayButton;
         [Tooltip("The name of the colorway the UI shows.")]
         [SerializeField] private TMP_Text m_colorwayText;
@@ -50,6 +51,8 @@ namespace SpaceEscaper
         internal IReadOnlyList<LanguageButton> LanguageButtons => m_languageButtons;
 
         internal Toggle ClassicModeToggle => m_classicModeToggle;
+
+        internal Toggle VibrationToggle => m_vibrationToggle;
 
         internal Slider SfxSlider => m_sfxSlider;
 
@@ -75,6 +78,7 @@ namespace SpaceEscaper
             m_musicSlider.onValueChanged.AddListener(MusicSlider_ValueChanged);
             m_sfxSlider.onValueChanged.AddListener(SfxSlider_ValueChanged);
             m_classicModeToggle.onValueChanged.AddListener(ClassicModeToggle_ValueChanged);
+            m_vibrationToggle.onValueChanged.AddListener(VibrationToggle_ValueChanged);
             m_colorwayButton.onClick.AddListener(m_screens.ShowColorways);
             m_creditsButton.onClick.AddListener(m_screens.ShowCredits);
             foreach (LanguageButton languageButton in m_languageButtons)
@@ -89,6 +93,7 @@ namespace SpaceEscaper
 #endif
             m_versionText.SetText(Application.version);
             m_colorwayText.SetText(ColorwayManager.Current.Title);
+            m_vibrationToggle.SetIsOnWithoutNotify(SaveSystem.Data.IsVibrationOn);
             ShowCurrentSettings();
             ShowLanguage();
         }
@@ -99,6 +104,7 @@ namespace SpaceEscaper
             m_musicSlider.onValueChanged.RemoveListener(MusicSlider_ValueChanged);
             m_sfxSlider.onValueChanged.RemoveListener(SfxSlider_ValueChanged);
             m_classicModeToggle.onValueChanged.RemoveListener(ClassicModeToggle_ValueChanged);
+            m_vibrationToggle.onValueChanged.RemoveListener(VibrationToggle_ValueChanged);
             m_colorwayButton.onClick.RemoveListener(m_screens.ShowColorways);
             m_creditsButton.onClick.RemoveListener(m_screens.ShowCredits);
             foreach (LanguageButton languageButton in m_languageButtons)
@@ -152,6 +158,14 @@ namespace SpaceEscaper
         private void ClassicModeToggle_ValueChanged(bool isOn)
         {
             AudioSystem.Instance.SetUseNewSounds(!isOn);
+        }
+
+        // Switched on, it can be felt right away.
+        private void VibrationToggle_ValueChanged(bool isOn)
+        {
+            SaveSystem.Data.IsVibrationOn = isOn;
+            SaveSystem.Save();
+            Vibration.VibrateForCrash();
         }
 
 #if UNITY_EDITOR || UNITY_ENABLE_CHECKS

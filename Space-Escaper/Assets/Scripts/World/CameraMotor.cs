@@ -3,13 +3,20 @@ using UnityEngine;
 namespace SpaceEscaper
 {
     /// <summary>
-    /// Follows the ship during a run and brakes to a stop behind the wreck after a crash.
+    /// Follows the ship during a run. A crash shakes it for a moment, while it brakes to a stop behind the wreck.
     /// </summary>
     public class CameraMotor : MonoBehaviour
     {
         // How quickly the camera closes in on its place, per second. At 1 it has
         // settled behind the ship about 3 s after the run starts.
         private const float k_FollowSharpness = 1f;
+
+        // The shake is over before the death screen comes. The view sways up and down this many times per second, and a
+        // little slower to the sides and around its own axis, so the three never fall into step.
+        private const float k_ShakeDuration = 0.5f;
+        private const float k_ShakeFrequency = 10f;
+        private const float k_ShakeSideRatio = 0.7f;
+        private const float k_ShakeRollRatio = 0.85f;
 
         [Tooltip("The ship the camera follows.")]
         [SerializeField] private Transform m_target;
@@ -19,12 +26,29 @@ namespace SpaceEscaper
         [SerializeField] private Vector3 m_crashOffset;
         [Tooltip("Euler angles the camera turns towards.")]
         [SerializeField] private Vector3 m_rotation;
+        [Tooltip("How far a crash shakes the view at first, in degrees. 0 switches the shake off.")]
+        [SerializeField] private float m_crashShake = 1.2f;
 
         private PlayerMotor m_ship;
+
+        // Where the camera turns without the shake.
+        private Quaternion m_steadyRotation;
+        private float m_shakeTime = k_ShakeDuration;
 
         private void Awake()
         {
             m_ship = m_target.GetComponent<PlayerMotor>();
+            m_steadyRotation = transform.rotation;
+        }
+
+        private void OnEnable()
+        {
+            GameManager.ShipCrashed += GameManager_ShipCrashed;
+        }
+
+        private void OnDisable()
+        {
+            GameManager.ShipCrashed -= GameManager_ShipCrashed;
         }
 
         private void LateUpdate()
@@ -57,6 +81,11 @@ namespace SpaceEscaper
             }
         }
 
+        private void GameManager_ShipCrashed()
+        {
+            m_shakeTime = 0f;
+        }
+
         private void FollowShip()
         {
             float blend = 1f - Mathf.Exp(-k_FollowSharpness * Time.deltaTime);
@@ -81,7 +110,25 @@ namespace SpaceEscaper
         private void MoveTowards(Vector3 desiredPosition, float blend)
         {
             transform.position = Vector3.Lerp(transform.position, desiredPosition, blend);
-            transform.rotation = Quaternion.Lerp(transform.rotation, Quaternion.Euler(m_rotation), blend);
+            m_steadyRotation = Quaternion.Lerp(m_steadyRotation, Quaternion.Euler(m_rotation), blend);
+            transform.rotation = m_steadyRotation * GetShake();
+        }
+
+        // The blast kicks the view up, then it sways and dies away. Only the view turns: the world bends around the
+        // place of the camera and would sway along with it.
+        private Quaternion GetShake()
+        {
+            m_shakeTime += Time.deltaTime;
+            if (m_shakeTime >= k_ShakeDuration)
+            {
+                return Quaternion.identity;
+            }
+
+            float remaining = 1f - m_shakeTime / k_ShakeDuration;
+            float angle = m_crashShake * remaining * remaining;
+            float phase = 2f * Mathf.PI * k_ShakeFrequency * m_shakeTime;
+            return Quaternion.Euler(-angle * Mathf.Sin(phase), angle * Mathf.Sin(phase * k_ShakeSideRatio),
+                angle * Mathf.Sin(phase * k_ShakeRollRatio));
         }
     }
 }

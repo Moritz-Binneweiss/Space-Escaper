@@ -46,6 +46,7 @@ namespace SpaceEscaper
             OnCollected();
             ThrowDust(other.GetComponent<CharacterController>().velocity.z);
             StartCoroutine(ShrinkAway());
+            Vibration.VibrateForCoin();
         }
 
         private static void OnCollected()

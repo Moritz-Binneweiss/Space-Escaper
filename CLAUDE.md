@@ -9,7 +9,7 @@ Arbeit passiert in unregelmäßigen Sessions.
 
 Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 
-- `Space-Escaper/Assets/Scripts/` - 76 Skripte, ~7800 Zeilen, alle im Namespace
+- `Space-Escaper/Assets/Scripts/` - 78 Skripte, ~8000 Zeilen, alle im Namespace
   `SpaceEscaper` (Stil siehe „Code-Stil“), in Ordnern nach Bereich (siehe
   „Ordnerstruktur“). Einstiegspunkte: `Game/GameManager.cs` (Spielzustand),
   `Game/RunScore.cs` (Score und Münzen eines Runs), `Ship/PlayerMotor.cs` und
@@ -315,13 +315,23 @@ der `NewBank`). `TheLaunchFadesIntoTheEngine` prüft den Startsound beim Start d
 nach und nach kommt und seine Flamme aus der Düse wächst, dass er in der Pause ausblendet und mit Continue
 zurückkommt, ohne neuen Startsound.
 `LaneChangesTakeTurnsWithTheirSounds` wechselt die Spuren und verlangt jedes Mal eine andere Variante als davor und
-keinen Sound, wenn es am Rand nicht weitergeht. `TooFewCoinsDenyThePurchase` tippt im Hangar ohne Münzen auf den
+keinen Sound, wenn es am Rand nicht weitergeht, außer das Schiff rollt dort. `TooFewCoinsDenyThePurchase` tippt im Hangar ohne Münzen auf den
 Preis. `TheSfxSliderSoundsWhenLetGo` verschiebt den Regler der Effekte, die Münze klingt erst beim Loslassen. Der Test
 des Popups im Run prüft dazu den Sound jedes Achievements und den des Highscores, der des Hangars einen pro Fahrt der
 Plattform. Ein neunzehnter (`EveryCoinThrowsItsDustFromOneEffect`) legt zwei Münzen nacheinander vor das Schiff: Beide
 werfen ihren Staub aus demselben Effekt und dort, wo das Schiff sie einsammelt, auch wenn der Staub der ersten längst
 weg ist, und er rückt mit der Welt zurück. Der erste Test prüft seitdem auch, dass der Schweif der Flamme dabei hinter
-dem Schiff bleibt.
+dem Schiff bleibt. Ein zwanzigster (`TheShipLeansIntoALaneChange`) wechselt die Spur nach rechts und nach links und prüft
+Richtung und Winkel der Neigung und wie weit sich die Nase mitdreht, dass Modell und Flamme beides zusammen machen, das
+Schiff mit seinem Collider aber nicht, und dass es nach einer Sekunde wieder gerade fliegt. Ein einundzwanzigster
+(`CrashesAndCoinsVibrateUnlessSwitchedOff`) hört auf
+`Vibration.Vibrated`: Münze und Crash vibrieren, jedes auf seine Art, ausgeschaltet nichts, und beide Male steht der Schalter
+gleich im Spielstand. Der erste Test prüft beim Crash auch, dass die Kamera ein wenig wackelt und beim Todesbildschirm
+wieder ruhig ist. `SaveDataTests` prüft, dass die Vibration an ist, bis man sie ausschaltet. Ein zweiundzwanzigster
+(`TwoQuickSwipesRollTheShip`) wischt zweimal schnell zur selben Seite, von der Mitte zum Rand, über zwei Spuren und am
+Rand auf der Stelle. Das Schiff rollt jedes Mal genau einmal ganz herum, zur richtigen Seite und ohne seinen Collider,
+auch bei einem dritten Wischer. Zwei langsame und zwei zu verschiedenen Seiten rollen es nicht. Der Test läuft mit fester
+Bildrate, denn in einem langen Frame käme das Schiff mehr als halb herum.
 Ebenfalls seit v1.5.5 prüft `EasingTests` die Kurven der Bewegungen gegen Werte, die ein
 Browser für dieselben Kurven zeigt (unabhängig in Python mit exakten Brüchen gerechnet),
 `SwayEffectTests` das Pendeln des Wisch-Hinweises gegen die Keyframes des Mockups,
@@ -344,10 +354,10 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 301 in rund 60 s, inzwischen sind es 308). Mit dem Wechsel
-  in den Play Mode dauern die neunzehn PlayMode-Tests rund 60 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 301 in rund 60 s, inzwischen sind es 312). Mit dem Wechsel
+  in den Play Mode dauern die zweiundzwanzig PlayMode-Tests rund 80 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
   Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
-  Flamme und Münzstaub. Meldet ein asynchroner
+  Flamme, Münzstaub, Neigung, Rolle, Kamera-Shake und Vibration. Meldet ein asynchroner
   PlayMode-Lauf 0/0, ist der alte Fehler des Test Frameworks zurück (siehe „Play Mode
   ohne Domain Reload“ unter „Unity-Besonderheiten“). Die CLI legt eine
   `TestResults.xml` neben den Spielstand, die darf weg. Ist die offene Szene
@@ -608,7 +618,16 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `ShipCatalogTests` eine Flamme von 2020 und `ChunkTests` Münzen ohne Staub. `EffectTests` fand schon beim ersten Lauf
   das unsichtbare Feuer der Explosion von 2020, das bis dahin niemandem aufgefallen war. Mit dem alten `Coin.prefab` fand
   `ChunkTests` alle Münzen, deren Collider sich mitdreht, mit dem alten Radius am neuen Modell alle sieben Kugeln von
-  `Asteroid001`, die über das Prefab in den Abschnitten stehen.
+  `Asteroid001`, die über das Prefab in den Abschnitten stehen. Für die Neigung fand `RunTests` eine zur falschen Seite,
+  eine zu starke und eine zu schwache, eine, die den Collider mitdreht, die Flamme gerade lässt oder sich nicht wieder
+  aufrichtet, dazu eine Nase, die sich zur falschen Seite, zu weit oder gar nicht mitdreht oder gedreht bleibt, für die
+  Rolle eine, die fehlt, zur falschen Seite oder nur halb herum geht, nicht zu Ende kommt, den Collider mitdreht, am Rand
+  ausbleibt oder dort stumm ist, eine bei zwei langsamen Wischern, bei zweien zu verschiedenen Seiten und eine zweite beim
+  dritten Wischer, dazu einen langsamen Wischer am Rand, der klingt, für den Kamera-Shake einen, der fehlt, 2 s dauert
+  oder achtmal so stark ist, für die Vibration einen Crash und eine Münze ohne, eine Münze, die wie ein Crash vibriert,
+  einen Schalter, der nicht wirkt, nicht speichert, den Spielstand nicht zeigt oder beim Einschalten still bleibt.
+  `SaveDataTests` fand eine Vibration, die am Anfang aus ist oder nicht im Spielstand steht, `StaticFieldTests` das neue
+  Event ohne Zurücksetzen.
 - Die Tests brauchen eigene Assemblies, siehe „Assembly Definitions“ unter
   „Unity-Besonderheiten“.
 
@@ -626,6 +645,7 @@ nur Ordner.
 | `Editor/` | Werkzeuge für den Editor: das Test-Menü und seine Assembly Definition |
 | `Materials/` | Materialien, nach Gruppe |
 | `Models/` | `.fbx` und `.blend`-Quellen samt ihren Texturen, nach Gruppe |
+| `Plugins/` | `Android/Vibration.androidlib`, die Berechtigung zum Vibrieren (siehe „Vibration“) |
 | `Prefabs/` | nach Gruppe, dazu `Chunks/` (Streckenabschnitte), `AsteroidFields/` (Hintergrund) und `UI/` (Bausteine der Screens, siehe „UI“) |
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
@@ -659,8 +679,8 @@ nur Ordner.
   2026): `Achievements/` (Daten, Regeln und Zählen der Achievements, seit v1.5.3),
   `Audio/` (`AudioSystem`, `AudioBank`), `Colorways/` (Daten, Rollen und Wahl der
   Farbschemata, seit v1.5.4), `Languages/` (Sprachen und ihre Texte, seit v1.6.0), `Game/`
-  (Spielzustand, Score, Bildrate,
-  Test-Panel), `Save/` (Spielstand), `Ship/` (das Schiff, seine Eingabe, sein
+  (Spielzustand, Score, Bildrate, Vibration,
+  Test-Panel), `Save/` (Spielstand), `Ship/` (das Schiff, seine Eingabe, seine Neigung, sein
   Wrack und die Schiffsdaten), `UI/` (die Screens und ihre Bausteine) und `World/` (Strecke,
   Floating Origin, Drehen, Münze, Raumhafen, Hangar, Kamera). Ein neues Skript kommt in
   den Ordner seines Bereichs, die Assembly `SpaceEscaper.asmdef` im Root gilt für alle
@@ -709,7 +729,7 @@ behalten dadurch ihre Weltposition.
 |---|---|
 | `Systems` | `GameManager`, `RunScore`, `AchievementTracker`, `Hangar`, `TileManager`, `FieldManager`, `SpinManager`, `FloatingOrigin`, `EventSystem`, `ColorwayManager`, `LanguageManager` |
 | `AudioSystem` | bleibt im Root, `DontDestroyOnLoad` wirkt nur auf Root-Objekte |
-| `Playership` | bleibt im Root, eine leere Gruppe wie die anderen. Das Schiff selbst ist ihr Kind `Ship` (`CharacterController`, `PlayerMotor`, `PlayerShip`) und bewegt sich jeden Frame |
+| `Playership` | bleibt im Root, eine leere Gruppe wie die anderen. Das Schiff selbst ist ihr Kind `Ship` (`CharacterController`, `PlayerMotor`, `PlayerShip`) und bewegt sich jeden Frame. Darin hält `Body` (`ShipTilt`, seit v1.7.0) Modell und Flamme, nur er neigt sich |
 | `Cameras` | `MainCamera`, `ShopCamera` |
 | `Environment` | `DirectionalLight`, `Spaceport`, `Hangar`, `ShopShips` |
 | `UI` | Canvas mit `ScreenManager`, darin je ein Canvas pro Screen mit seiner Komponente: `DeathMenu` (`DeathMenuScreen`), `MainMenu` (`MainMenuScreen`), `GameMenu` (`GameMenuScreen`), `PauseMenu` (`PauseMenuScreen`), `Settings` (`SettingsScreen`), `Colorways` (`ColorwaysScreen`), `Credits` (`CreditsScreen`), `Achievements` (`AchievementsScreen`), `Collectibles` (`CollectiblesScreen`), `Shop` (`ShopScreen`), in jedem ein Kind `SafeArea`, als letztes Kind die Blende `Curtain` (seit v1.5.5), siehe „UI“ |
@@ -1224,7 +1244,8 @@ bei 8.
   das Sheet der Pause, Plattform, Ständer und Kamera des Hangars, den Pfeil, das gezeigte Schiff,
   den Schalter „Classic Mode“ und den Knopf eines Schalters, seit v1.6.0 für die Buttons der Sprachen und
   ihre Platten, seit v1.7.0 für den Wisch-Hinweis, `GameMenuScreen.ResetStaticState`, `PlayerMotor.ChangeLane`, den
-  Regler der Effekte, `AudioSystem.NewSounds` und `EffectPlayed` und `EngineFlame.Fire`. Seit v1.5.1 öffnet sie auch den
+  Regler der Effekte, `AudioSystem.NewSounds` und `EffectPlayed`, `EngineFlame.Fire`, den Schalter der Vibration und
+  `Vibration.Vibrated`. Seit v1.5.1 öffnet sie auch den
   EditMode-Tests `internal`, für `SafeArea.Fit`, seit v1.5.3 für `DeathMenuScreen.ShowUnlocked` und
   `GameMenuScreen.ShowAchievement`, seit v1.5.5 für `Easing.CubicBezier`, `SwayEffect.GetOffset`,
   `ScreenManager.GetAlphaBelow` und `DragThreshold.GetPixels`, seit v1.6.0 für `LanguageManager.Show` und `Reload`,
@@ -1416,6 +1437,11 @@ bei 8.
   Abstand der beiden Offsets pro Sekunde und fährt so mit ihrem Flugtempo los. Nach
   2 s steht sie, bei jedem Tempo. Bis v1.4.8 flog sie nach dem Tod weiter auf ihren
   Platz im Run zu und stand nach langen Runs über oder vor dem Wrack.
+- **Kamera-Shake beim Crash** (seit v1.7.0, Moritz, 25.12.2026: „Ja genau so fürs erste“): Die
+  Sicht wackelt 0,5 s und klingt dabei aus, zuerst um 1,2° (`m_crashShake` an der Kamera, 0 schaltet
+  es ab). Sie steht wieder, bevor der Todesbildschirm kommt. Es dreht sich nur die Sicht, der Platz
+  der Kamera bleibt: `BendWorld` krümmt relativ zu ihm, die ganze Welt schwankte sonst mit. Die
+  Drehung ohne Wackeln merkt sich `CameraMotor` in `m_steadyRotation`, darauf glättet er weiter.
 - **Spurwechsel:** `PlayerMotor.Move()` schließt die Lücke zur Zielspur
   exponentiell mit der geflogenen Strecke (`k_LaneChangeSharpness` = 1,25 pro
   Einheit). Ein Wechsel braucht damit bei jeder Geschwindigkeit dieselbe Strecke,
@@ -1425,12 +1451,35 @@ bei 8.
   v1.4.5 schloss er pro Frame `Geschwindigkeit × Frame-Zeit` der Lücke, lief
   deshalb bei 60 FPS langsamer als bei 30 und schoss bei 30 FPS ab
   Geschwindigkeit 30 über die Spur hinaus.
-- **Neigung beim Spurwechsel** gibt es noch nicht. Sie kommt mit dem
-  Schiffs-Remaster in v1.7.0 (Entscheidung Oktober 2026), am besten im Code aus
-  der Seitwärtsbewegung. Die alten Neige-Clips (20° zur Seite und zurück in
-  0,5 s) liefen seit mindestens 2021 nicht, weil der Animator am `Ship` im
-  Prefab `Playership` aus war. Animator, `Player.controller` und Clips sind seit
-  v1.4.6 gelöscht.
+- **Neigung beim Spurwechsel** (seit v1.7.0, Moritz, 25.12.2026: „wenn man halt wirklich lenken
+  würde“): Das Schiff legt sich in die Kurve, bei einem Wechsel um 18 bis 19°, über zwei Spuren um
+  knapp 20°, nie um mehr (`m_maxLeanAngle`). Dazu dreht sich die Nase leicht waagrecht in die
+  Richtung, um gut 9°, nie um mehr als 10° (`m_maxTurnAngle`). Nach gut einer halben Sekunde fliegt
+  es wieder gerade.
+  - `ShipTilt` rechnet beide Winkel aus der Seitwärtsbewegung: Ein Punkt folgt dem Schiff mit
+    Verzögerung, und je weiter es ihm voraus ist, desto schräger liegt es. So bleibt die Neigung
+    bei jedem Tempo und jeder Bildrate fast gleich (gerechnet bei Tempo 13 bis 37 und 30 bis 144 FPS).
+  - **Die Nase gehört dazu:** Die Kamera schaut von hinten oben auf das Schiff. Nur gekippt scheint es
+    von der Spur weg zu zeigen, zu der es fliegt. Deshalb laufen auch beide Winkel zusammen ab: Stand
+    die Nase früher wieder gerade als die Flügel, zeigte das Schiff kurz in die falsche Richtung
+    (verglichen an Bildfolgen aus dem Spiel).
+  - Es dreht sich nur `Playership/Ship/Body` mit Modell und Flamme. Das Schiff mit seinem Collider
+    bleibt gerade, an den Treffern ändert sich nichts.
+  - Die Clips von 2020 (20° zur Seite und zurück in 0,5 s) liefen seit mindestens 2021 nicht mehr und
+    sind seit v1.4.6 gelöscht.
+- **Rolle** (seit v1.7.0, Moritz, 25.12.2026: „wie eine art seitliche rolle“): Zwei schnelle Wischer zur
+  selben Seite drehen das Schiff einmal ganz um seine Längsachse, auf dem Weg über zwei Spuren und
+  genauso am Rand, dort „einfach ne rolle auf der stelle“.
+  - **Schnell** heißt höchstens 0,35 s auseinander (`m_rollInterval` am `PlayerMotor`). Wie beim
+    Doppeltipp beginnt der Wischer, der ein Paar vollmacht, kein neues: Drei ergeben eine Rolle, vier zwei.
+  - **Ablauf:** Sie geht schnell los und läuft weich aus. Nach 0,15 s ist das Schiff halb herum und fast auf
+    seiner Spur, nach gut 0,5 s wieder gerade (`m_rollDuration` an `Body`, 0,6 s). `ShipTilt` rechnet sie zur
+    Neigung dazu, eine zweite Rolle während der ersten kommt einfach obendrauf.
+  - **Nur Optik:** Wie bei der Neigung dreht sich nur `Body`, an den Treffern ändert sich nichts. Sie klingt
+    wie ein Spurwechsel, auch auf der Stelle.
+  - **Für neue Schiffe:** Die Achse geht durch den Drehpunkt des Schiffs, das Modell muss also mittig um ihn
+    sitzen (FREETER und VAGOR genau, ARISTOCRAT gut 0,1 darüber). Und seine Unterseite ist jetzt im Spiel
+    zu sehen. Die neun Schiffe von heute sind dort vollständig.
 - **Bewegung testen:** Am einfachsten mit „Space Escaper > Invincible“ (seit
   v1.4.11, siehe „Tests“): Das Schiff fliegt unten durch alle Hindernisse und
   sammelt Münzen, hängt an jedem aber einen Frame. Für genaue Messungen das Schiff
@@ -1552,7 +1601,7 @@ Szene, und schreibt ihn als `SaveData.json` nach `Application.persistentDataPath
 Alle Skripte lesen und ändern ihn über `SaveSystem.Data`, PlayerPrefs nutzt das
 Spiel nicht mehr.
 
-- **Gespeichert wird sofort** bei Tod, Kauf, Schiffswahl, den Audio-Schaltern und der Wahl
+- **Gespeichert wird sofort** bei Tod, Kauf, Schiffswahl, den Schaltern für Ton und Vibration und der Wahl
   eines Farbschemas oder einer Sprache, dazu beim Pausieren und Beenden der App, für die Regler von Musik und Effekten (siehe
   „Audio-System“). Bis dahin stehen Änderungen nur im Speicher.
 - **Gesamtlautstärke weg** (seit Schritt 3b von v1.5.1): Statt `m_masterVolume` stehen
@@ -1577,6 +1626,8 @@ Spiel nicht mehr.
 - **Sprache** (seit v1.6.0, siehe „Sprachen“ unter „UI“): `m_languageId` ist die ID der
   gewählten (`en`, `de`), leer, bis eine gewählt ist. Bis dahin zeigt das Spiel die Sprache des
   Handys, wenn es sie hat, sonst Englisch.
+- **Vibration** (seit v1.7.0, siehe „Vibration“): `m_isVibrationOn`, an, bis man sie ausschaltet, auch in
+  einem Spielstand von davor.
 - **Versionsnummer:** Jede Datei trägt `m_version`, derzeit 2 (seit v1.4.8, Schiffe
   als ID statt als Nummer). Einen Stand mit anderer Version verwirft
   `SaveData.FromJson`, das Spiel fängt dann neu an (Entscheidung Oktober 2026, es
@@ -1650,7 +1701,7 @@ stecken die Regeln dahinter nicht mehr im `GameManager`, sondern in `SaveData` u
 - **Neuinstallation im Editor testen:** „Space Escaper > Reset Save (New Install)“
   (seit v1.4.11), oder von Hand: Play Mode beenden und `SaveData.json` samt einer
   eventuellen `SaveData.json.tmp` wegschieben. Der nächste Start beginnt mit 0
-  Münzen, Highscore 0, dem Startschiff, den neuen Sounds, Musik und SFX an und beiden
+  Münzen, Highscore 0, dem Startschiff, den neuen Sounds, Musik, SFX und Vibration an und beiden
   Reglern auf 100 %.
 - **Die alten PlayerPrefs** liegen in der Registry unter
   `HKCU\Software\Unity\UnityEditor\ANIMO Games\Space Escaper`, daneben noch der
@@ -1700,7 +1751,7 @@ Prefab.
   jedem gezeigten Schiff, jedem Kauf und jeder Wahl.
 - **Modelle sind Prefabs** in `Prefabs/Ships/` (`AristocratSkin1.prefab` …), mit
   ihrem Platz auf dem Schiff: Versatz und Skalierung stecken in der Wurzel. Der
-  `PlayerShip` setzt das Modell des geflogenen Schiffs unter `Playership/Ship` ein, der
+  `PlayerShip` setzt das Modell des geflogenen Schiffs unter `Playership/Ship/Body` ein, der
   `Hangar` das des gezeigten unter `Environment/ShopShips`, dort in der Mitte und auf
   `ShipData.HangarScale`, beim ersten Öffnen des Hangars. Beim Tod schaltet der
   `PlayerShip` das Modell aus, beim Revive wieder an.
@@ -1727,7 +1778,7 @@ erstmal so wie im look 8 machen, aber wird sich dann ändern wenn wir dann die s
 heller Kern, orange Flamme, weicher Schein und ein dünner Schweif. Sie liegen in `Prefabs/Ships/2026/`:
 `EngineFlame` ist die Flamme einer Düse, `FlameAristocrat`, `FlameFreeter` und `FlameVagor` setzen sie an
 die Düsen ihrer Familie, VAGOR hat zwei. Jedes `ShipData` verweist auf die seiner Familie, die Skins
-teilen sie sich. Der `PlayerShip` setzt sie neben das Modell unter `Playership/Ship` und schaltet sie für
+teilen sie sich. Der `PlayerShip` setzt sie neben das Modell unter `Playership/Ship/Body` und schaltet sie für
 jedes Schiff gleich, nur über das GameObject: aus im Menü und im Hangar, an vom Start des Runs bis zum
 Crash und wieder nach einem Revive. Weil sie erst zur Laufzeit entsteht, kann die Szene sie nicht
 überschreiben. Bis v1.4.7 lagen die Flammen im `Playership.prefab`, und ein versehentlicher Override in
@@ -1819,6 +1870,7 @@ hinter dem Todesbildschirm weiter, bis ein Revive ihn zurücksetzte.
 | | `ShipCrashed` | Münzen des Runs gutschreiben, Highscore, speichern |
 | `PlayerShip` | `RunStarted` | Flamme an |
 | | `ShipCrashed`, `ShipRevived` | Modell und Flamme aus und wieder an |
+| `CameraMotor` | `ShipCrashed` | wackelt 0,5 s (seit v1.7.0, siehe „Kamera-Shake beim Crash“ unter „Unity-Besonderheiten“) |
 | `Spaceport` | `RunStarted` | schaltet sich 3 s später aus |
 | `Hangar` | `HangarOpened`, `HangarClosed` | Hangar mit Hangar-Kamera oder Hauptkamera (bis v1.4.13 `CameraSwitch`, das Gebäude schaltete der `GameManager`) |
 | `TileManager` | `ShipRevived` | neue Abschnitte, nur mit `m_respawnsOnRevive` (die Strecke) |
@@ -2444,8 +2496,8 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     einen Schein von 30 Einheiten um eine Platte mit Radius 20 bei Faktor 2: Faktor
     40 / Radius passt ihn an eine Platte an, er reicht dann 1,5 Radien hinaus. Seit v1.5.4
     hat jedes Farbschema eigene Leuchten (siehe „Farbschemata“).
-  - **Was erst später kommt, ist ausgegraut** (seit Schritt 3b): Vibration und
-    Datenschutz in den Settings (bis v1.6.0 auch die Sprache), der Inhalt der Collectibles und seit v1.5.3 die vier
+  - **Was erst später kommt, ist ausgegraut** (seit Schritt 3b): der
+    Datenschutz in den Settings (bis v1.6.0 auch Sprache und Vibration), der Inhalt der Collectibles und seit v1.5.3 die vier
     Achievements der Collectibles und SPACE ACHIEVER (siehe oben), bis zu ihren Screens in
     v1.5.2 auch Credits, Achievements und Collectibles.
     Ausgegraut heißt feste Farben, wie CSS `opacity: 0.4` auf dem Untergrund aussähe, keine
@@ -2629,7 +2681,7 @@ erfordert einen Editor-Neustart.
   0,3 s nacheinander aufsetzen, die erste ohne Wischer losgelassen. Er zählt beim
   Aufsetzen der zweiten, und die startet keinen weiteren (wie bei Android).
 - **Tasten zum Testen im Play Mode:** Die Pfeiltasten wirken wie Wischer, ←/→
-  wechseln also die Spur. Zweimal Leertaste ist ein Doppeltipp, die Leertaste
+  wechseln also die Spur, zweimal schnell dieselbe ergibt eine Rolle. Zweimal Leertaste ist ein Doppeltipp, die Leertaste
   ist kein UI-Submit (das ist nur Enter). Gamepad-Steuerung und A/D gibt es
   bewusst nicht (Entscheidung Oktober 2026). Im Editor kommen Tastatur und Maus
   nur an, wenn das Game-Fenster den Fokus hat (Standardverhalten des Input
@@ -2915,6 +2967,27 @@ neben den fertigen Sounds (Entscheidung Oktober 2026).
 - **Folge des Platzes in `Assets/`:** Unity legt für jede Datei im Projektordner eine
   `.meta` an und importiert Aufnahmen in `Samples/` als AudioClips. In den Build
   kommen sie nur, wenn etwas auf sie verweist.
+
+## Vibration
+
+Seit v1.7.0 vibriert das Handy bei Münzen und beim Crash (Moritz, 25.12.2026: „Ja machen wir so.“),
+von Anfang an. Der Schalter dafür steht in den Settings unter GAME, er speichert sofort und vibriert beim
+Einschalten gleich einmal wie ein Crash.
+
+- **Code:** die statische Klasse `Vibration` in `Scripts/Game/`. `Coin` ruft `VibrateForCoin`, der `PlayerMotor`
+  `VibrateForCrash`. Sie spricht direkt mit dem Vibrator von Android, denn `Handheld.Vibrate` kennt keinen kurzen
+  Impuls. Alles dafür entsteht einmal beim Start, eine Münze kostet nur noch den Aufruf.
+- **Münze:** der fertige Effekt `EFFECT_TICK`, vor Android 10 ein schwacher Impuls von 15 ms. **Crash:** ein Stoß mit
+  voller Kraft, der in 0,27 s abklingt und bei 0 endet, sonst schwingt der Motor nach. Ab Android 13 sagt jede
+  Vibration dazu, wofür sie ist: `USAGE_MEDIA`, das ist auch für Spiele gedacht.
+- **Die Berechtigung** `android.permission.VIBRATE` bringt `Plugins/Android/Vibration.androidlib` mit. Ihre
+  `build.gradle` braucht zwei Dinge: einen Namespace, den lässt Unity in der weg, die es sonst selbst schreibt, und
+  dann scheitert der ganze Build, und `minSdk`, sonst hält Android die Bibliothek für uralt, und die App fordert auch
+  Telefonstatus und Speicherzugriff an. Geprüft an der APK eines kleinen Testprojekts
+  (`aapt2 dump permissions`). Wer das Plugin ändert oder ein neues dazulegt, prüft es dort wieder.
+- **Im Editor** passiert nichts, Tests hören auf `Vibration.Vibrated`.
+- **Auf dem Handy** ist noch nichts gespürt oder gemessen: wie sich beides anfühlt, ob viele Münzen hintereinander
+  stören und was ein Aufruf kostet.
 
 ## Render Pipeline: URP
 

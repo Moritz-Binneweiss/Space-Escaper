@@ -133,7 +133,10 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [x] Update to Unity 6.7 LTS and the latest packages
 - [ ] Remaster all game objects
 - [ ] Remaster all spaceships
-- [ ] Ship tilts into lane changes
+- [x] Ship tilts into lane changes
+- [x] Ship rolls on two quick swipes to the same side
+- [x] Camera shakes on a crash
+- [x] Phone vibrates on crashes and coins, with a switch in the settings
 - [ ] Remaster obstacles
 - [x] Remaster collectible coins
 - [ ] Remaster structures
