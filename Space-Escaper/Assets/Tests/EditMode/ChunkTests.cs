@@ -12,6 +12,8 @@ namespace SpaceEscaper.Tests
         private const string k_ObstacleTag = "Obstacle";
         private const string k_CoinTag = "Coin";
         private const string k_DustField = "m_dustVfx";
+        private const float k_AsteroidRadius = 2.89f;
+        private const float k_RadiusTolerance = 0.3f;
 
         // PlayerMotor crashes the ship only on colliders tagged Obstacle. Any other solid
         // collider stops the ship without a crash, and it hangs there while the score runs on.
@@ -28,6 +30,24 @@ namespace SpaceEscaper.Tests
             }
 
             Assert.That(untaggedColliders, Is.Empty);
+        }
+
+        // The ship crashes into a ball, not into the model. When an asteroid gets a model of another size, its ball has
+        // to stay as large as before, or the ship flies into the rock or crashes beside it.
+        [Test]
+        public void EveryAsteroidBallHasTheSameSize()
+        {
+            List<string> wrongBalls = new List<string>();
+            foreach (SphereCollider ball in GetComponentsInPrefabs<SphereCollider>(k_ChunkFolder))
+            {
+                float radius = ball.radius * ball.transform.lossyScale.x;
+                if (!ball.isTrigger && Mathf.Abs(radius - k_AsteroidRadius) > k_RadiusTolerance)
+                {
+                    wrongBalls.Add($"{GetPath(ball.transform)}: {radius}");
+                }
+            }
+
+            Assert.That(wrongBalls, Is.Empty);
         }
 
         [Test]
