@@ -57,10 +57,10 @@ Shader "ANIMO/Asteroid"
             HLSLPROGRAM
             #pragma vertex   Vertex
             #pragma fragment Fragment
-            #pragma multi_compile_fog
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Space.hlsl"
 
             TEXTURE2D(_Noise);
             SAMPLER(sampler_Noise);
@@ -98,9 +98,10 @@ Shader "ANIMO/Asteroid"
                 float4 positionCS : SV_POSITION;
                 float3 fromCamera : TEXCOORD0; // the position, small numbers even at the end of the world
                 half3  normalWS   : TEXCOORD1;
-                float3 place      : TEXCOORD2; // where on the rock, fog
+                float2 place      : TEXCOORD2; // where on the rock
                 half3  rock       : TEXCOORD3; // light, dark, worn
                 nointerpolation half tone : TEXCOORD4;
+                half4  haze       : TEXCOORD5;
             };
 
             Varyings Vertex(Attributes input)
@@ -110,13 +111,14 @@ Shader "ANIMO/Asteroid"
                 // Bends with the world, see BendWorld.shader.
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
                 float  depth      = positionWS.z - _WorldSpaceCameraPos.z;
+                float  beside     = length(positionWS.xy);
                 positionWS.y     -= depth * depth * _Curvature;
 
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.fromCamera = positionWS - _WorldSpaceCameraPos;
                 output.normalWS   = TransformObjectToWorldNormal(input.normalOS);
-                output.place.xy   = input.place * _NoiseScale;
-                output.place.z    = ComputeFogFactor(output.positionCS.z);
+                output.place      = input.place * _NoiseScale;
+                output.haze       = GetHaze(output.fromCamera, beside);
                 output.rock       = input.color.rgb;
                 output.tone       = input.color.a - 0.5;
                 return output;
@@ -124,8 +126,8 @@ Shader "ANIMO/Asteroid"
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                half4 noise = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, input.place.xy);
-                half4 fine  = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, input.place.xy * 3.7 + 0.37);
+                half4 noise = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, input.place);
+                half4 fine  = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, input.place * 3.7 + 0.37);
                 half  light = input.rock.x;
 
                 // The facets. Which way the derivatives point depends on the graphics API, but what is visible looks
@@ -167,7 +169,7 @@ Shader "ANIMO/Asteroid"
                 half3 fill      = (SampleSH(normal) * _Shadow + _FillLight.rgb) * light;
                 half3 rim       = _RimLight.rgb * (outline * outline * outline * light * 0.5);
                 half3 color     = albedo * (mainLight.color * sun + fill) + rim;
-                return half4(MixFog(color, input.place.z), 1.0);
+                return half4(color * (1.0 - input.haze.a) + input.haze.rgb, 1.0);
             }
             ENDHLSL
         }

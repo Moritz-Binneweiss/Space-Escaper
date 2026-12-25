@@ -274,6 +274,29 @@ namespace SpaceEscaper.Tests
             Assert.That(GetComponentsInScene<FloatingOrigin>(), Has.Count.EqualTo(1));
         }
 
+        // The glow of the sky and the haze on the world are the fog of the scene. Without it the sky ahead is black, and the
+        // rocks beside the track look like obstacles.
+        [Test]
+        public void EveryCameraShowsTheSkyThatTheWorldSinksInto()
+        {
+            foreach (Camera camera in GetComponentsInScene<Camera>())
+            {
+                Skybox skybox = camera.GetComponent<Skybox>();
+                Assert.That(skybox, Is.Not.Null, camera.name);
+                Assert.That(skybox.material.shader.name, Is.EqualTo("ANIMO/Sky"), camera.name);
+            }
+
+            Scene activeScene = SceneManager.GetActiveScene();
+            SceneManager.SetActiveScene(m_scene);
+            bool hasFog = RenderSettings.fog;
+            FogMode mode = RenderSettings.fogMode;
+            float depth = RenderSettings.fogEndDistance - RenderSettings.fogStartDistance;
+            SceneManager.SetActiveScene(activeScene);
+            Assert.That(hasFog, Is.True);
+            Assert.That(mode, Is.EqualTo(FogMode.Linear));
+            Assert.That(depth, Is.GreaterThan(0f));
+        }
+
         // Without it a tap that wobbles a little on a phone drags the pause or a list, and its button does not click.
         [Test]
         public void TheEventSystemWaitsForTheTouchSlopBeforeADrag()

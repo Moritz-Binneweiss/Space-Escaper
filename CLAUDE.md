@@ -235,6 +235,8 @@ Seit v1.7.0 prüft `AudioBankTests` die Sounds: Die `NewBank` hat in jedem Slot 
 mindestens zwei verschiedene, jeder Effekt beider Banks
 ist klein importiert (Decompress on Load, höchstens 22050 Hz, Vorbis bis 0,6), die neuen laden vor dem ersten
 Abspielen, und die Musik wird gestreamt (siehe „Import-Einstellungen“ unter „Audio-System“).
+`SceneTests` prüft seitdem auch, dass beide Kameras den neuen Himmel zeigen und der Fog der Szene an ist (siehe „Himmel, Licht
+und Dunst“).
 Ebenso seit v1.7.0 prüft `EffectTests`, dass kein sichtbares Material des Spiels und der Effekte von 2020 Soft
 Particles nutzt, solange die Kamera keine Tiefentextur macht, und dass Feuer und Staub von 2020 leuchten (siehe
 „Effekte von 2020“ unter „Render Pipeline: URP“). `ChunkTests` prüft, dass jede Münze ihren Staub hat und sich dreht,
@@ -651,7 +653,7 @@ nur Ordner.
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
 | `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile, Build Profiles |
-| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader` und `Asteroid.shader` |
+| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader` und `Sky.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
 | `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe „UI“) |
@@ -974,7 +976,7 @@ behalten dadurch ihre Weltposition.
     Dreieck zeigt) und in der Vertexfarbe, wie viel Licht eine Stelle bekommt (Rot), den dunklen Grund der Mulden
     und Flecken (Grün), abgeriebene Kanten (Blau) und den Zufall für die Helligkeit (Alpha).
   - **Queue `Geometry-1` und nur ein Pass,** aus denselben Gründen wie bei der Münze: So kommen alle
-    hintereinander vor dem Rest. Dunst kann der Shader schon (`MixFog`), die Szene hat keinen.
+    hintereinander vor dem Rest. Seinen Dunst bekommt er aus `Space.hlsl` (siehe „Himmel, Licht und Dunst“).
   - **Die fünf großen** (25.12.2026, „Wir machen erstmal die großen noch“) haben große, klare Facetten: `005` ist ein C,
     zur Seite offen (1.248 Dreiecke statt 2.256), `006` ein Ring um eine Spur (1.132 statt 3.340), `007` der Berg mit
     dem Tunnel in Chunk007 (5.350 statt 19.996, 3.479 statt 41.168 Eckpunkte), `023` der Ring um die ganze Strecke
@@ -1007,6 +1009,29 @@ behalten dadurch ihre Weltposition.
     `Scripts/Anleitung.md`. Bei den runden lesen sie die alte Skulptur als Höhe über einer Kugel und bauen sie neu, von
     Hand kommt nur, wo ihre Mulden sitzen. Durch die großen gehen Löcher ganz hindurch, sie entstehen deshalb als
     Volumen: außen die alte Skulptur mit gefüllten Löchern, darin die Öffnung neu ausgeschnitten.
+- **Himmel, Licht und Dunst** (neu in v1.7.0, von Claude nach Look 8 gebaut, Moritz, 25.12.2026: „noc hetwas subtler wie im
+  bild“): ein tiefblauer Schein, wo die Strecke verschwindet, runde Sterne, ganz schwache Wolken und ein Planet mit Ring,
+  dazu eine etwas wärmere Sonne, blauere Schatten und Dunst über allem, was weit weg ist.
+  - **Himmel:** `Materials/Skybox/2026/Sky.mat` (`ANIMO/Sky`) an den `Skybox`-Komponenten beider Kameras und in den
+    Lighting-Einstellungen, dort nur für die Scene View. Alles darin ist gerechnet, ohne Bild: Sterne bleiben in jeder
+    Auflösung rund und scharf. Regler für Schein, Wolken, Sterne und den Platz des Planeten stehen am Material. Ihn
+    beleuchtet die Sonne der Szene. Sterne und Wolken liegen auf zwei flachen Bildern, eins passt zur Kamera im Run, eins zum
+    Menü, dazwischen liegt eine Naht, die nur beim Schwenk am Start kurz durchs Bild läuft.
+  - **Der Schein und der Dunst haben dieselbe Farbe:** die Fog-Farbe der Szene (Window > Rendering > Lighting >
+    Environment, Mode „Linear“, 40 bis 330 Einheiten). `Space.hlsl` rechnet daraus für jede Blickrichtung, wie blau es dort
+    ist, so verschwindet Entferntes genau im Himmel dahinter. Ohne Fog wäre auch der Schein weg, das prüft `SceneTests`.
+    Die Shader der Welt (`Asteroid`, `BendWorld`, `Coin`, `CoinGlow`) nehmen `GetHaze` statt Unitys `MixFog`, pro Eckpunkt. Ein
+    neuer Shader für etwas Entferntes braucht es auch.
+  - **Neben der Strecke** (ab 9 Einheiten) liegt der Dunst so tief, als wäre alles 110 Einheiten weiter weg. Daran
+    erkennt man Hintergrund und Hindernis, ohne eigene Materialien.
+  - **Licht:** Sonne `#FFFAF4` mit 1,05, ihre Richtung ist die alte. Umgebungslicht als Gradient (`#6C7C9C`, `#5C698C`,
+    `#3F4565`), bis dahin kam es aus Unitys Standard-Himmel. `BendWorld` hat dazu einen schwachen hellen Rand (`_RimLight`).
+  - **Kosten:** Draw Calls wie vorher (im Editor gezählt). Pro Pixel rechnet der Himmel jetzt höchstens 192 Anweisungen und
+    drei Texturen, so viel nur am Planeten, sonst geschätzt gut die Hälfte. Das alte Bild war eine einzige Textur. Er
+    füllt oft den größten Teil des Bilds, auf dem Handy ist das noch nicht gemessen.
+  - **Der von 2020** (`Background.mat`, `Textures/Skybox/Background.png`) bleibt für den Classic Mode (v1.9.1).
+  - **Bilder und Skripte** liegen in `Space-Escaper/Recordings/Sky/`, den Ordner ignoriert Git. Die `.blend`-Dateien zeigen
+    noch das alte Licht.
 - **Drehen ohne Animator** (seit v1.4.12): Asteroiden und Münzen tragen einen
   `Spinner` mit Grad pro Sekunde um die x-, y- und z-Achse ihres Parents, und
   `Systems/SpinManager` dreht alle in einem einzigen `Update`. Mehrere Achsen lassen
@@ -3107,7 +3132,7 @@ Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, seit v1.7.0 27 für Mü
 und Asteroiden (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`, je 2 auf `ANIMO/ExplosionWreck` und
 `ANIMO/Coin`, je 1 auf `ANIMO/ExplosionFire`, `ANIMO/EngineFlame`, `ANIMO/Dust` und `ANIMO/CoinGlow`), 13 auf
 URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
-jedem Font Asset), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund,
+jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
 `Materials/Skybox/Background.mat`).
 
 **Always Included Shaders** (Project Settings > Graphics) kommen in jeden Build, auch

@@ -41,6 +41,7 @@ Shader "ANIMO/CoinGlow"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Space.hlsl"
 
             // Not in UnityPerMaterial like everywhere else. That keeps the SRP Batcher away, so Unity instances the
             // material and draws the glow of all coins at once.
@@ -62,6 +63,7 @@ Shader "ANIMO/CoinGlow"
                 float4 positionCS : SV_POSITION;
                 float2 place      : TEXCOORD0; // in units, the first one along the axis of the hole
                 float2 outline    : TEXCOORD1; // how far the coin itself reaches there
+                half   strength   : TEXCOORD2; // the haze swallows some of it
             };
 
             Varyings Vertex(Attributes input)
@@ -73,6 +75,8 @@ Shader "ANIMO/CoinGlow"
                 float3 centerWS = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
                 float  depth    = centerWS.z - _WorldSpaceCameraPos.z;
                 centerWS.y     -= depth * depth * _Curvature;
+
+                output.strength = _Strength * (1.0 - GetHaze(centerWS - _WorldSpaceCameraPos, 0.0).a);
 
                 float3 center = TransformWorldToView(centerWS);
                 float3 view   = -normalize(center);
@@ -103,7 +107,7 @@ Shader "ANIMO/CoinGlow"
                 float inside = length(input.place / input.outline);
                 float beyond = length(input.place) * (1.0 - 1.0 / max(inside, 0.001));
                 half  glow   = inside < 1.0 ? inside : saturate(1.0 - beyond / _Reach);
-                return half4(_Color.rgb * (_Strength * glow * glow * glow), 1.0);
+                return half4(_Color.rgb * (input.strength * glow * glow * glow), 1.0);
             }
             ENDHLSL
         }

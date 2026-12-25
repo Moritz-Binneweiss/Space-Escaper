@@ -60,6 +60,7 @@ Shader "ANIMO/Coin"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Space.hlsl"
 
             TEXTURE2D(_Matcap);
             SAMPLER(sampler_Matcap);
@@ -101,6 +102,7 @@ Shader "ANIMO/Coin"
                 half3  side       : TEXCOORD1; // where on its side, how much light gets there
                 half3  mirror     : TEXCOORD2; // where it looks, seen from the camera: its place in the matcap
                 half3  normalWS   : TEXCOORD3;
+                half4  haze       : TEXCOORD4;
             };
 
             Varyings Vertex(Attributes input)
@@ -118,6 +120,7 @@ Shader "ANIMO/Coin"
                 float3 bent  = mul((float3x3)UNITY_MATRIX_MV, input.normalOS + input.positionOS * _Bulge);
 
                 output.positionCS = TransformWorldToHClip(positionWS);
+                output.haze       = GetHaze(positionWS - _WorldSpaceCameraPos, 0.0);
                 output.mirror     = half3(dot(right, bent), dot(cross(view, right), bent), dot(view, bent));
                 output.normalWS   = TransformObjectToWorldNormal(input.normalOS);
                 output.metal      = input.metal;
@@ -161,7 +164,8 @@ Shader "ANIMO/Coin"
                 half  sun       = saturate(dot(normalize(bumpy), mainLight.direction) * 0.7 + 0.3);
                 crust          *= mainLight.color * sun + _FillLight.rgb;
 
-                return half4(lerp(gold, crust * light, rust), 1.0);
+                half3 color = lerp(gold, crust * light, rust);
+                return half4(color * (1.0 - input.haze.a) + input.haze.rgb, 1.0);
             }
             ENDHLSL
         }
