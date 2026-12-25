@@ -746,10 +746,12 @@ behalten dadurch ihre Weltposition.
   jedem Speichern per Skript den Diff ansehen. Wer die Datei per Text ändert, tut das bei offener leerer Szene
   und ruft danach `AssetDatabase.Refresh()`, bevor er `Game.unity` öffnet. Sonst hält der Dialog „The open
   scene(s) have been modified externally“ den Editor an, bis jemand klickt (passiert in v1.6.0).
-  **Unity 6.7 schreibt beim ersten Speichern die ganze Szene ins neue Format:** 1.674 Zeilen
-  (`serializedVersion: 2` an 954 RectTransforms, `m_TextDirection` statt `m_isRightToLeft` und
-  `m_EnableAdvancedText` an 240 Texten), kein Wert ändert sich (geprüft in v1.7.0). Das gehört in einen
-  eigenen Commit. Bis dahin kommen kleine Änderungen per Text hinein, so der `SliderReleaseSound`.
+- **`Game.unity` steht seit v1.7.0 im Format von Unity 6.7,** in einem eigenen Commit: 1.668 geänderte Zeilen
+  (`serializedVersion: 2` an 951 RectTransforms, `m_TextDirection` statt `m_isRightToLeft` und
+  `m_EnableAdvancedText` an 239 Texten), alle 99.142 Werte gleich. Der Diff zeigt seitdem nur noch, was sich
+  wirklich ändert. Schreibt ein Unity-Update die Szene wieder um, kommt das genauso allein in einen Commit, vor
+  jeder anderen Änderung an ihr. Was ein Speichern ändern würde, zeigt vorher eine Kopie:
+  `EditorSceneManager.SaveScene(scene, "Temp/Copy.unity", true)`.
 - **Was sich ständig bewegt, bleibt flach.** Unity aktualisiert Transforms pro
   Hierarchie, bewegte Kinder in großen Hierarchien kosten mehr. Deshalb liegt
   `Playership` mit dem Schiff im Root, und die Streckenabschnitte spawnen dort
