@@ -51,9 +51,8 @@ Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 - Keine destruktiven Git-/Dateioperationen ohne ausdrückliche Aufforderung.
 - **Tests auf dem Handy** ausführlich erst kurz vor v2.0 (Entscheidung Oktober 2026).
   Bis dahin reichen Tests im Editor und kurze Stichproben auf dem Handy. Test-APKs
-  nur bauen, wenn danach gefragt wird. Die letzte Stichprobe war v1.5.0, v1.5.1 bis v1.6.0
-  sind nur im Editor geprüft, die nächste kommt vielleicht mit v1.7.0 (Entscheidung
-  18.11.2026).
+  nur bauen, wenn danach gefragt wird. Die letzte Stichprobe war v1.5.0, v1.5.1 bis v1.7.0
+  sind nur im Editor geprüft (Moritz, 24.12.2026: „erstmal nicht“).
 
 ## Code-Stil
 
@@ -358,7 +357,7 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 301 in rund 60 s, inzwischen sind es 315). Mit dem Wechsel
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s). Mit dem Wechsel
   in den Play Mode dauern die dreiundzwanzig PlayMode-Tests rund 80 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
   Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
   Flamme, Beinen, Münzstaub, Neigung, Rolle, Kamera-Shake und Vibration. Meldet ein asynchroner
@@ -1400,6 +1399,24 @@ bei 8.
   `Vagor.blend` von 2020 und der `NerousSpaceport.blend` steht dazu ein Solidify-Modifier auf Dicke 0 und
   verdoppelt jede Fläche: Ohne ihn und aufgeräumt hätten sie 24.154 statt 51.416 und 41.851
   statt 171.846 Dreiecke.
+- **Maße für neue Modelle** (aus dem Plan von v1.7.0, 1 m in Blender ist 1 Einheit):
+  - **Schiff:** Nase nach +Y, rund 3 breit und 1 hoch, bis 10.000 Dreiecke. Der Drehpunkt sitzt in der
+    Mitte, auch in der Höhe, denn um ihn rollt es: Nase 1,7 bis 2,4 davor, Heck höchstens 2,9 dahinter,
+    Unterseite höchstens 0,39 darunter, dort liegt der Landeplatz. Die Unterseite gehört dazu, bei der
+    Rolle sieht man sie. Skins sind dieselbe Form mit anderen Feldern der Palette (`AristocratSkin1` bis
+    `3`), Beine ein eigenes Objekt (siehe „ARISTOCRAT“ unter „Aufbau der Szene“).
+  - **Runder Asteroid:** 3 bis 3,8 lang, kein Punkt weiter als 1,9 vom Drehpunkt in seiner Mitte, 300 bis
+    1.000 Dreiecke. Ist er kleiner, explodiert ein kurzes Schiff, bevor es ihn berührt, ist er größer, ragt
+    er ins Schiff auf der Spur daneben.
+  - **Großes Hindernis:** Löcher mindestens 4,6 breit und 3,5 hoch, so eng sind die engsten heute
+    (`Asteroid025` und `006`). Soll die Kamera mit hindurch, braucht sie 8 über dem Schiff auch Platz. In
+    Flugrichtung mindestens alle 10 eine Kante, denn die Welt krümmt sich nur an den Eckpunkten. Bis 2.000
+    Dreiecke, ein Tunnel bis 6.000.
+  - **Farben:** jede Fläche mitten in ihrem Feld von PixPal, dann braucht das Modell keine eigene Textur.
+    Eine eigene ist quadratisch, ohne Transparenz, 512 für Farbfelder, und die UVs halten 1,5 % ihrer
+    Breite Abstand vom Rand eines Felds.
+  - **Ändert Moritz eine `.blend` in `2026/` selbst,** überschreiben die Skripte in `Recordings/` das beim
+    nächsten Neubau. Dann vorher dort nachziehen.
 - Assets, die nicht in einer Szene oder einem Prefab referenziert sind, landen nicht im
   Build - Aufräumen in `Assets/` ist also Repo-Hygiene, keine Build-Größen-Optimierung.
 - **Assembly Definitions** (seit v1.4.7): Alle Skripte liegen in der Assembly
@@ -1514,7 +1531,10 @@ bei 8.
   dem Standard in neuen Projekten, und nimmt Plattform 36. Das Update hatte es auf das Ziel
   gesetzt, 29. Damit brach jeder Build sofort ab: Unity verlangte genau Plattform 32, installiert
   sind 34, 36 und 37. Geprüft mit einem kleinen Testprojekt mit unseren Player Settings, die
-  ganze APK ist seit Unity 6.7 noch nicht gebaut.
+  ganze APK ist seit Unity 6.7 noch nicht gebaut. Ob unsere Skripte für Android kompilieren,
+  zeigt ohne APK in wenigen Sekunden `PlayerBuildInterface.CompilePlayerScripts` mit
+  `BuildTarget.Android`, so geprüft beim Release von v1.7.0. Tests im Editor merken nicht, wenn
+  `UnityEditor` außerhalb von `#if UNITY_EDITOR` steht.
 - **Play Mode ohne Domain Reload** (seit v1.5.0): Project Settings > Editor, „When
   entering Play Mode“ steht auf „Reload Scene only“ (`m_EnterPlayModeOptions: 1` in
   `ProjectSettings/EditorSettings.asset`). Beim Start des Play Mode lädt Unity nur die
@@ -3154,6 +3174,11 @@ neben den fertigen Sounds (Entscheidung Oktober 2026).
   Oktober 2026). Kommen Samples von woanders dazu, holt File > Collect All and Save
   sie ins Projekt. Samples aus Core Library und Packs dabei nicht mitkopieren, das
   Repo ist öffentlich.
+- **Lizenz der Samples** (EULA von Ableton, Abschnitt 5(3), ableton.com/en/eula, gelesen am
+  26.12.2026): Klänge daraus dürfen ins Spiel, eine Nennung verlangt sie nicht. Verboten ist, die
+  Samples weiterzugeben und ein unverändertes Sample ganz allein als Spielsound zu nehmen. Die
+  fünf im Spiel sind kurze Stücke aus einem Loop oder mit einem Instrument gespielt, alle durch
+  EQ, Kompressor und Sättigung bearbeitet.
 - **Ins Spiel kommen nur die Exporte:** fertige SFX als WAV nach `Audio/New/`
   exportieren und wie oben importieren. Banks und Code zeigen nie auf Dateien im
   Projektordner.
