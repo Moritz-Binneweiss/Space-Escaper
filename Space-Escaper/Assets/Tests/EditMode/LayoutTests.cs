@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace SpaceEscaper.Tests
     /// outer screen of a foldable phone, some with a camera cutout, in every language of the game.
     /// </summary>
     [TestFixtureSource(nameof(LanguageIds))]
+    [NoAutoStaticsCleanup]
     public class LayoutTests
     {
         private const string k_ScenePath = "Assets/Scenes/Game.unity";

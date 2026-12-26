@@ -1,10 +1,12 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SpaceEscaper
 {
     /// <summary>
-    /// Flies the ship forward, switches lanes on swipes and crashes it into obstacles.
+    /// Flies the ship forward, switches lanes on swipes, rolls it on two quick ones and crashes it into obstacles.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class PlayerMotor : MonoBehaviour
     {
         private const string k_ObstacleTag = "Obstacle";
@@ -22,15 +24,23 @@ namespace SpaceEscaper
         private const float k_SpeedIncreaseInterval = 5f;
         private const float k_SpeedIncreaseAmount = 0.2f;
 
-        // The explosion emits for at most 2 s, and its embers and smoke live up to 2 s.
-        private const float k_ExplosionLifetime = 4f;
+        // The last embers and pieces of the wreck are gone after 2.8 s.
+        private const float k_ExplosionLifetime = 3f;
 
         [SerializeField] private GameObject m_explosionVfx;
+        [SerializeField] private ShipTilt m_shipTilt;
+        [Tooltip("Two swipes to the same side within this time, in seconds, make the ship roll.")]
+        [SerializeField] private float m_rollInterval = 0.35f;
 
         private CharacterController m_controller;
+        private PlayerShip m_playerShip;
         private int m_desiredLane = k_MiddleLane;
         private float m_speed;
         private float m_timeSinceSpeedIncrease;
+
+        // The swipe that a second one can make a pair with, 0 for none.
+        private int m_firstSwipeDirection;
+        private float m_firstSwipeTime;
 
         /// <summary>
         /// Forward speed in units per second. Keeps its value through a crash, so a
@@ -64,6 +74,7 @@ namespace SpaceEscaper
         {
             m_speed = k_StartSpeed;
             m_controller = GetComponent<CharacterController>();
+            m_playerShip = GetComponent<PlayerShip>();
         }
 
         private void Update()
@@ -123,9 +134,28 @@ namespace SpaceEscaper
             m_speed += k_SpeedIncreaseAmount;
         }
 
-        private void ChangeLane(int direction)
+        // Two quick swipes to the same side make the ship roll, at the edge on the spot. A single one towards the edge
+        // changes nothing, so it makes no sound. Tests steer the ship with it too.
+        internal void ChangeLane(int direction)
         {
-            m_desiredLane = Mathf.Clamp(m_desiredLane + direction, k_LeftLane, k_RightLane);
+            bool isRolling = direction == m_firstSwipeDirection && Time.time - m_firstSwipeTime <= m_rollInterval;
+
+            // As with a double tap, the swipe that completes a pair does not start the next one.
+            m_firstSwipeDirection = isRolling ? 0 : direction;
+            m_firstSwipeTime = Time.time;
+
+            int lane = Mathf.Clamp(m_desiredLane + direction, k_LeftLane, k_RightLane);
+            if (lane == m_desiredLane && !isRolling)
+            {
+                return;
+            }
+
+            m_desiredLane = lane;
+            AudioSystem.Instance.PlayLaneChange();
+            if (isRolling)
+            {
+                m_shipTilt.Roll(direction);
+            }
         }
 
         // Forward at full speed, sideways towards the lane. The gap to the lane
@@ -144,8 +174,14 @@ namespace SpaceEscaper
         {
             GameManager.Instance.HandleDeath();
             GameObject explosion = Instantiate(m_explosionVfx, transform.position, Quaternion.identity);
+            if (explosion.TryGetComponent(out ShipWreck wreck))
+            {
+                wreck.ShowShip(m_playerShip.Ship);
+            }
+
             Destroy(explosion, k_ExplosionLifetime);
             AudioSystem.Instance.PlayExplosion();
+            Vibration.VibrateForCrash();
         }
     }
 }

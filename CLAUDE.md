@@ -1,6 +1,6 @@
 # Space Escaper
 
-3-Lane Endless Runner für Android, Unity **6000.6.0f1**, URP 17.6.0.
+3-Lane Endless Runner für Android, Unity **6000.7.1f1** (6.7 LTS), URP 17.7.0.
 Ursprünglich 2020 in Unity 2019.4 gebaut und im Play Store veröffentlicht - aktuell
 ein Legacy-Projekt, das schrittweise modernisiert wird. Hobbyprojekt, kein Zeitdruck,
 Arbeit passiert in unregelmäßigen Sessions.
@@ -9,7 +9,7 @@ Arbeit passiert in unregelmäßigen Sessions.
 
 Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 
-- `Space-Escaper/Assets/Scripts/` - 73 Skripte, ~7400 Zeilen, alle im Namespace
+- `Space-Escaper/Assets/Scripts/` - 79 Skripte, ~8100 Zeilen, alle im Namespace
   `SpaceEscaper` (Stil siehe „Code-Stil“), in Ordnern nach Bereich (siehe
   „Ordnerstruktur“). Einstiegspunkte: `Game/GameManager.cs` (Spielzustand),
   `Game/RunScore.cs` (Score und Münzen eines Runs), `Ship/PlayerMotor.cs` und
@@ -23,8 +23,7 @@ Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
   „Farbschemata“ unter „UI“), `Languages/LanguageManager.cs` und `UI/LocalizedText.cs`
   (Sprachen, siehe „Sprachen“ unter „UI“).
 - `Space-Escaper/Assets/Tests/` - EditMode-Tests in `EditMode/`, die PlayMode-Tests in
-  `PlayMode/`, siehe „Tests“. Dort liegt auch `TestFrameworkFix`, siehe „Play Mode
-  ohne Domain Reload“ unter „Unity-Besonderheiten“.
+  `PlayMode/`, siehe „Tests“.
 - `Space-Escaper/Assets/Editor/` - das Test-Menü im Editor, siehe „Tests“.
 - `Space-Escaper/Assets/Scenes/Game.unity` - **die einzige Szene**. Menü, Hangar/Shop
   und Gameplay laufen alle darin; "Quit" lädt die Szene komplett neu.
@@ -52,9 +51,8 @@ Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 - Keine destruktiven Git-/Dateioperationen ohne ausdrückliche Aufforderung.
 - **Tests auf dem Handy** ausführlich erst kurz vor v2.0 (Entscheidung Oktober 2026).
   Bis dahin reichen Tests im Editor und kurze Stichproben auf dem Handy. Test-APKs
-  nur bauen, wenn danach gefragt wird. Die letzte Stichprobe war v1.5.0, v1.5.1 bis v1.6.0
-  sind nur im Editor geprüft, die nächste kommt vielleicht mit v1.7.0 (Entscheidung
-  18.11.2026).
+  nur bauen, wenn danach gefragt wird. Die letzte Stichprobe war v1.5.0, v1.5.1 bis v1.7.0
+  sind nur im Editor geprüft (Moritz, 24.12.2026: „erstmal nicht“).
 
 ## Code-Stil
 
@@ -63,9 +61,10 @@ clean and scalable game code“ (Unity-6-Ausgabe, 2025, PDF über
 unity.com/resources/c-sharp-style-guide-unity-6). Wo er die Wahl lässt, gilt hier:
 
 - **Namespace** `SpaceEscaper` für alle Skripte. In `unity command script eval` deshalb
-  `SpaceEscaper.GameManager` usw. schreiben. Veraltete APIs lehnt `script eval` als
-  Fehler ab, in Unity 6.6 etwa `FindObjectsByType` mit `FindObjectsSortMode` und
-  `GetInstanceID`.
+  `SpaceEscaper.GameManager` usw. schreiben. Veraltete APIs meldet
+  `script eval` seit dem Update auf Unity 6.7 nur noch als Warnung, etwa
+  `FindObjectsByType` mit `FindObjectsSortMode`. Was Unity schon gesperrt hat, etwa
+  `GetInstanceID` (jetzt `GetEntityId`), kompiliert nicht.
 - **Namen:** private Felder `m_camelCase`, private statische Felder `s_camelCase`,
   Konstanten `k_PascalCase`, Typen, Methoden und Properties PascalCase, lokale
   Variablen und Parameter camelCase. Booleans beginnen mit einem Verb
@@ -98,7 +97,12 @@ unity.com/resources/c-sharp-style-guide-unity-6). Wo er die Wahl lässt, gilt hi
   in Komponenten vor `Awake`. Die ruft Unity beim Start des Play Mode als Erstes auf,
   vor dem Laden der Szene. Konstanten und `static readonly`-Werte bleiben, wie sie
   sind, eine `static readonly`-Liste wird geleert (`SpinManager`). Ein neues
-  statisches Feld gehört mit hinein, sonst meldet es `StaticFieldTests`.
+  statisches Feld gehört mit hinein, sonst meldet es `StaticFieldTests`. Unity 6.7 hat
+  dafür etwas Eigenes, `[AutoStaticsCleanup]`, und warnt vor jedem statischen Feld ohne
+  dieses oder das Gegenstück (UAL0010, UAL0013). Unsere Klassen räumen selbst auf und
+  tragen deshalb seit v1.7.0 `[NoAutoStaticsCleanup]` aus
+  `Unity.Scripting.LifecycleManagement`. Eine neue Klasse mit statischen Feldern bekommt
+  beides, die Methode und das Attribut.
 - **Kommentare** erklären das Warum, nicht das Was. `/// <summary>` nur an
   öffentlichen Membern, wo der Name nicht reicht, `[Tooltip]` statt Kommentar an
   serialisierten Feldern. Kein auskommentierter Code, keine `#region`, keine
@@ -114,6 +118,9 @@ unity.com/resources/c-sharp-style-guide-unity-6). Wo er die Wahl lässt, gilt hi
   lieber per Text anpassen: Unity 6.6 schreibt ältere Prefabs beim Speichern
   komplett im neuen Format, das gibt große Diffs ohne inhaltliche Änderung. Aus dem
   `Playership.prefab` kamen Modelle und Flammen in v1.4.8 deshalb per Text heraus.
+  Wechselt ein Feld den Typ, etwa von `GameObject` zu einer Komponente (`Coin.m_dustVfx`
+  in v1.7.0), braucht die Referenz im Prefab die fileID der Komponente. Erst das Skript
+  kompilieren lassen, dann das Prefab ändern, sonst warnt Unity in jedem Prefab damit.
 - **Buttons hängen seit v1.5.0 nicht mehr am Namen:** Jeder Screen verbindet seine
   Buttons im Code (siehe „UI“), ein Umbenennen prüft also der Compiler. Bis v1.4.13
   standen 23 OnClick-Aufrufe als Methodenname in `Game.unity`, ein umbenannter Button
@@ -134,14 +141,17 @@ unity.com/resources/c-sharp-style-guide-unity-6). Wo er die Wahl lässt, gilt hi
 
 ## Tests
 
-Seit v1.4.7 gibt es EditMode-Tests mit dem Unity Test Framework (1.8.0, im
+Seit v1.4.7 gibt es EditMode-Tests mit dem Unity Test Framework (1.9.0, im
 Manifest als direkte Abhängigkeit). Sie liegen in `Assets/Tests/EditMode/` und
 prüfen die Regeln des Spielstands ohne Szene: Neuinstallation, älterer Spielstand,
 unbekanntes Schiff, Kauf, Münzen nach einem Revive, Highscore, Audio-Einstellungen
 und Versionsnummer. Seit v1.4.8 prüfen sie auch die Schiffsdaten
 (`ShipCatalogTests`): jedes `ShipData` genau einmal im Katalog, das Startschiff
 darin und gratis, alle anderen mit Preis, jedes mit eindeutiger ID,
-Modell, Hangar-Größe und Antriebsflamme, jede Familie mit Schiffen. Seit v1.4.9
+Modell, Hangar-Größe und Antriebsflamme, jede Familie mit Schiffen. Seit v1.7.0 hat dort
+auch jedes seinen eigenen Lack und jede Familie ihren eigenen Flügel für das Wrack nach dem
+Crash, und jedes steht auf Beinen, die auf derselben Höhe enden. `ShipWreckTests` prüft dazu die Explosion: Jedes Teil mit Lack bekommt den des
+Schiffs, und genau ein Partikelsystem zeigt seinen Flügel. Seit v1.4.9
 prüfen sie die Streckenabschnitte (`ChunkTests`): Jeder feste Collider in einem
 Chunk trägt `Obstacle`, jeder Trigger ist eine Münze (Tag `Coin` und Komponente
 `Coin`), und die Asteroidenfelder haben keine Collider. Seit v1.4.12 haben Chunks
@@ -220,6 +230,17 @@ Kürzel darauf. Jedes Zeichen jedes Texts steht in jeder Sprache in seiner Schri
 Skripte zeigen, in jeder Schrift der Texte mit Schlüssel. `NumberFormatTests` prüft die Zahlen in den Formaten:
 Tausender ab 1000 mit dem Trenner der Sprache, auf Deutsch Punkt und Komma getauscht, Stellen, Nachkommastellen
 und Runden, und dass ein `LocalizedText` sie so zeigt. Die Beispiele in der Szene haben die Trenner von Englisch.
+Seit v1.7.0 prüft `AudioBankTests` die Sounds: Die `NewBank` hat in jedem Slot einen, für den Spurwechsel
+mindestens zwei verschiedene, jeder Effekt beider Banks
+ist klein importiert (Decompress on Load, höchstens 22050 Hz, Vorbis bis 0,6), die neuen laden vor dem ersten
+Abspielen, und die Musik wird gestreamt (siehe „Import-Einstellungen“ unter „Audio-System“).
+`SceneTests` prüft seitdem auch, dass beide Kameras den neuen Himmel zeigen und der Fog der Szene an ist (siehe „Himmel, Licht
+und Dunst“).
+Ebenso seit v1.7.0 prüft `EffectTests`, dass kein sichtbares Material des Spiels und der Effekte von 2020 Soft
+Particles nutzt, solange die Kamera keine Tiefentextur macht, und dass Feuer und Staub von 2020 leuchten (siehe
+„Effekte von 2020“ unter „Render Pipeline: URP“). `ChunkTests` prüft, dass jede Münze ihren Staub hat und sich dreht,
+dass sich auf der Strecke kein Collider dreht und dass die Kugeln, an denen das Schiff in einen Asteroiden crasht, alle
+gleich groß sind, `ShipCatalogTests`, dass jede Antriebsflamme Feuer hat und jedes Schiff mindestens einen Schweif.
 Seit v1.5.0 prüft `StaticFieldTests`, dass
 sich jedes statische Feld des Spiels beim Start des Play Mode zurücksetzt (siehe
 „Code-Stil“): Der Test füllt alle, Enums mit ihrem letzten Wert (seit v1.5.1), ruft die
@@ -283,7 +304,37 @@ erste Test prüft seit v1.5.5 auch, dass „NEW HIGHSCORE“ und die Karte der A
 Todesbildschirm erst nach ihm hereinfallen (siehe „Bewegungen“ unter „UI“). Seit v1.6.0 tippt ein elfter
 (`TheLanguageButtonsSwitchTheLanguage`) in den Settings DE und prüft Sprache, Spielstand, die Farben der
 Buttons und die Texte des Screens, nach dem Neuladen der Szene noch einmal, dann wieder EN. Das Hauptmenü zeigt
-dabei 1234 Münzen auf Englisch als „1,234“, nach dem Neuladen auf Deutsch als „1.234“.
+dabei 1234 Münzen auf Englisch als „1,234“, nach dem Neuladen auf Deutsch als „1.234“. Seit v1.7.0 prüft der
+erste Test auch, dass die Spielanzeige nach dem Crash noch 0,6 s stehen bleibt, ohne Tipps anzunehmen, bevor der
+Todesbildschirm kommt (siehe „Übergänge“ unter „UI“). Ein zwölfter (`AReviveBeforeTheDeathScreenCallsItOff`)
+belebt das Schiff in dieser Zeit wieder: Der Todesbildschirm bleibt dann weg, und die Anzeige nimmt wieder Tipps
+an. Ein dreizehnter (`TheSwipeHintLeavesWithTheCrash`) stellt den ersten Run nach dem Start der App nach und
+prüft, dass der Wisch-Hinweis mit dem Crash verschwindet. Ein vierzehnter (`TheWreckIsTheOneOfTheFlownShip`)
+fliegt VAGOR Skin 2 in ein Hindernis 15 Einheiten vor dem Start und prüft Lack und Flügel des Wracks.
+Vier weitere hören seit v1.7.0 mit, welcher Sound wann spielt (`AudioSystem.EffectPlayed`, verglichen mit den Slots
+der `NewBank`). `TheLaunchFadesIntoTheEngine` prüft den Startsound beim Start des Runs, dass der Motor darunter erst
+nach und nach kommt und seine Flamme aus der Düse wächst, dass er in der Pause ausblendet und mit Continue
+zurückkommt, ohne neuen Startsound.
+`LaneChangesTakeTurnsWithTheirSounds` wechselt die Spuren und verlangt jedes Mal eine andere Variante als davor und
+keinen Sound, wenn es am Rand nicht weitergeht, außer das Schiff rollt dort. `TooFewCoinsDenyThePurchase` tippt im Hangar ohne Münzen auf den
+Preis. `TheSfxSliderSoundsWhenLetGo` verschiebt den Regler der Effekte, die Münze klingt erst beim Loslassen. Der Test
+des Popups im Run prüft dazu den Sound jedes Achievements und den des Highscores, der des Hangars einen pro Fahrt der
+Plattform. Ein neunzehnter (`EveryCoinThrowsItsDustFromOneEffect`) legt zwei Münzen nacheinander vor das Schiff: Beide
+werfen ihren Staub aus demselben Effekt und dort, wo das Schiff sie einsammelt, auch wenn der Staub der ersten längst
+weg ist, und er rückt mit der Welt zurück. Der erste Test prüft seitdem auch, dass der Schweif der Flamme dabei hinter
+dem Schiff bleibt. Ein zwanzigster (`TheShipLeansIntoALaneChange`) wechselt die Spur nach rechts und nach links und prüft
+Richtung und Winkel der Neigung und wie weit sich die Nase mitdreht, dass Modell und Flamme beides zusammen machen, das
+Schiff mit seinem Collider aber nicht, und dass es nach einer Sekunde wieder gerade fliegt. Ein einundzwanzigster
+(`CrashesAndCoinsVibrateUnlessSwitchedOff`) hört auf
+`Vibration.Vibrated`: Münze und Crash vibrieren, jedes auf seine Art, ausgeschaltet nichts, und beide Male steht der Schalter
+gleich im Spielstand. Der erste Test prüft beim Crash auch, dass die Kamera ein wenig wackelt und beim Todesbildschirm
+wieder ruhig ist. `SaveDataTests` prüft, dass die Vibration an ist, bis man sie ausschaltet. Ein zweiundzwanzigster
+(`TwoQuickSwipesRollTheShip`) wischt zweimal schnell zur selben Seite, von der Mitte zum Rand, über zwei Spuren und am
+Rand auf der Stelle. Das Schiff rollt jedes Mal genau einmal ganz herum, zur richtigen Seite und ohne seinen Collider,
+auch bei einem dritten Wischer. Zwei langsame und zwei zu verschiedenen Seiten rollen es nicht. Der Test läuft mit fester
+Bildrate, denn in einem langen Frame käme das Schiff mehr als halb herum. Ein dreiundzwanzigster
+(`TheShipFoldsItsLegsAsItTakesOff`) prüft die Beine: Im Hangar und auf dem Landeplatz sind sie draußen, beim Start
+fahren sie nach und nach ein, der Schatten der Füße ist sofort weg.
 Ebenfalls seit v1.5.5 prüft `EasingTests` die Kurven der Bewegungen gegen Werte, die ein
 Browser für dieselben Kurven zeigt (unabhängig in Python mit exakten Brüchen gerechnet),
 `SwayEffectTests` das Pendeln des Wisch-Hinweises gegen die Keyframes des Mockups,
@@ -291,11 +342,13 @@ Browser für dieselben Kurven zeigt (unabhängig in Python mit exakten Brüchen 
 genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen scheint nichts durch) und
 `DragThresholdTests` die Tippschwelle (siehe „Tippen und Ziehen“ unter „Eingabe“).
 
+- **Welche:** Beim Arbeiten und vor einem Commit nur die Tests, die zur Änderung gehören,
+  alle zusammen vor dem Release einer Version und wenn eine Änderung überall wirkt, etwa ein
+  Unity-Update (Moritz, 25.12.2026: „Meistens reichen nur die jweils nötigen für das
+  feature“). `--filter <Teil des Namens>` wählt sie aus, einer pro Lauf, `|` geht nicht.
 - **Ausführen:** im Editor unter Window > General > Test Runner, Reiter EditMode
-  oder PlayMode. Per CLI die EditMode-Tests mit `unity command test run`. Sie dauern
-  wenige Sekunden, also vor jedem Commit, der `SaveData`, `SaveSystem`, `RunCoins`, die
-  Szene, UI-Bilder, den Atlas, die Achievements, die Farbschemata oder eine Methode ändert,
-  die ein Button aufruft. Grün ist
+  oder PlayMode. Per CLI die EditMode-Tests mit `unity command test run`, alle zusammen
+  dauern wenige Sekunden. Grün ist
   ein Lauf bei Exit-Code 0, bei 6 ist ein Test rot (gesehen in v1.5.2 mit dem
   Pipeline-Paket 1.0.0, davor 8), `--format json` gibt eine Zeile pro Test aus. Den
   PlayMode-Test nur asynchron:
@@ -304,11 +357,11 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.5.5 166 Tests in rund 46 s, in v1.6.0 283 in rund 50 s). Mit dem Wechsel in den Play Mode dauern die
-  elf PlayMode-Tests rund 45 s, also
-  vor Commits, die Run, Tod, Revive, das Spawnen, die Achievements, die Farbschemata, die
-  Übergänge oder den Hangar ändern. Meldet ein asynchroner
-  PlayMode-Lauf 0/0, greift der Umweg `TestFrameworkFix` nicht mehr (siehe „Play Mode
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s). Mit dem Wechsel
+  in den Play Mode dauern die dreiundzwanzig PlayMode-Tests rund 80 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
+  Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
+  Flamme, Beinen, Münzstaub, Neigung, Rolle, Kamera-Shake und Vibration. Meldet ein asynchroner
+  PlayMode-Lauf 0/0, ist der alte Fehler des Test Frameworks zurück (siehe „Play Mode
   ohne Domain Reload“ unter „Unity-Besonderheiten“). Die CLI legt eine
   `TestResults.xml` neben den Spielstand, die darf weg. Ist die offene Szene
   ungespeichert, fragt der Test Runner vorher per Dialog, ob er sie speichern soll.
@@ -552,7 +605,35 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   eine Kopie, die in jeder Sprache die Szene zeigt, einen deutschen Titel, der nicht passt, und eine Strecke mit sechs
   Stellen auf dem Todesbildschirm. Ohne frisches Lesen blieb er nach einer Änderung an `de.json` grün, mit `Reload`
   war er rot. `EveryTextShowsTheLanguage` fand gleich zu Beginn einen Test, der das Label der Karte mit dem Schlüssel
-  für mehrere Achievements zurückließ.
+  für mehrere Achievements zurückließ. In v1.7.0 fanden die Tests des Wracks einen Crash ohne `ShowShip`, Flügel, die
+  niemand tauscht, Streifen in der Farbe des Rumpfs, Splitter ohne Lack, zwei Skins mit demselben Lack, einen Flügel
+  der falschen Familie und einen, der fehlt, `RunTests` dazu einen Todesbildschirm, den ein Revive nicht absagt, und
+  einen Wisch-Hinweis, der über der Explosion stehen bleibt. `AudioBankTests` fand die beiden leeren Slots der
+  `NewBank` und die fünf Sounds von Moritz mit Unitys Standard-Import, mit verstellten Importen einen alten Effekt,
+  der komprimiert im Speicher bleibt, und Musik, die nicht gestreamt oder nicht im Hintergrund geladen wird. Für die
+  Sounds danach fand er einen leeren Slot, eine fehlende, eine einzige und eine doppelte Variante, `RunTests` jeden der
+  neuen Sounds, wenn er fehlte, einen Spurwechsel, der am Rand klingt, sich wiederholt oder wie eine Münze klingt, eine
+  Plattform, die bei jedem Tipp klingt, einen Kaufsound ohne Kauf, einen Regler, der schon beim Aufsetzen klingt, einen
+  Highscore, der doppelt klingt, und einen Motor, der sofort oder zu früh da ist, nie ganz kommt, in der Pause
+  weiterläuft, danach wegbleibt, leise bleibt oder noch einmal startet. Für Flammen und Münzstaub fand `RunTests` einen
+  Schweif, der beim Zurückrücken der Welt stehen bleibt oder doppelt rückt, einen eigenen Effekt pro Münze, Staub am
+  falschen Ort und Staub, der nicht mit zurückrückt, eine Flamme, die sofort da ist, und eine, die nie ganz groß wird,
+  `ShipCatalogTests` eine Flamme von 2020 und `ChunkTests` Münzen ohne Staub. `EffectTests` fand schon beim ersten Lauf
+  das unsichtbare Feuer der Explosion von 2020, das bis dahin niemandem aufgefallen war. Mit dem alten `Coin.prefab` fand
+  `ChunkTests` alle Münzen, deren Collider sich mitdreht, mit dem alten Radius am neuen Modell alle sieben Kugeln von
+  `Asteroid001`, die über das Prefab in den Abschnitten stehen, mit der Kugel am drehenden Modell alle zehn von
+  `Asteroid003` und ohne `Spinner` alle Münzen. Für die Neigung fand `RunTests` eine zur falschen Seite,
+  eine zu starke und eine zu schwache, eine, die den Collider mitdreht, die Flamme gerade lässt oder sich nicht wieder
+  aufrichtet, dazu eine Nase, die sich zur falschen Seite, zu weit oder gar nicht mitdreht oder gedreht bleibt, für die
+  Rolle eine, die fehlt, zur falschen Seite oder nur halb herum geht, nicht zu Ende kommt, den Collider mitdreht, am Rand
+  ausbleibt oder dort stumm ist, eine bei zwei langsamen Wischern, bei zweien zu verschiedenen Seiten und eine zweite beim
+  dritten Wischer, dazu einen langsamen Wischer am Rand, der klingt, für den Kamera-Shake einen, der fehlt, 2 s dauert
+  oder achtmal so stark ist, für die Vibration einen Crash und eine Münze ohne, eine Münze, die wie ein Crash vibriert,
+  einen Schalter, der nicht wirkt, nicht speichert, den Spielstand nicht zeigt oder beim Einschalten still bleibt.
+  `SaveDataTests` fand eine Vibration, die am Anfang aus ist oder nicht im Spielstand steht, `StaticFieldTests` das neue
+  Event ohne Zurücksetzen. Für die Beine fanden sie ein Schiff ohne Beine, eins ohne Schatten oder mit den Beinen im Rumpf, Beine, die
+  niemand einzieht, die sofort weg sind, draußen bleiben, sich nicht bewegen oder nach unten fahren, und eine Flamme
+  ohne Schweif.
 - Die Tests brauchen eigene Assemblies, siehe „Assembly Definitions“ unter
   „Unity-Besonderheiten“.
 
@@ -570,17 +651,18 @@ nur Ordner.
 | `Editor/` | Werkzeuge für den Editor: das Test-Menü und seine Assembly Definition |
 | `Materials/` | Materialien, nach Gruppe |
 | `Models/` | `.fbx` und `.blend`-Quellen samt ihren Texturen, nach Gruppe |
+| `Plugins/` | `Android/Vibration.androidlib`, die Berechtigung zum Vibrieren (siehe „Vibration“) |
 | `Prefabs/` | nach Gruppe, dazu `Chunks/` (Streckenabschnitte), `AsteroidFields/` (Hintergrund) und `UI/` (Bausteine der Screens, siehe „UI“) |
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
 | `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile, Build Profiles |
-| `Shaders/` | `BendWorld.shader` |
+| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
 | `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe „UI“) |
 
-- **Gruppen heißen in allen Typ-Ordnern gleich:** `Asteroids`, `Coin`, `Hangar`,
-  `Ships`, `Spaceport` und `Skybox`. Was zum
+- **Gruppen heißen in allen Typ-Ordnern gleich:** `Asteroids`, `Coin`, `Explosion` (seit
+  v1.7.0), `Hangar`, `PixPal` (die gemeinsame Farbpalette, seit v1.7.0), `Ships`, `Spaceport` und `Skybox`. Was zum
   Schiff gehört, liegt also in `Models/Ships/`, `Materials/Ships/`,
   `Textures/Ships/` und `Prefabs/Ships/`. `Animations/` gibt es seit Schritt 4 von
   v1.5.1 nicht mehr, sein letzter Inhalt war der Animator von „Tap to Start“ (siehe
@@ -589,6 +671,12 @@ nur Ordner.
 - **Neue Assets** kommen in ihren Typ-Ordner und dort in die passende Gruppe,
   nicht lose in einen Typ-Ordner und nie in den Root von `Assets/`. Eine neue
   Gruppe bekommt in jedem Typ-Ordner, den sie braucht, denselben Namen.
+- **Neues aus dem Remaster liegt nach Jahr** (seit v1.7.0, Moritz, 24.12.2026: „fürs erste
+  erstmal überall dann so machen“): Neue Modelle, Materialien, Texturen, Prefabs und
+  Effekte kommen in ihrer Gruppe in einen Unterordner ihres Jahres, etwa
+  `Models/Ships/2026/` und `Textures/Ships/2026/`, wie die UI-Bilder. Das Alte bleibt, wo
+  es ist, der Classic Mode (v1.9.1) soll es zeigen. `Audio/` trennt dasselbe schon mit
+  `Classic/` und `New/`.
 - **Modellordner nur als Ganzes verschieben:** Die `.blend`-Quellen verlinken ihre
   Texturen relativ im eigenen Ordner (siehe „Benennung von Dateien und
   Objekten“), deshalb liegen sie in
@@ -597,9 +685,9 @@ nur Ordner.
   2026): `Achievements/` (Daten, Regeln und Zählen der Achievements, seit v1.5.3),
   `Audio/` (`AudioSystem`, `AudioBank`), `Colorways/` (Daten, Rollen und Wahl der
   Farbschemata, seit v1.5.4), `Languages/` (Sprachen und ihre Texte, seit v1.6.0), `Game/`
-  (Spielzustand, Score, Bildrate,
-  Test-Panel), `Save/` (Spielstand), `Ship/` (das Schiff, seine Eingabe und die
-  Schiffsdaten), `UI/` (die Screens und ihre Bausteine) und `World/` (Strecke,
+  (Spielzustand, Score, Bildrate, Vibration,
+  Test-Panel), `Save/` (Spielstand), `Ship/` (das Schiff, seine Eingabe, seine Neigung, sein
+  Wrack und die Schiffsdaten), `UI/` (die Screens und ihre Bausteine) und `World/` (Strecke,
   Floating Origin, Drehen, Münze, Raumhafen, Hangar, Kamera). Ein neues Skript kommt in
   den Ordner seines Bereichs, die Assembly `SpaceEscaper.asmdef` im Root gilt für alle
   Ordner darunter. Verschieben nur über Unity, siehe „Benennung von Dateien und
@@ -608,11 +696,11 @@ nur Ordner.
   scheitert vorher. Also erst die Ordner anlegen, dann gebündelt verschieben.
 - **UI-Bilder liegen nach Herkunft** (seit v1.4.12): `UI/Images/2020/` hat die 38
   Bilder von v1.0 bis v1.2, glänzend orange auf 2048er-Leinwänden. `2021/` hatte die 39
-  aus dem UI-Umbau von v1.3, flach und weiß, seit Schritt 4 von v1.5.1 nur noch die neun
-  Skin-Bilder in `2021/Shop/`. `2026/` hat die 27 Symbole, Platten, Rahmen, Leuchten, das
+  aus dem UI-Umbau von v1.3, flach und weiß, seit v1.7.0 nur noch die drei Skin-Bilder des
+  VAGOR in `2021/Shop/`. `2026/` hat die 27 Symbole, Platten, Rahmen, Leuchten, das
   Logo und die Münze aus v1.5.1, die Preisschilder aus v1.4.1 sind seit Schritt 4 weg. Seit
-  v1.5.2 liegen dort auch das Schiff am Ende der Credits (`CreditsShip`, das Bild von
-  Aristocrat Skin 1 aus `2021/Shop/` ohne seine Platte) und die Lizenztexte der Symbole,
+  v1.5.2 liegen dort auch das Schiff am Ende der Credits (`CreditsShip`, seit v1.7.0 das neue,
+  wie die neun Skin-Bilder) und die Lizenztexte der Symbole,
   `FeatherMIT.txt` und `LucideISC.txt`, wie die OFL-Texte neben den Schriften, und für die
   Achievements ihre Symbole (`NutIcon`, `ZapIcon`, `FlagIcon`, `BookOpenIcon`,
   `NavigationIcon`, `ShoppingBagIcon` aus den Beispielen von v1.5.2, seit v1.5.3 dazu
@@ -624,10 +712,11 @@ nur Ordner.
   Leuchtfarbe und jedes Sternenlicht eines Farbschemas eine eigene Leuchte, nach ihrer Farbe
   benannt (`PlateGlowOrange`, `PlateGlowCyan` … und `PlateGlowGold`, `PlateGlowYellow`,
   `PlateGlowCream`, siehe „Farbschemata“ unter „UI“). Die
-  Münze ist die aus `2020/`, auf die Mutter zugeschnitten (siehe „Nicht größer importieren
-  als gezeigt“ unter „Texturen“). Das Spiel nutzt 57: die neun aus `2021/Shop/` und alle
-  aus `2026/`. Die aus `2020/` nutzt es nicht, sie bleiben für einen Classic Mode (v1.9.1,
-  siehe „Bekannte Altlasten“). Neue Bilder kommen in den Ordner ihres Jahres.
+  Münze zeigt seit v1.7.0 die neue aus dem Spiel, von vorn gerendert, bis dahin war es die aus
+  `2020/`, auf die Mutter zugeschnitten (siehe „Nicht größer importieren als gezeigt“ unter
+  „Texturen“). Das Spiel nutzt die 57 aus `2026/`. Die übrigen 41 bleiben für einen Classic Mode (v1.9.1,
+  siehe „Bekannte Altlasten“). Die drei aus `2021/Shop/` sind die einzigen vom alten VAGOR, ARISTOCRAT und
+  FREETER hatten 2020 schlichte Farbfelder an ihren Skin-Buttons (`Skin1Button`, `FreeterSkin1` …). Neue Bilder kommen in den Ordner ihres Jahres.
 - **Woher die Zuordnung stammt** (die Namen verraten es nicht): Die Bilder von 2020
   lagen auch im Ordner `GUI/` der Quelldateien des Originals, die im Januar 2026 ins
   Repo kamen (`84f02f9`). Sieben tragen einen PNG-Zeitstempel von August oder
@@ -646,7 +735,7 @@ behalten dadurch ihre Weltposition.
 |---|---|
 | `Systems` | `GameManager`, `RunScore`, `AchievementTracker`, `Hangar`, `TileManager`, `FieldManager`, `SpinManager`, `FloatingOrigin`, `EventSystem`, `ColorwayManager`, `LanguageManager` |
 | `AudioSystem` | bleibt im Root, `DontDestroyOnLoad` wirkt nur auf Root-Objekte |
-| `Playership` | bleibt im Root, eine leere Gruppe wie die anderen. Das Schiff selbst ist ihr Kind `Ship` (`CharacterController`, `PlayerMotor`, `PlayerShip`) und bewegt sich jeden Frame |
+| `Playership` | bleibt im Root, eine leere Gruppe wie die anderen. Das Schiff selbst ist ihr Kind `Ship` (`CharacterController`, `PlayerMotor`, `PlayerShip`) und bewegt sich jeden Frame. Darin hält `Body` (`ShipTilt`, seit v1.7.0) Modell und Flamme, nur er neigt sich |
 | `Cameras` | `MainCamera`, `ShopCamera` |
 | `Environment` | `DirectionalLight`, `Spaceport`, `Hangar`, `ShopShips` |
 | `UI` | Canvas mit `ScreenManager`, darin je ein Canvas pro Screen mit seiner Komponente: `DeathMenu` (`DeathMenuScreen`), `MainMenu` (`MainMenuScreen`), `GameMenu` (`GameMenuScreen`), `PauseMenu` (`PauseMenuScreen`), `Settings` (`SettingsScreen`), `Colorways` (`ColorwaysScreen`), `Credits` (`CreditsScreen`), `Achievements` (`AchievementsScreen`), `Collectibles` (`CollectiblesScreen`), `Shop` (`ShopScreen`), in jedem ein Kind `SafeArea`, als letztes Kind die Blende `Curtain` (seit v1.5.5), siehe „UI“ |
@@ -662,6 +751,12 @@ behalten dadurch ihre Weltposition.
   jedem Speichern per Skript den Diff ansehen. Wer die Datei per Text ändert, tut das bei offener leerer Szene
   und ruft danach `AssetDatabase.Refresh()`, bevor er `Game.unity` öffnet. Sonst hält der Dialog „The open
   scene(s) have been modified externally“ den Editor an, bis jemand klickt (passiert in v1.6.0).
+- **`Game.unity` steht seit v1.7.0 im Format von Unity 6.7,** in einem eigenen Commit: 1.668 geänderte Zeilen
+  (`serializedVersion: 2` an 951 RectTransforms, `m_TextDirection` statt `m_isRightToLeft` und
+  `m_EnableAdvancedText` an 239 Texten), alle 99.142 Werte gleich. Der Diff zeigt seitdem nur noch, was sich
+  wirklich ändert. Schreibt ein Unity-Update die Szene wieder um, kommt das genauso allein in einen Commit, vor
+  jeder anderen Änderung an ihr. Was ein Speichern ändern würde, zeigt vorher eine Kopie:
+  `EditorSceneManager.SaveScene(scene, "Temp/Copy.unity", true)`.
 - **Was sich ständig bewegt, bleibt flach.** Unity aktualisiert Transforms pro
   Hierarchie, bewegte Kinder in großen Hierarchien kosten mehr. Deshalb liegt
   `Playership` mit dem Schiff im Root, und die Streckenabschnitte spawnen dort
@@ -687,9 +782,13 @@ behalten dadurch ihre Weltposition.
     wüchse sonst mit der geflogenen Strecke, und die Genauigkeit wäre wieder weg.
     Welche Objekte Gruppen sind, merkt sich `FloatingOrigin` in `Awake`, bevor der
     erste Abschnitt spawnt, denn auch die Wurzeln der Abschnitte sind leer.
-  - Partikel, die im Weltraum simulieren, verschiebt es selbst (derzeit nur die
-    Rauchspuren am Debris der Explosion), danach gleicht `Physics.SyncTransforms()`
-    die Collider ab.
+  - Partikel, die im Weltraum simulieren, verschiebt es selbst (den Staub der Münzen, bis
+    v1.6.0 die Rauchspuren am Debris der Explosion), seit v1.7.0 auch die Punkte jedes
+    `TrailRenderer`, danach gleicht `Physics.SyncTransforms()` die Collider ab. Die Punkte
+    eines Schweifs rücken **vor** seinem Objekt: Den neuesten führt Unity mit dem Objekt mit,
+    er rückte sonst doppelt und zöge eine Linie über den ganzen Bildschirm. Ein Schweif, der
+    aus ist, behält seine Punkte und rückt nicht mit, deshalb leert `EngineFlame` ihn beim
+    Einschalten.
   - Positionen, die nicht in einem Transform stehen, ziehen über das Event
     `FloatingOrigin.WorldShifted` nach, derzeit nur die Spawn-Position im
     `TileManager`. Neuer Code, der Positionen als Zahl speichert, meldet sich dort an.
@@ -703,12 +802,356 @@ behalten dadurch ihre Weltposition.
     alle in Partikeln: Das ist die Rechengenauigkeit bei 4800 selbst, und es betrifft
     nur diesen einen Frame. Ein Zurückrücken dauert im Editor 0,2 bis 0,4 ms.
 - **Effekte** (Staub beim Einsammeln einer Münze, Explosion beim Crash) entstehen
-  zur Laufzeit im Root und löschen sich selbst, der Staub nach 2 s, die Explosion
-  nach 4 s (`k_DustLifetime` in `Coin`, `k_ExplosionLifetime` in `PlayerMotor`). Das
-  ist die Laufzeit ihrer Partikelsysteme plus die längste Lebensdauer eines
-  Teilchens, leer sind sie schon nach 1 und gut 2 s. Bis v1.4.8 blieben sie bis zum
-  nächsten Szenen-Reload liegen, jede eingesammelte Münze hinterließ ein Objekt. Wer
-  einen Effekt austauscht, etwa im Remaster (v1.7.0), passt die Zeit mit an.
+  zur Laufzeit im Root. Die Explosion löscht sich nach 3 s selbst (`k_ExplosionLifetime` in
+  `PlayerMotor`), leer ist sie nach 2,8 s. Wer sie austauscht, passt die Zeit mit an. Den
+  Staub gibt es seit v1.7.0 einmal pro Run für alle Münzen, bis dahin entstand für jede
+  Münze ein Objekt, das sich nach 2 s löschte.
+- **Münze** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 25.12.2026: „ähnlich wie im mockup
+  und so gold leicht rostig mäßig wie bisher“): die Mutter von 2020 in Gold mit etwas Rost, mit
+  gebrochenen Kanten, abgedrehten Ecken und echtem Gewinde. Sie ist das erste Objekt im Stil
+  „SpaceEscaper Midpoly“, halb realistisch gezeichnet wie die Explosion. Das Prefab ist weiter
+  `Prefabs/Coin/Coin.prefab`, darin `Models/Coin/2026/Coin.fbx` (samt `.blend`, 812 statt 2.024
+  Dreiecke, so groß wie die alte) und `Materials/Coin/2026/Coin.mat` mit allen Farben und Mengen.
+  - **Das Gold** nimmt `ANIMO/Coin` aus einer Matcap, `Textures/Coin/2026/CoinMatcap.png`: dem Bild
+    einer goldenen Kugel in einem Studio, abgelesen nach der Richtung, in die eine Fläche von der
+    Kamera aus gesehen zeigt. Im schwarzen Weltraum hätte Metall nichts zu spiegeln, so blitzt die
+    Münze beim Drehen auf und wird nie dunkel (über eine Drehung im Mittel 37 bis 62 % hell). Vom
+    Licht der Szene hängt nur der Rost ab. `_Bulge` wölbt die flachen Seiten ein wenig, sonst hätte
+    jede nur eine einzige Farbe.
+  - **Der Rost** kommt aus dem Rauschen der Explosion, dessen langsame Wolken in zwei Größen Flecken
+    mit bröckeligem Rand geben. `_Rust` regelt die Menge, `_RustInside`, wie viel mehr davon im Loch
+    sitzt. Die feinere Größe (`_FineScale`) muss eine ganze Zahl sein, sonst hat das Gewinde eine Naht.
+  - **Das Mesh** bringt dafür mit: UV-Map „Metal“ (abgewickelt, in Wiederholungen des Rauschens, rund
+    ums Gewinde genau eine), UV-Map „Edges“ (0 und 1 sind die Kanten einer Seite, dort ist das Gold
+    blank gerieben) und im Rot der Vertexfarbe, wie viel Licht eine Stelle bekommt.
+  - **Nur das Modell dreht sich:** `Coin` und der Collider sitzen an der Wurzel, der `Spinner` am Kind
+    `Mesh`. Bis dahin drehte sich die Trefferkugel mit, und die Physik zog ihre Pose in jedem Frame nach.
+  - **Queue `Geometry+1`:** Undurchsichtiges zeichnet Unity von vorn nach hinten, Münzen und Asteroiden
+    also durcheinander, und jede Münze mit ihrem eigenen Shader kostete zwei Wechsel (14,4 statt 6,4
+    SetPass pro Frame). So kommen alle Münzen hintereinander nach den Asteroiden (7,4). Das gilt für
+    jedes Objekt, das oft vorkommt und einen eigenen Shader hat.
+  - **Nur ein Pass:** Der Shader hat kein ShadowCaster, DepthOnly und DepthNormals wie `BendWorld`.
+    Kommen Schatten oder eine Tiefentextur dazu, braucht er sie, mit derselben Krümmung.
+  - **Ein ganz leichtes Leuchten** (Moritz, 25.12.2026: „ganz leichten glow kannst mal hinzufügen“)
+    zeichnet `ANIMO/CoinGlow` am Kind `Mesh/Glow`: eine Fläche, die zur Kamera zeigt, hinter der Münze
+    liegt und ihrem Umriss folgt, von der Seite ist sie also schmal. Das Loch bleibt dunkel. Wie stark
+    es leuchtet, regelt `_Strength` in `CoinGlow.mat` (0,05).
+  - **Alle Münzen leuchten in einem Draw Call.** `CoinGlow.mat` hat GPU-Instancing an, und die Properties
+    des Shaders stehen absichtlich nicht im CBUFFER `UnityPerMaterial`, sonst nähme Unity stattdessen den
+    SRP Batcher. Im Editor kostet das Leuchten so im Mittel 1,4 Draw Calls und einen SetPass, einzeln
+    gezeichnet waren es 24,6 Draw Calls. Das lohnt sich bei allem Durchsichtigen, das oft vorkommt.
+  - **Gemessen** im Editor (derselbe Run Frame für Frame, 200 Frames, im Mittel 7 Münzen voraus):
+    Draw Calls gleich (182,5), SetPass 7,4 statt 6,4, im ganzen Bild 178.000 statt 209.000 Dreiecke.
+    Pro Pixel liest der Shader drei Texturen statt einer, die Münzen decken aber im Mittel nur 2 % des
+    Bilds und höchstens 6 %. Auf dem Handy ist noch nichts gemessen.
+  - **Die von 2020** (`CoinAnimated.fbx`, `Materials/Coin/Coin.mat`, `CoinColor.jpg` und das Icon in
+    `UI/Images/2020/`) bleibt für den Classic Mode (v1.9.1).
+  - **Neu bauen:** Die Skripte für Meshes und Matcap (Blender), Materialien, Münzstaub und Icon (`script
+    eval`, Python) liegen mit Bildern und einem Video vorher gegen nachher in
+    `Space-Escaper/Recordings/Coin/`, den Ordner ignoriert Git. Ändert sich die Münze, das Icon der UI neu
+    rendern.
+- **Münzstaub** (neu in v1.7.0, von Claude gebaut, Moritz, 25.12.2026: „so eine mischung aus
+  rostig-goldenen staub, realismus im vakuum, gerne mit bissl funken und metallsplittern“, nach dem ersten
+  Ansehen „ist das zu kleinteilig, das muss etwas simpler sein“): `Prefabs/Coin/2026/CoinDust.prefab`,
+  eingetragen an `Coin.prefab`. Die Münze zerbricht in sechs Splitter, die im Kreis auseinanderfliegen,
+  dazu vier Schwaden rostiger Staub und fünf Funken, zusammen 15 Teilchen. Im Vakuum bremst nichts und
+  nichts quillt, der Staub wird nur weiter und dünner.
+  - **Ein Effekt für alle Münzen:** Die erste Münze eines Runs erzeugt ihn (`Coin.ThrowDust`),
+    jede schickt ihm nur ein Teilchen an ihre Stelle. Das ist unsichtbar, seine Geburt löst die
+    drei Systeme darunter aus (Sub Emitters, „Birth“): `Splinters`, `Cloud` und `Sparks`. Im Edit Mode
+    braucht er vor `Emit` ein `Play()`, sonst bleibt er leer, im Play Mode nicht.
+  - **Er bleibt auf der Spur der Münze:** Alles nimmt einen Teil vom Tempo des Schiffs mit, wie viel,
+    steht pro System unter „Inherit Velocity“. `Coin` gibt dafür nur das Tempo nach vorn weiter, sonst
+    flöge der Staub beim Spurwechsel seitlich mit dem Schiff davon.
+  - **Die Münze ist nach 0,1 s weg** (`k_ShrinkDuration`, bis v1.6.0 0,25 s), sonst stünde sie noch
+    ganz da, während ihre Splitter schon fliegen.
+  - **Shader:** Die Splitter zeichnet `ANIMO/Coin` wie die Münze selbst. Ihre Meshes `CoinSplinter1` bis
+    `3` in `CoinEffects.fbx` sind Bruchstücke der Mutter mit denselben UV-Maps und Vertexfarben. Nur
+    `_Bulge` steht auf 0: Ein Partikelsystem übergibt seine Meshes fertig in der Welt, eine Mitte zum
+    Wölben gibt es dort nicht. Den Staub zeichnet `ANIMO/Dust`, weiche Flecken, die das Rauschen der
+    Explosion in Fäden zerlegt, je dünner der Staub, desto weniger bleiben, die Funken `ANIMO/Glow`.
+  - **Gemessen** im Editor: Eine Münze kostet den Main Thread 0,01 ms, der Effekt entsteht einmal pro
+    Run in 0,55 ms. Bei einer Münze alle 0,25 s sind es im Mittel 28 Partikel, 3 Draw Calls und 1.500
+    Dreiecke. Der von 2020 kostete 0,18 ms pro Münze, bei 70 Partikeln und 2,8 Draw Calls. Auf dem Handy
+    ist noch nichts gemessen.
+  - **Neu bauen:** siehe „Münze“, erst `coin_material.cs`, dann `coin_dust_prefab.cs`.
+- **Explosion beim Crash** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut):
+  `Prefabs/Explosion/2026/Explosion.prefab`, eingetragen am `PlayerMotor`. Ihre Formen sind
+  Midpoly, gezeichnet ist sie halb realistisch (Moritz, 24.12.2026: „Midpoly aber semi
+  realistisches aussehn“, „nciht nur stylised“). 15 Partikelsysteme zeigen 21 eigene Meshes
+  (`Models/Explosion/2026/Explosion.fbx` samt `.blend`): Feuer und Rauch, Wrackteile (Rumpf,
+  Flügel, Gitterträger, Triebwerk, Tank, Splitter) und Brocken des Asteroiden, dazu Blitz,
+  Schein, Funken und Glut. Eine Druckwelle hat sie nicht, im Weltraum fehlt ihr die Luft.
+  - **Das Wrack ist das des Schiffs** (Moritz, 24.12.2026: „minimal individuell je nach
+    schiff/skin“): Rumpfteile, Flügel und Splitter tragen seinen Lack, und die beiden Flügel
+    haben die Form seiner Familie. Das Feuer ist bei allen gleich. Die zwei Farben und der
+    Flügel stehen im `ShipData` (`Hull Color`, `Stripe Color`, `Torn Wing`), die Farben sind
+    aus den Texturen der Schiffe abgelesen. Beim Crash gibt der `PlayerMotor` das geflogene
+    Schiff an `ShipWreck` an der Wurzel der Explosion. Das setzt die Farben mit einem
+    `MaterialPropertyBlock`, denn Partikel fasst der SRP Batcher ohnehin nicht zusammen, und
+    tauscht das Mesh der Flügel. Das kostet einmal pro Crash 0,02 ms. Eine Explosion ohne
+    `ShipWreck`, wie die von 2020, bleibt, wie sie ist.
+  - **Wo der Lack sitzt, steht in der Vertexfarbe:** Rot ist die Helligkeit, Grün der Anteil des
+    Rumpflacks, Blau der der Streifen, Alpha der Schaden. Was weder Grün noch Blau hat, ist
+    blankes Metall, Glas oder Stein in `_MetalColor`. Die Innenseiten der Rumpfteile sind
+    Metall, die Flügel sind auf beiden Seiten lackiert.
+  - **Die Flügel sieht man bei jedem Crash:** Einer fliegt immer nach links weg, einer nach
+    rechts. Ihr System `Wings` setzt zwei Teilchen mit „Burst Spread“ genau an die beiden Enden
+    eines Kreisbogens. Ihre Meshes sind schon in Blender so gedreht, dass die lackierte Seite zur
+    Kamera zeigt, und trudeln nur um die Blickachse, sonst sähe man sie von der Kante.
+  - **Feuer und Rauch** zeichnet `ANIMO/ExplosionFire` als durchsichtige Hüllen, in der Mitte
+    dicht und am Umriss ausgefranst. Das Partikelsystem gibt über `Custom1` vor, wie heiß ein
+    Ballen ist und wie weit er zerrissen ist, daraus rechnet der Shader das Licht wie auf
+    Film: Heißes brennt zu Gelb und Weiß aus, Kühleres wird höchstens orange, denn Gelb hinter
+    Rauch sieht oliv aus. Danach bleibt brauner, dann grauer Rauch. Umfärben geht am Material,
+    das Abkühlen an den Kurven unter Custom Data.
+  - **Facetten kosten keine Eckpunkte:** Die Dreiecke eines Ballens teilen sich ihre Ecken (620
+    statt 3.708 Punkte), die flache Normale rechnet der Shader aus den Ableitungen der Position,
+    und eine Zahl pro Dreieck (`nointerpolation`) gibt jeder Facette ihre eigene Hitze. Wie
+    deutlich man sie sieht, regeln `_Facets` und `_FacetHeat`.
+  - **Das Wrack** zeichnet `ANIMO/ExplosionWreck`: verbeultes Metall mit Kratzern, Ruß und dem
+    Glanz der Sonne, das Feuer beleuchtet es von der Seite, von der es kommt. An den Rissen
+    glüht es. Lack glänzt weniger als Metall, und dunkler bekommt schwächere Kratzer, sonst
+    ginge seine Farbe unter. Große Teile wachsen
+    in den ersten 0,2 s aus dem Feuer heraus, sonst verdeckten sie es im hellsten Moment.
+  - **Die einzige Textur** ist `Textures/Explosion/2026/ExplosionNoise.png`: 256 × 256, nahtlos,
+    vier Muster in vier Kanälen (Wölbungen, Flammen, Kratzer, Wolken), von drei Seiten
+    aufgelegt. Sie ist unkomprimiert importiert (0,33 MiB mit Mipmaps), ETC2 mischte die Kanäle.
+  - **Vertex Streams,** in dieser Reihenfolge: Position, Normal, Color, UV, Custom1.xy, Velocity,
+    StableRandom.x, beim Feuer dahinter Center.
+  - **Höchstens vier Meshes** zeigt ein Partikelsystem, ein fünftes lässt Unity mit einer
+    Warnung weg. Das Wrack ist deshalb auf `Hull`, `Wings` und `Engine` verteilt.
+  - **Was nur leuchtet** (Blitz, Schein, Funken, Glut), addiert `ANIMO/Glow`, den auch Münzstaub und
+    Flammen nutzen. Feuer und Licht schreiben keine Tiefe, was vorn liegt, legt `sortingFudge` pro
+    System fest.
+  - **Alles rechnet lokal,** der Floating Origin verschiebt also nur die Wurzel. Alle drei Shader
+    krümmen mit der Welt wie `BendWorld`. Read/Write ist am Modell an, denn Partikelsysteme
+    lesen ihre Meshes auf der CPU.
+  - **Gemessen** im Editor (je dreimal 75 Frames im Wechsel, 720 × 1600): höchstens 15
+    zusätzliche Draw Calls, die von 2020 braucht 7, höchstens 86.000 Dreiecke mehr statt 1.200
+    (die Szene hat dabei 218.000), 545 statt 599 Partikel, `ParticleSystem.Update` im Mittel 0,03
+    statt 0,12 ms, das Erzeugen einmalig 1,3 bis 1,6 statt 0,8 bis 1,2 ms. Lack und Flügel je
+    Schiff kamen fast umsonst, davor waren es 14 Draw Calls. Ihre durchsichtigen Flächen decken den
+    Bildschirm im Höhepunkt zusammen 2,7-mal, die von 2020 2,6-mal. Deren fünf Texturen (3,4 MiB)
+    braucht das Spiel nicht mehr. Auf dem Handy ist noch nichts gemessen.
+  - **Cyan statt Feuer** zeigt der Editor in den ersten Frames, wenn die Shader gerade neu
+    importiert wurden: So zeichnet Unity, bis die Variante übersetzt ist. Noch einmal
+    crashen, dann stimmt es.
+  - **Die von 2020** (`BigExplosion.prefab` im Particle Pack) bleibt für den Classic Mode
+    (v1.9.1), das Spiel zeigt sie nicht mehr. Der Umstieg auf URP hatte sie beschädigt, sie ist
+    repariert (siehe „Effekte von 2020“ unter „Render Pipeline: URP“). Der Schalter „Classic Mode“
+    wechselt bis dahin nur ihren Sound.
+  - **Neu bauen:** Die Skripte für Meshes (Blender), Rauschen und Sound (Python) und für Prefab
+    samt Materialien (`script eval`) liegen mit einem Video und einem Bild aller neun Skins in
+    `Space-Escaper/Recordings/Explosion/`, den Ordner ignoriert Git. Das Prefab-Skript
+    überschreibt, was an Prefab und Materialien von Hand geändert wurde. Bekommt ein Schiff im
+    Remaster andere Farben oder Flügel, den Lack im `ShipData` und den Flügel im Skript der
+    Meshes nachziehen. Dort liegen auch die
+    beiden Fassungen davor als Sicherung, `LowPoly/` mit großen Facetten und `Midpoly/` mit
+    flachen Farben. `Realistic/` zeigt nur zum Vergleich, wie so eine Explosion im Vakuum
+    wirklich aussähe und klänge.
+- **Asteroiden:** Alle 25 sind neu im Stil „SpaceEscaper Midpoly“ (v1.7.0, auf Wunsch von Moritz von Claude gebaut,
+  25.12.2026: „an sich sollen die Formen/looks von denen ähnlich bleiben nur eben im neuen artstyle und verbessert
+  hat“), 20 runde (`Asteroid001` bis `004`, `008` bis `022` und `024`) und fünf große mit Löchern (siehe unten).
+  Umriss, Kerben und Löcher sitzen, wo sie waren, aus ausgefransten Löchern sind saubere Mulden mit Rand geworden,
+  und gezeichnet sind alle halb realistisch wie Münze und Explosion. Die Modelle sind
+  `Models/Asteroids/2026/Asteroid001.fbx` usw. samt `.blend`, die runden mit je 614 bis 694 Dreiecken und 444 bis 616
+  Eckpunkten (die alten 270 bis 2.430 und 754 bis 6.619). Es gibt sie an 355 Stellen, 103 auf der Strecke und 252 im
+  Hintergrund, alle am selben Platz wie vorher.
+  - **Farben:** Jede ist ein Material in `Materials/Asteroids/2026/`, mit allen Farben und Mengen, nah an der des alten
+    Felsens und nur aus der PixPal-Palette: `AsteroidGray` (001, 011, 012, 017, 018, 022), `AsteroidWhite` (002),
+    `AsteroidPale` (009, 014, 015), `AsteroidLight` (008), `AsteroidDark` (013), `AsteroidBlack` (003), `AsteroidSand`
+    (020), `AsteroidWarm` (010), `AsteroidClay` (021), `AsteroidBrown` (004, 016, 019) und `AsteroidMixed` (024). Nur
+    der letzte ist bunt gefleckt, seine dunklen Stellen kommen aus der Farbtextur des alten (Grün der Vertexfarbe).
+    Die großen haben eigene mit größeren Flecken und Buckeln: `AsteroidLargeDark` (005), `AsteroidLargeWarm` (006, 007,
+    025) und `AsteroidLargeSand` (023).
+  - **Die Facetten** kosten keine Eckpunkte: Das Mesh hat die weichen Normalen des Felsens, die flachen rechnet
+    `ANIMO/Asteroid` aus den Ableitungen der Position. `_Facets` regelt, wie deutlich sie sind (über 1
+    übertrieben), `_Tones` gibt jeder ihre eigene Helligkeit. In der Ferne, wo eine Facette nur noch ein paar
+    Pixel hat, bleibt der weiche Fels.
+  - **Zwei Fallen bei solchen Ableitungen:** Die Position zählt ab der Kamera, denn kurz bevor die Welt
+    zurückrückt (z bis 5100), sind Weltpositionen dafür zu grob, aus der Nähe blieben schwarze Flecken. Und in
+    welche Richtung sie zeigen, hängt von Grafik-API und Ziel ab: Der Shader dreht die Normale deshalb immer
+    zur Kamera, sonst lag der Fels in der Game View ohne Sonne da, in einem Kamera-Render aber richtig.
+  - **Ein wenig echter Stein:** Körnung, hellere Flecken und kleine Buckel kommen aus dem Rauschen der Explosion
+    (`ExplosionNoise.png`).
+  - **Das Mesh** bringt dafür mit: die UV-Map (in Einheiten auf dem Fels, von der Seite gesehen, zu der ein
+    Dreieck zeigt) und in der Vertexfarbe, wie viel Licht eine Stelle bekommt (Rot), den dunklen Grund der Mulden
+    und Flecken (Grün), abgeriebene Kanten (Blau) und den Zufall für die Helligkeit (Alpha).
+  - **Queue `Geometry-1` und nur ein Pass,** aus denselben Gründen wie bei der Münze: So kommen alle
+    hintereinander vor dem Rest. Seinen Dunst bekommt er aus `Space.hlsl` (siehe „Himmel, Licht und Dunst“).
+  - **Die fünf großen** (25.12.2026, „Wir machen erstmal die großen noch“) haben große, klare Facetten: `005` ist ein C,
+    zur Seite offen (1.248 Dreiecke statt 2.256), `006` ein Ring um eine Spur (1.132 statt 3.340), `007` der Berg mit
+    dem Tunnel in Chunk007 (5.350 statt 19.996, 3.479 statt 41.168 Eckpunkte), `023` der Ring um die ganze Strecke
+    (1.924 statt 1.318) und `025` eine Wand mit einem Tor (1.606 statt 1.664).
+    - Drehpunkt, Größe und Ausrichtung sind die alten, und alle 382 Collider in Chunks, Feldern und Prefabs stehen
+      genau, wo sie waren (vorher und nachher verglichen).
+    - Durch jede Öffnung passen Schiff und Kamera, und beim Crash steckt die Nase 0,5 bis 1,8 Einheiten im Fels. Das
+      misst `asteroid_clearance.py`, nach jeder Änderung an ihrer Form laufen lassen. Nur wer in Chunk020 zwischen den
+      Armen von `005` rollt, streift sie mit den Flügeln.
+    - Wer im Tunnel gleich nach dem Tor nach rechts wechselte, flog bis v1.6.0 mit der Kamera durch die rechte Säule.
+      Die neuen lehnen sich nach oben auseinander.
+  - **Größe:** Auf der Strecke ist jeder runde 3 bis 3,5 Einheiten lang und reicht höchstens 1,9 von seinem Drehpunkt
+    weg. So explodiert das Schiff nicht sichtbar vor dem Fels, und der Fels ragt nicht ins Schiff auf der Spur daneben.
+    Zehn zu kleine sind dafür gewachsen (am meisten `011`, um 22 %), zwei zu große (`003` und `004`) um 2 bis 4 %
+    geschrumpft. Im Hintergrund sind alle mit eigener Größe so groß wie vorher.
+  - **Skalierung 1:** Die Modelle haben ihre echte Größe, die alten Prefabs hatten 1 bis 2,2, die großen 3 bis 32 (ihre
+    Boxen und Kapseln sind umgerechnet). Bekommt ein runder so ein Modell, müssen vier Dinge mit: der Radius seiner
+    Kugel (in der Welt 2,89, das prüft `ChunkTests`), die Kugel an die Wurzel (siehe „Kein Collider dreht sich“), die
+    Skalierung in den Feldern (geteilt durch die alte) und Kopien ohne Prefab, in Chunk001 und Chunk002 stehen fünf.
+  - **Gemessen** im Editor (ein Run, alt und neu im Wechsel von Frame zu Frame): Draw Calls gleich (183), SetPass 8,1
+    statt 7,1, 130.000 statt 176.000 Dreiecke und 112.000 statt 450.000 Eckpunkte. Die Felsen füllen im
+    Mittel 11 % des Bilds, höchstens 20 %. In einem Run nur durch Abschnitte mit den großen sind es 136.000 statt
+    195.000 Dreiecke und 113.000 statt 497.000 Eckpunkte, dort füllen sie im Mittel 51 % des Bilds und im Tunnel bis
+    zu 96 %. Pro Pixel liest der Shader zwei Texturen statt einer und braucht 119 statt 23 Anweisungen, so viele wie das
+    Wrack der Explosion. Auf dem Handy ist noch nichts gemessen, am meisten verlangt ihm der Tunnel ab.
+  - **Die von 2020** (`Asteroid001Animated.blend`, `Asteroid002Animated.fbx` usw. mit ihren Materialien und
+    Farbtexturen) nutzt das Spiel nicht mehr, sie bleiben für den Classic Mode (v1.9.1).
+  - **Neu bauen:** Die Skripte liegen mit Bildern und Videos vorher gegen nachher in
+    `Space-Escaper/Recordings/Asteroids/`, den Ordner ignoriert Git, die Schritte stehen dort in
+    `Scripts/Anleitung.md`. Bei den runden lesen sie die alte Skulptur als Höhe über einer Kugel und bauen sie neu, von
+    Hand kommt nur, wo ihre Mulden sitzen. Durch die großen gehen Löcher ganz hindurch, sie entstehen deshalb als
+    Volumen: außen die alte Skulptur mit gefüllten Löchern, darin die Öffnung neu ausgeschnitten.
+- **Himmel, Licht und Dunst** (neu in v1.7.0, von Claude nach Look 8 gebaut, Moritz, 25.12.2026: „noc hetwas subtler wie im
+  bild“): ein tiefblauer Schein, wo die Strecke verschwindet, runde Sterne, ganz schwache Wolken und ein Planet mit Ring,
+  dazu eine etwas wärmere Sonne, blauere Schatten und Dunst über allem, was weit weg ist.
+  - **Himmel:** `Materials/Skybox/2026/Sky.mat` (`ANIMO/Sky`) an den `Skybox`-Komponenten beider Kameras und in den
+    Lighting-Einstellungen, dort nur für die Scene View. Alles darin ist gerechnet, ohne Bild: Sterne bleiben in jeder
+    Auflösung rund und scharf. Regler für Schein, Wolken, Sterne und den Platz des Planeten stehen am Material. Ihn
+    beleuchtet die Sonne der Szene. Sterne und Wolken liegen auf zwei flachen Bildern, eins passt zur Kamera im Run, eins zum
+    Menü, dazwischen liegt eine Naht, die nur beim Schwenk am Start kurz durchs Bild läuft.
+  - **Der Schein und der Dunst haben dieselbe Farbe:** die Fog-Farbe der Szene (Window > Rendering > Lighting >
+    Environment, Mode „Linear“, 40 bis 330 Einheiten). `Space.hlsl` rechnet daraus für jede Blickrichtung, wie blau es dort
+    ist, so verschwindet Entferntes genau im Himmel dahinter. Ohne Fog wäre auch der Schein weg, das prüft `SceneTests`.
+    Die Shader der Welt (`Asteroid`, `BendWorld`, `Coin`, `CoinGlow`) nehmen `GetHaze` statt Unitys `MixFog`, pro Eckpunkt. Ein
+    neuer Shader für etwas Entferntes braucht es auch.
+  - **Neben der Strecke** (ab 9 Einheiten) liegt der Dunst so tief, als wäre alles 110 Einheiten weiter weg. Daran
+    erkennt man Hintergrund und Hindernis, ohne eigene Materialien.
+  - **Licht:** Sonne `#FFFAF4` mit 1,05, ihre Richtung ist die alte. Umgebungslicht als Gradient (`#6C7C9C`, `#5C698C`,
+    `#3F4565`), bis dahin kam es aus Unitys Standard-Himmel. `BendWorld` hat dazu einen schwachen hellen Rand (`_RimLight`).
+  - **Kosten:** Draw Calls wie vorher (im Editor gezählt). Pro Pixel rechnet der Himmel jetzt höchstens 192 Anweisungen und
+    drei Texturen, so viel nur am Planeten, sonst geschätzt gut die Hälfte. Das alte Bild war eine einzige Textur. Er
+    füllt oft den größten Teil des Bilds, auf dem Handy ist das noch nicht gemessen.
+  - **Der von 2020** (`Background.mat`, `Textures/Skybox/Background.png`) bleibt für den Classic Mode (v1.9.1).
+  - **Bilder und Skripte** liegen in `Space-Escaper/Recordings/Sky/`, den Ordner ignoriert Git.
+- **Hangar und Plattform** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „So wie du gemacht hast
+  ist fein“): dieselben Maße und Teile wie 2020, nur mit gebrochenen Kanten, echten Fugen, Lüftungsgittern und Lampen.
+  Der kleine Affe an der rechten Wand (Suzanne aus Blender) hängt dort seit 2020 und bleibt genau so. Das Prefab ist
+  `Prefabs/Hangar/2026/Hangar.prefab` mit `Building` und `Platform`, die Modelle liegen samt `.blend` in
+  `Models/Hangar/2026/`.
+  - **Farben kommen direkt aus PixPal** (`Textures/PixPal/2026/`): Jede Fläche zeigt mit ihrer UV-Map auf ein Feld der
+    Palette, `ANIMO/Hangar` liest es pro Eckpunkt, auch das Leuchten der Lampen.
+  - **Das Licht steckt im Mesh,** in der Vertexfarbe: wie offen eine Stelle ist (Rot), wie viel Licht der Lampen sie
+    bekommt (Grün), gebrochene Kanten (Blau) und ein Zufall pro Platte (Alpha). Wer Kisten, Wände oder Lampen verschiebt,
+    baut das Modell deshalb neu. Auch der weiche Schatten unter dem Schiff liegt so in der Plattform, dort, wo
+    das Schiff steht.
+  - **Die Lampen am Fenster spiegeln sich im Metall.** Wo das Fenster steht, weiß der Shader nur aus `_Window` am Material,
+    in Weltkoordinaten. Wer den Hangar verschiebt, ändert sie mit.
+  - **Den Schatten der Plattform auf dem Boden** zeichnet `ANIMO/SoftShadow`, ihr zweites Material. Er ragt 1 Einheit über
+    ihren Rand und zählt bei der Fahrt mit (siehe „Shop“).
+  - **Auf 16:9 und Tablets** fährt die Plattform durch die zwei Kisten vorn links, wie schon in v1.5.5. Auf schmaleren
+    Displays sind sie nicht im Bild.
+  - **Gemessen** im Editor, im Wechsel mit dem alten: 9 statt 8 Draw Calls und mit dem ARISTOCRAT 37.000 statt 20.000
+    Dreiecke. Pro Pixel 114 statt 92 Anweisungen, zwei Texturen wie bisher. Auf dem Handy ist noch nichts gemessen.
+  - **Die beiden alten** bleiben für den Classic Mode (v1.9.1): `Prefabs/Hangar/Hangar.prefab` vom Januar 2021, den das Spiel
+    bis v1.6.0 zeigte, und `HangarAlternative.prefab` vom September 2020 (siehe „Bekannte Altlasten“).
+  - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Hangar/`, den Ordner ignoriert
+    Git, die Schritte stehen dort in `Scripts/Anleitung.md`.
+- **Raumhafen** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 26.12.2026): dieselbe Station wie 2020, am Original
+  vermessen, mit gebrochenen Kanten und wenigen Fugen. Das Prefab ist `Prefabs/Spaceport/2026/Spaceport.prefab` (Skalierung 1
+  statt 20), das Modell liegt samt `.blend` in `Models/Spaceport/2026/`. Seitdem zeigt das Spiel kein Modell, kein Material und
+  keine Textur von 2020 mehr.
+  - **Hangars im Ring** (Moritz: „mehrere Hangar eingänge“, sie „sollen schon so passen wie auch unsere hangar“): An jeder der
+    vier Speichen sitzen drei, gebaut wie der echte im Kleinen, mit Lampenrahmen, rotem Fuß, Rippen, Kisten und Plattform. Die
+    drei vorn sind offen, rechts steht ein FREETER und links ein VAGOR. Die anderen haben geschlossene Tore, man sieht sie höchstens
+    von der Seite.
+  - **Die Stadt** (Moritz: „so ein bisschen ne stadt“) sind die zehn Gebäude von 2020 mit beleuchteten Fenstern, dazwischen 25
+    kleine Häuser, Brücken und Masten mit blinkenden Lampen.
+  - **Die Energie** (Moritz: „so power source“) kommt aus der Kugel, die sechs Klauen halten. Lichtpulse laufen von dort durch
+    Säule, Stadt und Speichen bis zu den Hangars und Ringen. Wie weit der Weg bis zu einer Stelle ist, steht im Mesh (dritte UV-Map,
+    y), den Rest rechnet `ANIMO/Spaceport` aus der Zeit, ohne Skript. Die Kugel zeichnet `ANIMO/PowerCore`, den Schein darum
+    `ANIMO/PowerGlow`.
+  - **Keine Fensterbänder in den Ringen** (Moritz: „die schwarz gelben streifen [...] gefallen mir nicht so“). Auch das weiße
+    Band der Säule ist jetzt eine einzige dunkle Scheibe, sonst ginge davor das „PER“ im Logo unter.
+  - **Das Licht steckt im Mesh** wie beim Hangar, hier auch, wohin die Sonne scheint (dritte UV-Map, x). In den Hangars scheint sie
+    überall hin wie im echten, sonst wären sie zu dunkel. Wer Häuser oder Hangars verschiebt, baut das Modell neu.
+  - **Er krümmt sich nicht mit der Welt,** das geflogene Schiff schon. Der Landeplatz liegt deshalb so tief, dass die Füße ihn
+    berühren (`bend` in `spaceport_mesh.py`). Die geparkten Schiffe haben `SpaceportShips.mat`, denselben Shader wie die Station.
+  - **Fehlt einem Mesh eine UV-Map,** die der Shader liest, bekommt er unter D3D11 nicht 0, sondern seine letzte vorhandene. Die
+    geparkten Schiffe leuchteten so gelb und türkis, bis `_SunEverywhere` an ihrem Material die dritte ersetzte.
+  - **Gemessen** im Editor im Menü, im Wechsel mit dem alten: 12 statt 8 Draw Calls, im ganzen Bild 91.000 statt 184.000 Dreiecke
+    und 125.000 statt 175.000 Eckpunkte. Pro Pixel 103 statt 92 Anweisungen und zwei Texturen statt einer. Auf dem Handy ist noch
+    nichts gemessen.
+  - **Die beiden alten** bleiben für den Classic Mode (v1.9.1): `Prefabs/Spaceport/Spaceport.prefab` vom Januar 2021, den das
+    Spiel bis v1.6.0 zeigte, und `NerousSpaceportLowPoly.fbx` vom September 2020 (siehe „Bekannte Altlasten“).
+  - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Spaceport/`, den Ordner ignoriert Git,
+    die Schritte stehen dort in `Scripts/Anleitung.md`.
+- **ARISTOCRAT** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „Ja dann leg los mit
+  allen 3 skins für Aristocrat.“): dasselbe Schiff wie 2020, am Original vermessen, mit gebrochenen Kanten, echten Fugen,
+  Lüftern und Fenstern. `Models/Ships/2026/Aristocrat.fbx` (samt `.blend`) hat fünf Meshes, die drei Skins, die Beine und den
+  Schatten der Füße, die Prefabs liegen in `Prefabs/Ships/2026/`. Die Skins haben dieselbe Form und andere Felder von PixPal,
+  nur Skin 3 hat eigene Streifen (8.586 bis 8.894 Dreiecke).
+  - **Shader:** `ANIMO/Ship`, ein einziges Material (`Ship.mat`) für alle neuen Schiffe. Er ist der
+    des Hangars mit Krümmung und liest aus PixPal auch den Glanz (`Attributes`): Lack glänzt kaum, Metall mehr, und Glas
+    spiegelt den blauen Schein voraus. Er hat nur einen Pass, wie der der Münze.
+  - **Das Licht des Triebwerks** steht im Grün der Vertexfarbe, genau 1 heißt Glut. Wie hell es brennt, setzt `EngineFlame` für
+    alle Schiffe (`_EngineLight`). Im Menü, im Hangar und nach dem Crash ist es 0, dann glimmt die Glut nur (`_Embers`).
+  - **Die Leiste hinter der Brücke** (Moritz: „ich hatte mir da mehr so eine leiste vorgestellt, ähnlich wie hier beim millenium
+    falcon“): im Rumpf eine versenkte Glutfläche von Spitze zu Spitze mit feinen Rippen, dahinter `EngineBar.prefab`, ein kurzes
+    Lichtband ohne Schweif. Es nutzt `ANIMO/EngineFlame`: `_GlowStraight` macht aus dem runden Schein ein Band, das sich mit dem
+    Schiff neigt, und `_GlowAhead` lässt ihn nicht durch den Rumpf scheinen.
+  - **Beine** (Moritz: „herausfahren/ausklappen kann wenn es gelandet ist“, „einfach relativ gerade runter“): Aus vier Schächten
+    der Unterseite kommen vier Stützen gerade nach unten. Auf dem Landeplatz und im Hangar steht das Schiff darauf, beim Start
+    fährt `LandingGear` sie in 0,5 s ein, dabei schließen die Füße die Schächte. Die sitzen dafür weiter außen als 2020, die
+    vorderen dort, wo die Hangar-Kamera links und rechts vom Cockpit unter das Schiff sieht. Den weichen Schatten der Füße
+    zeichnet `ANIMO/SoftShadow`, er ist beim Start sofort aus.
+  - **Alle Füße enden 0,394 unter dem Drehpunkt,** so tief liegt der Landeplatz, das prüft `ShipCatalogTests`. Der Ständer im
+    Hangar (`Environment/ShopShips`) steht seitdem so, dass sie die Plattform berühren: von der Kamera aus an derselben Stelle wie
+    vorher, nur weiter weg und 1,26-mal so groß. Er ist um 1,5° gekippt und 0,17 zu hoch, denn Schiffe krümmen sich mit der
+    Welt, der Hangar nicht.
+  - **Linien schmaler als 0,018** zerfallen im Run in Striche, das Spiel hat keine Kantenglättung.
+  - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 3 Draw Calls und 5.200 Dreiecke mehr, samt Leiste. Pro Pixel 99
+    statt 40 Anweisungen und zwei Texturen statt einer, das Schiff füllt aber nur wenige Prozent des Bilds. Auf dem Handy ist noch
+    nichts gemessen.
+  - **Das von 2020** (`Prefabs/Ships/AristocratSkin1.prefab` usw. mit Modellen, Materialien und Paletten) bleibt für den Classic
+    Mode (v1.9.1).
+  - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Ships/`, den Ordner ignoriert Git, die
+    Schritte stehen dort in `Scripts/Anleitung.md`. `hull.py` hat die Bausteine für alle Schiffe, `aristocrat_mesh.py`,
+    `freeter_mesh.py` und `vagor_mesh.py` die Maße und Teile je eines.
+- **VAGOR** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut wie der ARISTOCRAT, 26.12.2026: „Ja du kannst
+  VAGOR als nächstes machen“): dasselbe Schiff wie 2020, am Original vermessen. `Models/Ships/2026/Vagor.fbx` (samt `.blend`) hat
+  die drei Skins in derselben Form (10.058 Dreiecke), Beine und Schatten. Shader, Material, Glut und Beine sind die des ARISTOCRAT.
+  - **Alle Skins sind gleich groß,** wie Skin 2 und 3 von 2020, der erste war damals etwas schmaler und länger. Das Schiff hängt
+    0,1 höher über seinem Drehpunkt als 2020, so haben die Beine darunter Platz.
+  - **Wenige Fugen, keine schwarzen** (Moritz: „etwas weniger schwarze fugen“): drei pro Flügel, eine um die Nase und eine um jedes
+    Triebwerk, das Cockpit steht in zwei großen Platten. Jede ist ein dunkler Ton des Lacks daneben (`seam`, `seam2` und `seam3` in
+    `vagor_mesh.py`) und so hell beleuchtet wie die Platten (`soft` in `hull.py`), sonst wäre sie im Hangar doch schwarz.
+  - **Neu sind** Fugen, Stege in den Fenstern und Ringe mit Glut in den Düsen. Der Keil zwischen den Triebwerken ist rundum in der
+    Farbe der Streifen, wie in der `.blend` von 2020. Im Spiel fehlten bis dahin seine Seiten, ihre Normalen zeigten nach innen.
+  - **Farben im Spiel vergleichen, nicht in der Palette:** Das blaue Umgebungslicht verschiebt sie, vor allem Blau. Das Feld für
+    die Flügel (`#14719f`) ist deshalb nach Bildern aus dem Spiel gewählt.
+  - **Gemessen** im Editor, im Run im Wechsel mit dem alten: 1 Draw Call mehr, dafür 40.000 Dreiecke und 74.000 Eckpunkte weniger.
+    Auf dem Handy ist noch nichts gemessen.
+  - **Der von 2020** (`Prefabs/Ships/VagorSkin1.prefab` usw. mit Modell, Materialien und Paletten) bleibt für den Classic Mode
+    (v1.9.1).
+- **FREETER** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut wie die anderen beiden, 26.12.2026: „Dann
+  mach mal den Freeter“): dasselbe Schiff wie 2020, am Original vermessen. `Models/Ships/2026/Freeter.fbx` (samt `.blend`) hat die
+  drei Skins in derselben Form (7.119 Dreiecke), Beine und Schatten. Shader, Material und Glut sind die des ARISTOCRAT.
+  - **Fugen nur zwischen großen Teilen** (Moritz: „mach ncith so viele schwarze streifen da rein“, danach „wie eben auch große teile
+    an ei nschiff gebaut werden würden“): eine auf jeder Seite des glatten, runden Rings, wo eine Facette der Kuppel ihn trifft, und
+    zwei an jeder Zinke. Sie sind schwarz wie beim ARISTOCRAT (Moritz: „damit es mehr oder weniger einheitlich ist“). Die Kuppel
+    zeigt ihre Flächen über gebrochene Kanten, und die grauen Felder liegen tiefer.
+  - **Eine einzige Scheibe** läuft ohne Pfosten um die ganze Kanzel (Moritz: „einfach ein große scheibe“, „die ganze breite“).
+  - **Beine:** vorn zwei dünne dicht beieinander aus den zwei Kästen unter dem Cockpit, hinten zwei kräftige aus den dunklen
+    Pyramiden der Unterseite. Die Stellen hat Moritz gewählt, die Teile gab es 2020 schon. Das Schiff hängt dafür 0,17 höher über
+    seinem Drehpunkt.
+  - **Zwei breite, offene Düsen,** dahinter ein Band aus Feuer statt einer runden Flamme (siehe „Antriebsflammen“ unter „Shop“).
+  - **Schwarzer Lack** bekommt in der Vertexfarbe nur 30 % Licht (`matt` in `hull.py`), sonst machte der Glanz der Sonne die
+    Streifen von Skin 3 im Hangar grau.
+  - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 1 Draw Call, 3.000 Dreiecke und 2.000 Eckpunkte mehr. Auf dem
+    Handy ist noch nichts gemessen.
+  - **Der von 2020** (`Prefabs/Ships/FreeterSkin1.prefab` usw. mit Modell, Materialien und Paletten) bleibt für den Classic Mode
+    (v1.9.1).
 - **Drehen ohne Animator** (seit v1.4.12): Asteroiden und Münzen tragen einen
   `Spinner` mit Grad pro Sekunde um die x-, y- und z-Achse ihres Parents, und
   `Systems/SpinManager` dreht alle in einem einzigen `Update`. Mehrere Achsen lassen
@@ -719,22 +1162,22 @@ behalten dadurch ihre Weltposition.
   alter Clip und mit dessen mittlerem Tempo, die Münze mit 100°/s um die Senkrechte, so
   schnell, wie man sie vorher beim Einsammeln sah. `Asteroid005`, `006`, `007`, `017`
   und `025` drehen sich nicht, wie schon vorher. Eingesammelt schrumpft die Münze in
-  0,25 s auf null (`Coin`). Ein neues drehendes Objekt bekommt einen `Spinner`, keinen
-  Animator.
+  0,1 s auf null (`Coin`, siehe „Münzstaub“). Ein neues drehendes Objekt bekommt einen `Spinner`,
+  keinen Animator.
 - **Was der Animator in jedem Frame überschrieb, steht jetzt im Prefab:** die
-  Startdrehung von `Asteroid001` (-90° um x) und die Skalierung 1 statt 1,1 des Modells
-  in `Asteroid021`. In `AsteroidField004` und `005` saßen drei Modelle versetzt zu ihrer
-  Wurzel, im Spiel war das nie zu sehen, die Verschiebung ist weg. Elf stehende
-  `Asteroid001` in den Feldern (Animator und Collider entfernt) behalten ihre alte
-  Drehung per Override. Geprüft: Alle 564 Renderer in Chunks und Feldern stehen beim
-  Spawnen an derselben Stelle, gleich groß und höchstens 0,7° anders gedreht.
-- **Die Collider drehen mit,** wie schon mit dem Animator, sie sitzen am selben Objekt
-  wie das Modell. Die Kugeln der Asteroiden liegen um den Drehpunkt, die Kollision bleibt
-  also gleich, aber die Physik zieht ihre Pose in jedem Frame nach. Gemessen im Editor
-  im Hauptmenü: Animation 0,28 ms pro Frame vorher, 0,065 ms nachher (es bleibt der Puls
-  von „Tap to Start“). Dafür kostet der `SpinManager` 0,07 ms für 184 Spinner, die 25
-  mitdrehenden Collider 0,05 ms Physik (im selben Lauf mit ausgeschalteten Collidern
-  verglichen).
+  Startdrehung von `Asteroid001` (-90° um x, seit v1.7.0 steckt sie in seinem neuen Modell) und die
+  Skalierung 1 statt 1,1 des alten Modells in `Asteroid021`. In `AsteroidField004` und `005` saßen drei Modelle
+  versetzt zu ihrer Wurzel, im Spiel war das nie zu sehen, die Verschiebung ist weg. Geprüft in v1.4.12: Alle
+  564 Renderer in Chunks und Feldern standen beim Spawnen an derselben Stelle, gleich groß und höchstens 0,7°
+  anders gedreht. Elf stehende `Asteroid001` in den Feldern (ohne `Spinner` und Collider) hatten die
+  Startdrehung nie, sie stehen seit dem neuen Modell um 90° anders.
+- **Kein Collider dreht sich** (seit v1.7.0, das prüft `ChunkTests`): Bei Asteroiden und Münzen sitzt die Kugel an
+  der Wurzel, der `Spinner` am Modell darunter. Bis dahin drehten die Kugeln mit, und die Physik zog ihre Pose in jedem
+  Frame nach, obwohl sich eine Kugel um ihren Drehpunkt dabei nicht ändert. Still sparen die 16, die im Mittel da
+  sind, im Editor 3 bis 4 % der Arbeit pro Frame (zwei Läufe, 0,79 statt 0,82 ms).
+- **Was das Drehen kostet,** gemessen im Editor in v1.4.12 im Hauptmenü: mit den Animatoren 0,28 ms Animation pro
+  Frame, ohne sie 0,065 ms (es blieb der Puls von „Tap to Start“), dafür 0,07 ms für den `SpinManager` mit 184
+  Spinnern.
 - **Die Reihenfolge im UI ist die Zeichenreihenfolge:** Spätere Geschwister
   liegen oben. Zwischen den Screens zählt sie seit v1.5.5 wieder, während eines Übergangs sind
   zwei an (siehe „Übergänge“ unter „UI“): Ein Screen, der über einen anderen fährt, liegt nach
@@ -755,12 +1198,19 @@ behalten dadurch ihre Weltposition.
 - **Hindernisse auf der Strecke:** `PlayerMotor` crasht nur an Collidern mit Tag
   `Obstacle`. Ein fester Collider ohne das Tag hält das Schiff bloß auf, es hängt
   dann fest, und der Score läuft weiter. So war es bis v1.4.8 an `Asteroid017` in
-  Chunk023, Chunk027 und Chunk029. Die Asteroiden-Prefabs (`Prefabs/Asteroids/`)
-  betten das Modell als Prefab ein: `Obstacle` steht an ihrer Wurzel und als
-  Override am eingebetteten Modell, das den Collider trägt. Der große Felsbogen
+  Chunk023, Chunk027 und Chunk029. In den Asteroiden-Prefabs (`Prefabs/Asteroids/`)
+  steht `Obstacle` an der Wurzel und am Modell darunter: Die runden haben ihre Kugel seit
+  v1.7.0 an der Wurzel, die großen ihre Boxen und Kapseln am Modell. Der große Felsbogen
   `Asteroid023` (Chunk022, Chunk027) hat bewusst keinen Collider: Er lässt alle drei
   Spuren frei, das Schiff fliegt hindurch. Nach jedem neuen oder getauschten
   Hindernis (etwa im Remaster, v1.7.0) `ChunkTests` laufen lassen.
+- **Maße, die zusammenpassen müssen** (gemessen in v1.7.0): Die Spuren liegen 3,5
+  auseinander. Das Schiff trifft mit einer Kugel vom Radius 0,255 an seinem Drehpunkt, die
+  Asteroiden mit einer vom Radius 2,89 (nur `Asteroid021` hat 2,63), die Münzen mit 2,1. Es
+  crasht also 3,1 Einheiten vor der Mitte eines Asteroiden, die Nase der Schiffe (1,5 bis 2,4
+  vor dem Drehpunkt) steckt dann meist schon in ihm. `Playership/Ship` ist um 180° gedreht und
+  auf 0,085 skaliert, die Modelle haben ihre Nase deshalb bei -z (in Blender bei +y), und eines
+  in echter Größe braucht in der Wurzel seines Prefabs Skalierung 11,76.
 - **Tags nie bei offenem Editor aus der Mitte der Liste löschen.** In Dateien
   stehen Tags als Text, im Speicher als Nummer nach ihrer Position in der Liste.
   Als in v1.4.5 `Shootable` vorne wegfiel, rutschten `Coin` und `Obstacle` im
@@ -788,7 +1238,7 @@ geliefert wurden.
   das ist der einzige erlaubte Unterstrich. Texturen enden auf `Color`
   (`Asteroid001Color.png`).
 - **Ungenutzte Doppelgänger** einer benutzten Datei tragen `Unused` am Ende
-  (`Asteroid004Unused.mat`), damit sie beim Aufräumen auffallen.
+  (`ButtonSelectedUnused.png`), damit sie beim Aufräumen auffallen.
 - **Sprachdateien heißen nach ihrem Sprach-Tag** (`en.json`, `de.json`, seit v1.6.0), wie
   Übersetzungswerkzeuge es erwarten, ihre `LanguageData` nach der Sprache (`English`, `German`).
 - **Szene-Objekte nach ihrer Rolle:** `…Button`, `…Text`, `…Icon`, `Title`; die
@@ -893,12 +1343,80 @@ bei 8.
   bis Januar 2026 als normale Datei im Repo und steckt bis heute im Verlauf. Eigene
   Regeln stehen am Ende der `.gitignore` unter `### Space Escaper ###`, der Teil
   darüber ist generiert.
-- **Das Spiel nutzt die `.fbx`-Exporte, nicht die `.blend`.** Von den 38 `.blend`
-  ist nur `Asteroid001Animated.blend` direkt eingebunden (Stand Oktober 2026). Eine
-  Änderung an den anderen kommt erst mit einem neuen FBX-Export ins Spiel. Drehungen
+- **Das Spiel nutzt die `.fbx`-Exporte, nicht die `.blend`.** Bis v1.6.0 war von den 38
+  `.blend` eine direkt eingebunden, `Asteroid001Animated.blend`, seit dem neuen `Asteroid001`
+  keine mehr. Eine Änderung kommt erst mit einem neuen FBX-Export ins Spiel. Drehungen
   kommen so an: Blender-x wird Unity-x, Blender-y wird Unity-z, Blender-z wird
   Unity -y, angewendet in Blenders Reihenfolge x, y, z (in v1.4.12 an den
   Asteroiden-Clips nachgemessen, auf 0,4° genau).
+- **Die `.blend` der neuen Modelle zeigen den Look des Spiels** (seit v1.7.0, Wunsch Moritz,
+  25.12.2026): `Coin`, `Explosion`, `EngineFlame`, `EngineBar`, `EngineBand`, `Hangar`, `Platform`, `Spaceport`,
+  `Aristocrat`, `Freeter`, `Vagor` und die 25 Asteroiden in ihren
+  `2026/`-Ordnern öffnen sich in Material Preview und sehen dort fast aus wie im Spiel. Jedes Material ist der
+  Shader des Spiels als ein Node mit denselben Reglern, Rauschen, Matcap und Palette liegen in der Datei.
+  - Regler in Blender ändern nur das Bild dort. Ins Spiel kommen Werte über das Material in Unity.
+  - `GlowPreview` (Münze, Flamme) ist der Schein für die Ansicht, nicht auswählbar und nie im Export.
+  - **Nach einem Neubau per Skript** und nach jeder Änderung an Shader, Material oder Licht
+    `bash Space-Escaper/Recordings/Blender/Scripts/blend.sh <Datei.blend>` laufen lassen, sonst ist
+    die Datei grau oder zeigt den alten Stand. Den Ordner ignoriert Git, die Anleitung liegt darin.
+    Farben und Regler liest es aus dem Projekt, nur das Licht der Szene steht fest oben in
+    `game_look.py`. Neue Werte dafür gibt `sky_values.cs` daneben im offenen Editor aus.
+    Das Skript ersetzt alle Materialien der Datei und lehnt deshalb jede ab, die andere als diese hat,
+    etwa die Originale.
+- **FBX-Export aus Blender** (nachgemessen in v1.7.0): „Selected Objects“ an, Object Types
+  nur „Mesh“, „Apply Transform“ an, „Bake Animation“ aus, sonst Standard (-Z Forward, Y Up).
+  So sind alle 38 alten FBX exportiert, und mit Blender 5.3.1 kamen FREETER, VAGOR und
+  Raumhafen Punkt für Punkt gleich an, offene Modifier wendet der Export an. Aus Blender
+  (x, y, z) wird in Unity (-x, z, -y), 1 m ist 1 Einheit, die Wurzel hat Drehung 0 und
+  Skalierung 1. Ohne „Apply Transform“ hat sie 270° um x und Skalierung 100, und ohne Strg+A
+  > All Transforms vorher kommen Drehung, Größe und Position des Objekts mit. Per Skript geht
+  es mit `blender.exe -b --factory-startup --python …` und `bpy.ops.export_scene.fbx`
+  (`use_selection`, `object_types={"MESH"}`, `bake_space_transform=True`, `bake_anim=False`).
+  Die alte `Aristocrat.blend` ist seit ihrem Export um 180° gedreht.
+- **Stil neuer 3D-Objekte: „SpaceEscaper Midpoly“** (Moritz, 24.12.2026: „Ich finde die
+  Midpoly richtung sehr gut“). Die Originale werden verbessert und nur minimal geändert:
+  Umriss, Teile und Farben bleiben, Schiffe sehen im Prinzip genauso aus, jeder Asteroid
+  behält seine eigene Form. Harte Kanten sind schmal gebrochen (siehe unten), Rundes hat 16
+  bis 24 Ecken, Fugen, Lüfter und Fenster sind echte Flächen, Felsen haben kleine Facetten (die
+  großen Hindernisse größere) und runde Dellen, die Farben kommen aus der PixPal-Palette. Vorlage
+  ist der ARISTOCRAT. Lieber wenige große Formen als viele kleine: ein großes Fenster statt mehrerer, und kein Netz aus dunklen
+  Linien (Moritz am FREETER, 26.12.2026). Fugen sitzen nur dort, wo große Teile aneinanderstoßen, und sind schwarz, am
+  VAGOR in einem dunklen Ton des Lacks. So sind im Spiel die Münze, ihr Staub, die Explosion,
+  alle Asteroiden, der Hangar, der Raumhafen, alle drei Schiffe (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe
+  „Shop“). Alle außer den Flammen sind dazu halb realistisch gezeichnet, auch die Asteroiden (Moritz, 25.12.2026, zum ersten:
+  „finde asteroid001 den neuen gut“).
+- **Schmal gebrochene Kanten überstehen den Export** (geprüft in v1.7.0 in Blender, hinaus und
+  wieder herein, und in Unity an der Münze: Ihre eigenen Normalen, die Vertexfarbe und die zweite
+  UV-Map kamen an): Shade Smooth und ein Bevel-Modifier mit 1 Segment und
+  „Harden Normals“ halten große Flächen ganz flach und runden nur die Kante. Shade Smooth allein
+  kippt die Normalen auf ihnen um bis zu 29°. Unity nimmt bei allen Modellen die Normalen aus
+  der Datei (Normals: Import).
+- **Vor dem Export aufräumen** (geprüft in v1.7.0 an den drei Schiffen und dem Raumhafen):
+  Kaputte Flächen wirft Unity beim Import weg und warnt „self-intersecting and has been
+  discarded“. Keine Warnung kam mehr, nachdem Merge by Distance doppelte Punkte
+  zusammengelegt hatte und Flächen mit mehr als vier Ecken in Dreiecke geteilt waren (nur
+  für den Export, `mesh.select_face_by_sides` und `mesh.quads_convert_to_tris`). In der
+  `Vagor.blend` von 2020 und der `NerousSpaceport.blend` steht dazu ein Solidify-Modifier auf Dicke 0 und
+  verdoppelt jede Fläche: Ohne ihn und aufgeräumt hätten sie 24.154 statt 51.416 und 41.851
+  statt 171.846 Dreiecke.
+- **Maße für neue Modelle** (aus dem Plan von v1.7.0, 1 m in Blender ist 1 Einheit):
+  - **Schiff:** Nase nach +Y, rund 3 breit und 1 hoch, bis 10.000 Dreiecke. Der Drehpunkt sitzt in der
+    Mitte, auch in der Höhe, denn um ihn rollt es: Nase 1,7 bis 2,4 davor, Heck höchstens 2,9 dahinter,
+    Unterseite höchstens 0,39 darunter, dort liegt der Landeplatz. Die Unterseite gehört dazu, bei der
+    Rolle sieht man sie. Skins sind dieselbe Form mit anderen Feldern der Palette (`AristocratSkin1` bis
+    `3`), Beine ein eigenes Objekt (siehe „ARISTOCRAT“ unter „Aufbau der Szene“).
+  - **Runder Asteroid:** 3 bis 3,8 lang, kein Punkt weiter als 1,9 vom Drehpunkt in seiner Mitte, 300 bis
+    1.000 Dreiecke. Ist er kleiner, explodiert ein kurzes Schiff, bevor es ihn berührt, ist er größer, ragt
+    er ins Schiff auf der Spur daneben.
+  - **Großes Hindernis:** Löcher mindestens 4,6 breit und 3,5 hoch, so eng sind die engsten heute
+    (`Asteroid025` und `006`). Soll die Kamera mit hindurch, braucht sie 8 über dem Schiff auch Platz. In
+    Flugrichtung mindestens alle 10 eine Kante, denn die Welt krümmt sich nur an den Eckpunkten. Bis 2.000
+    Dreiecke, ein Tunnel bis 6.000.
+  - **Farben:** jede Fläche mitten in ihrem Feld von PixPal, dann braucht das Modell keine eigene Textur.
+    Eine eigene ist quadratisch, ohne Transparenz, 512 für Farbfelder, und die UVs halten 1,5 % ihrer
+    Breite Abstand vom Rand eines Felds.
+  - **Ändert Moritz eine `.blend` in `2026/` selbst,** überschreiben die Skripte in `Recordings/` das beim
+    nächsten Neubau. Dann vorher dort nachziehen.
 - Assets, die nicht in einer Szene oder einem Prefab referenziert sind, landen nicht im
   Build - Aufräumen in `Assets/` ist also Repo-Hygiene, keine Build-Größen-Optimierung.
 - **Assembly Definitions** (seit v1.4.7): Alle Skripte liegen in der Assembly
@@ -919,11 +1437,13 @@ bei 8.
   Button unter dem Schiff im Hangar, seit v1.5.5 für `ScreenManager.IsChanging`, die Blende und
   das Sheet der Pause, Plattform, Ständer und Kamera des Hangars, den Pfeil, das gezeigte Schiff,
   den Schalter „Classic Mode“ und den Knopf eines Schalters, seit v1.6.0 für die Buttons der Sprachen und
-  ihre Platten. Seit v1.5.1 öffnet sie auch den
+  ihre Platten, seit v1.7.0 für den Wisch-Hinweis, `GameMenuScreen.ResetStaticState`, `PlayerMotor.ChangeLane`, den
+  Regler der Effekte, `AudioSystem.NewSounds` und `EffectPlayed`, `EngineFlame.Fire`, den Schalter der Vibration,
+  `Vibration.Vibrated` und die Beine samt Schatten (`LandingGear`). Seit v1.5.1 öffnet sie auch den
   EditMode-Tests `internal`, für `SafeArea.Fit`, seit v1.5.3 für `DeathMenuScreen.ShowUnlocked` und
   `GameMenuScreen.ShowAchievement`, seit v1.5.5 für `Easing.CubicBezier`, `SwayEffect.GetOffset`,
   `ScreenManager.GetAlphaBelow` und `DragThreshold.GetPixels`, seit v1.6.0 für `LanguageManager.Show` und `Reload`,
-  und `SceneTests` liest dort das
+  seit v1.7.0 für `EngineFlame.Fire` und `Streak`, und `SceneTests` liest dort das
   Sheet der Pause (`ScreenManager.PauseSheet`). Test-Assemblies kommen an
   `Assembly-CSharp` nicht heran. Neue Skripte in `Scripts/` landen von selbst in
   `SpaceEscaper`. **Nutzt ein Skript ein weiteres Paket**, gehört dessen Assembly in
@@ -935,7 +1455,7 @@ bei 8.
   hat nichts gebrochen (geprüft: kein fehlendes Skript, alle 34 OnClick-Aufrufe
   finden ihre Methode).
 - **VS Code** (seit v1.4.11): Das Paket „Visual Studio Editor“
-  (`com.unity.ide.visualstudio`, 2.0.28) hängt VS Code an Unity. Es fehlte vom
+  (`com.unity.ide.visualstudio`, 2.0.31) hängt VS Code an Unity. Es fehlte vom
   Unity-6-Update am 17.01.2026 bis v1.4.10, so lange kannte VS Code die
   Unity-Typen nicht.
   - Unity schreibt nach Änderungen an Skripten oder Assemblies
@@ -959,7 +1479,7 @@ bei 8.
     Version. Nach einem Update der Erweiterung stimmt er erst wieder, wenn Unity die
     Projektdateien neu schreibt.
 - **Unity-CLI:** Sie steuert den laufenden Editor über das Paket `com.unity.pipeline` im
-  Manifest, seit v1.5.1 in Version 1.0.0. Meldet die CLI, dass das Paket veraltet ist,
+  Manifest, seit v1.7.0 in Version 1.2.0. Meldet die CLI, dass das Paket veraltet ist,
   hebt `unity pipeline upgrade` es an. Das ändert Manifest und Lock-Datei und gehört in
   einen eigenen Commit. Unity übernimmt es erst nach `unity command package resolve` oder
   wenn sein Fenster den Fokus bekommt. Seit 1.0.0 stehen die Befehle in Gruppen
@@ -968,7 +1488,53 @@ bei 8.
   `--help` dahinter die Parameter. `script eval` gibt den Rückgabewert direkt zurück,
   ein Fehler endet mit Exit-Code 6. Den Play Mode starten und beenden
   `unity command editor.playmode start` und `stop`, ob er läuft, zeigt `editor status`
-  (`playMode`).
+  (`playMode`). Sind zwei Editoren offen, nennt `--project-path <Projektordner>` den
+  gemeinten, sonst antwortet der, in dessen Projekt das Terminal steht. Ein einzelnes
+  Paket ändert `unity command package add --name <Paket>@<Version> --confirm true`. Kam
+  `--wait true` dazu, blieb es bei einer Probe ohne Änderung (gesehen mit der CLI 1.4.0).
+- **Unity aktualisieren:** ab v1.7.0 immer mal wieder zwischendurch (Entscheidung
+  24.12.2026), auf die Version, die Unity empfiehlt (derzeit die LTS), mit allen Paketen
+  in einem eigenen Commit. Zuletzt in v1.7.0 von 6000.6.0f1 auf 6000.7.1f1.
+  - **Erst in einer Kopie proben:** ein `git worktree` außerhalb des Projekts, dort mit der
+    neuen Version importieren und testen. Der Pfad muss kurz sein, ab 260 Zeichen scheitern
+    die Pakete, `subst` gibt einem tiefen Ordner einen eigenen Laufwerksbuchstaben. Nur den
+    Spielstand teilt sich die Kopie mit dem echten Projekt. Ist dessen Editor zu, kommen
+    genau die geprüften Dateien hinein.
+  - **Vergleichen:** alle serialisierten Werte vorher und nachher, alle Tests, Bilder aller
+    Screens, Warnungen in Konsole und Import-Log. In v1.7.0 waren von 329.510 Werten nur
+    Versionsnummern, das iOS-Minimum und 8 Eckpunkte in `Vagor.blend` anders, das Spiel
+    nutzt dort den FBX-Export. Crash-Stelle, Draw Calls und Dreiecke blieben gleich.
+  - **Zu alte Formate** meldet Unity beim Import („below the supported minimum“). In v1.7.0
+    waren es 10 Dateien: Audio-, Physik- und 2D-Physik-Einstellungen und 7 Texturen der
+    Explosion, Unity hat sie im heutigen Format neu geschrieben.
+  - **Neue Dateien in `ProjectSettings/`** gehören ins Repo. `PackageManager.policy` legt
+    seit 6.7 fest, welchen Paketen das Projekt vertraut, Unity will sie ausdrücklich dort.
+  - **`Assets/TextMesh Pro/` zieht ein Update nicht nach,** der Ordner ist eine Kopie aus dem
+    Paket `com.unity.ugui` (`Package Resources/TMP Essential Resources.unitypackage`, ein
+    tar.gz mit einem Ordner pro GUID). Nach jedem Update vergleichen und nur die Shader
+    übernehmen, `TMP Settings.asset` und die Schrift bleiben unsere. In v1.7.0 waren drei
+    Shader-Dateien noch vom Januar 2026. Im Shader aller Schriften (`TMP_SDF-Mobile.shader`)
+    stand `#pragma enable_d3d11_debug_symbols`, und damit übersetzte Unity ihn auch für
+    OpenGL ES 3 viel umständlicher: Ohne die Zeile ist er 39 % kleiner, pro Pixel 5 statt 11
+    Anweisungen, und alle Schriften sehen bitgleich aus. Auf dem Handy ist das nicht
+    gemessen. Wer beim Vergleichen `LiberationSans SDF.asset` lädt, dem schreibt Unity die
+    Datei beim nächsten Speichern ins neue Format um, ohne inhaltliche Änderung. Dann den
+    Stand aus Git zurücklegen und neu importieren.
+- **Diagnosedaten bleiben aus.** Unity 6.7 sammelt sie in Projekten mit Unity Cloud von
+  selbst, das Update hatte sie hier eingeschaltet. Der Schalter „Diagnostic Data
+  Collection“ gehört zum Build-Profil, der des Android-Profils liegt nur in `Library/`:
+  Nach einem frischen Clone oder ohne `Library/` ist er wieder an und muss vor dem ersten
+  Build aus (Build Profiles oder `EngineDiagnosticsSettings.enabled = false`). Für v2.0
+  braucht es ein Build-Profil im Repo, in dem er aus ist.
+- **Compile API Level** (Player Settings, neu in 6.7): gegen welche Android-Version Unity
+  baut, getrennt vom Target API Level. Seit v1.7.0 steht es auf „Automatic (Highest Installed)“,
+  dem Standard in neuen Projekten, und nimmt Plattform 36. Das Update hatte es auf das Ziel
+  gesetzt, 29. Damit brach jeder Build sofort ab: Unity verlangte genau Plattform 32, installiert
+  sind 34, 36 und 37. Geprüft mit einem kleinen Testprojekt mit unseren Player Settings, die
+  ganze APK ist seit Unity 6.7 noch nicht gebaut. Ob unsere Skripte für Android kompilieren,
+  zeigt ohne APK in wenigen Sekunden `PlayerBuildInterface.CompilePlayerScripts` mit
+  `BuildTarget.Android`, so geprüft beim Release von v1.7.0. Tests im Editor merken nicht, wenn
+  `UnityEditor` außerhalb von `#if UNITY_EDITOR` steht.
 - **Play Mode ohne Domain Reload** (seit v1.5.0): Project Settings > Editor, „When
   entering Play Mode“ steht auf „Reload Scene only“ (`m_EnterPlayModeOptions: 1` in
   `ProjectSettings/EditorSettings.asset`). Beim Start des Play Mode lädt Unity nur die
@@ -988,16 +1554,11 @@ bei 8.
     `EditorApplication.playModeStateChanged`: `EnteredPlayMode` kommt im ersten Frame,
     nach den `Awake` der Szene. So setzt das Test-Menü den Haken „Invincible“, bis
     v1.4.13 tat es das im statischen Konstruktor.
-  - **Fehler im Test Framework 1.8.0** (neueste Version, Oktober 2026): Ohne Domain
-    Reload laufen PlayMode-Tests nur einmal pro Kompilieren, jeder weitere Lauf findet
-    keinen Test und meldet 0 von 0, auch im Test-Runner-Fenster.
-    `PlayerTestAssemblyProvider` hält die geladenen Test-Assemblies in einer
-    statischen Liste und leert sie beim Start des Play Mode, lädt aber nur nach,
-    solange es gar keine Liste gibt. `Tests/PlayMode/TestFrameworkFix.cs` verwirft die
-    Liste beim Start jedes Play Mode wie ein Domain Reload und warnt in der Konsole,
-    wenn es das Feld nicht mehr findet. Gefunden in v1.5.0, als schon der zweite
-    `RunTests`-Lauf hintereinander 0 von 0 meldete, mit dem Umweg liefen fünf
-    hintereinander grün. Behebt Unity den Fehler, kommt die Datei weg.
+  - **Test Framework mindestens 1.9.0:** In 1.8.0 fanden PlayMode-Tests ohne Domain Reload
+    nur im ersten Lauf nach dem Kompilieren ihre Tests, jeder weitere meldete 0 von 0. Unity
+    hat das in 1.9.0 behoben (`PlayerTestAssemblyProvider` verwirft seine Liste jetzt beim
+    Start des Play Mode), unser Umweg `TestFrameworkFix.cs` ist seit v1.7.0 weg. Geprüft mit
+    zwei Läufen hintereinander, beide fanden alle Tests.
   - Mit Domain Reload läuft der Code genauso, die Einstellung lässt sich jederzeit
     zurückstellen.
 - **UI-Texte bleiben auch skaliert scharf,** seit sie TextMesh Pro sind (v1.5.1,
@@ -1036,11 +1597,12 @@ bei 8.
   - Der Floating Origin ruft `Physics.SyncTransforms()` trotzdem selbst auf und
     funktioniert auch mit aus. Neu prüfen, falls pro Frame viele Physik-Abfragen
     zwischen bewegten Collidern dazukommen.
-  - **Physik-Einstellungen per Text ändern:** `ProjectSettings/DynamicsManager.asset`
-    steht noch im alten Format (`serializedVersion: 3`, ohne die meisten heutigen
-    Felder). Über das Physik-Fenster gespeichert, schriebe Unity die Datei komplett
-    neu. Nach einer Änderung übernimmt Unity den Wert mit `AssetDatabase.Refresh()`,
-    ohne Neustart.
+  - Unity führt die Einstellung als veraltet (`Physics.autoSyncTransforms`, auch schon in
+    6.6), in 6.7 wirkt sie noch (geprüft in v1.7.0). Fällt sie weg, muss der Code selbst
+    abgleichen, vor allem dort, wo er Positionen direkt setzt.
+  - **Physik-Einstellungen** stehen in `ProjectSettings/DynamicsManager.asset`, seit v1.7.0
+    im heutigen Format (`serializedVersion: 24` statt 3, mit denselben Werten). Eine
+    Änderung per Text übernimmt Unity mit `AssetDatabase.Refresh()`, ohne Neustart.
 - **Spiellogik an die Zeit binden, nicht an Frames:** Bewegung mit
   `Time.deltaTime`, Abläufe mit `Time.time`. Vorsicht bei Glättungen, die pro
   Frame den Anteil `k × Time.deltaTime` der Reststrecke schließen: Sie hängen
@@ -1072,6 +1634,11 @@ bei 8.
   Abstand der beiden Offsets pro Sekunde und fährt so mit ihrem Flugtempo los. Nach
   2 s steht sie, bei jedem Tempo. Bis v1.4.8 flog sie nach dem Tod weiter auf ihren
   Platz im Run zu und stand nach langen Runs über oder vor dem Wrack.
+- **Kamera-Shake beim Crash** (seit v1.7.0, Moritz, 25.12.2026: „Ja genau so fürs erste“): Die
+  Sicht wackelt 0,5 s und klingt dabei aus, zuerst um 1,2° (`m_crashShake` an der Kamera, 0 schaltet
+  es ab). Sie steht wieder, bevor der Todesbildschirm kommt. Es dreht sich nur die Sicht, der Platz
+  der Kamera bleibt: `BendWorld` krümmt relativ zu ihm, die ganze Welt schwankte sonst mit. Die
+  Drehung ohne Wackeln merkt sich `CameraMotor` in `m_steadyRotation`, darauf glättet er weiter.
 - **Spurwechsel:** `PlayerMotor.Move()` schließt die Lücke zur Zielspur
   exponentiell mit der geflogenen Strecke (`k_LaneChangeSharpness` = 1,25 pro
   Einheit). Ein Wechsel braucht damit bei jeder Geschwindigkeit dieselbe Strecke,
@@ -1081,12 +1648,35 @@ bei 8.
   v1.4.5 schloss er pro Frame `Geschwindigkeit × Frame-Zeit` der Lücke, lief
   deshalb bei 60 FPS langsamer als bei 30 und schoss bei 30 FPS ab
   Geschwindigkeit 30 über die Spur hinaus.
-- **Neigung beim Spurwechsel** gibt es noch nicht. Sie kommt mit dem
-  Schiffs-Remaster in v1.7.0 (Entscheidung Oktober 2026), am besten im Code aus
-  der Seitwärtsbewegung. Die alten Neige-Clips (20° zur Seite und zurück in
-  0,5 s) liefen seit mindestens 2021 nicht, weil der Animator am `Ship` im
-  Prefab `Playership` aus war. Animator, `Player.controller` und Clips sind seit
-  v1.4.6 gelöscht.
+- **Neigung beim Spurwechsel** (seit v1.7.0, Moritz, 25.12.2026: „wenn man halt wirklich lenken
+  würde“): Das Schiff legt sich in die Kurve, bei einem Wechsel um 18 bis 19°, über zwei Spuren um
+  knapp 20°, nie um mehr (`m_maxLeanAngle`). Dazu dreht sich die Nase leicht waagrecht in die
+  Richtung, um gut 9°, nie um mehr als 10° (`m_maxTurnAngle`). Nach gut einer halben Sekunde fliegt
+  es wieder gerade.
+  - `ShipTilt` rechnet beide Winkel aus der Seitwärtsbewegung: Ein Punkt folgt dem Schiff mit
+    Verzögerung, und je weiter es ihm voraus ist, desto schräger liegt es. So bleibt die Neigung
+    bei jedem Tempo und jeder Bildrate fast gleich (gerechnet bei Tempo 13 bis 37 und 30 bis 144 FPS).
+  - **Die Nase gehört dazu:** Die Kamera schaut von hinten oben auf das Schiff. Nur gekippt scheint es
+    von der Spur weg zu zeigen, zu der es fliegt. Deshalb laufen auch beide Winkel zusammen ab: Stand
+    die Nase früher wieder gerade als die Flügel, zeigte das Schiff kurz in die falsche Richtung
+    (verglichen an Bildfolgen aus dem Spiel).
+  - Es dreht sich nur `Playership/Ship/Body` mit Modell und Flamme. Das Schiff mit seinem Collider
+    bleibt gerade, an den Treffern ändert sich nichts.
+  - Die Clips von 2020 (20° zur Seite und zurück in 0,5 s) liefen seit mindestens 2021 nicht mehr und
+    sind seit v1.4.6 gelöscht.
+- **Rolle** (seit v1.7.0, Moritz, 25.12.2026: „wie eine art seitliche rolle“): Zwei schnelle Wischer zur
+  selben Seite drehen das Schiff einmal ganz um seine Längsachse, auf dem Weg über zwei Spuren und
+  genauso am Rand, dort „einfach ne rolle auf der stelle“.
+  - **Schnell** heißt höchstens 0,35 s auseinander (`m_rollInterval` am `PlayerMotor`). Wie beim
+    Doppeltipp beginnt der Wischer, der ein Paar vollmacht, kein neues: Drei ergeben eine Rolle, vier zwei.
+  - **Ablauf:** Sie geht schnell los und läuft weich aus. Nach 0,15 s ist das Schiff halb herum und fast auf
+    seiner Spur, nach gut 0,5 s wieder gerade (`m_rollDuration` an `Body`, 0,6 s). `ShipTilt` rechnet sie zur
+    Neigung dazu, eine zweite Rolle während der ersten kommt einfach obendrauf.
+  - **Nur Optik:** Wie bei der Neigung dreht sich nur `Body`, an den Treffern ändert sich nichts. Sie klingt
+    wie ein Spurwechsel, auch auf der Stelle.
+  - **Für neue Schiffe:** Die Achse geht durch den Drehpunkt des Schiffs, das Modell muss also mittig um ihn
+    sitzen (heute sitzen alle drei 0,1 bis 0,2 darüber). Und seine Unterseite ist jetzt im Spiel
+    zu sehen. Die neun Schiffe von heute sind dort vollständig.
 - **Bewegung testen:** Am einfachsten mit „Space Escaper > Invincible“ (seit
   v1.4.11, siehe „Tests“): Das Schiff fliegt unten durch alle Hindernisse und
   sammelt Münzen, hängt an jedem aber einen Frame. Für genaue Messungen das Schiff
@@ -1134,7 +1724,7 @@ bei 8.
   APK liegt, ist nur der Ersatz für Android vor 8 und wird nie angezeigt. Ein echtes
   adaptives Icon mit getrennten Ebenen kommt mit dem neuen Branding (v1.9.2).
 - **Grafik-API auf Android:** nur OpenGL ES 3 (Player Settings, „Auto Graphics API“
-  aus). Unity 6.6 setzt dabei immer ES 3.1 voraus, der Haken „Require ES3.1“ wirkt
+  aus). Unity setzt dabei seit 6.6 immer ES 3.1 voraus, der Haken „Require ES3.1“ wirkt
   nicht mehr (`PlayerSettings.openGLRequireES31` liefert fest `true`, egal was in
   `ProjectSettings.asset` steht). „Require ES3.1+AEP“ ist seit v1.4.12 aus: Das
   Android Extension Pack bringt Geometrie- und Tessellation-Shader, kein Shader im
@@ -1153,21 +1743,30 @@ bei 8.
 
 ## Bekannte Altlasten (bewusst, noch offen)
 
-- Ungenutzte Materialien und Modelle liegen noch im Projekt, etwa Doppelgänger mit
-  `Unused` im Namen. Aufräumen gehört zum Remaster (v1.7.0), die UI hat Schritt 4 von
-  v1.5.1 aufgeräumt: 30 Bilder aus `2021/`, die drei Preisschilder in `2026/`, den
-  Animator von „Tap to Start“ und die alten Schriften. **Was zum Look von 2020 gehört,
-  bleibt** (Entscheidung 18.11.2026): Ein Classic Mode (v1.9.1) soll später das Original
-  von 2020 zeigen, dessen UI, Sounds, Musik, Objekte und Schiffe, aber mit dem neuen Code
-  und den heutigen Preisen. Das Remaster legt neue Modelle, Materialien, Texturen, Effekte
-  und Sounds deshalb neben die alten, statt sie zu ersetzen. Die Texte im Spiel setzte
-  2020 Neuropol X (`Branding/FontsUsed.txt`), deren kostenlose Lizenz keine Apps abdeckt.
-  Sie ist seit Schritt 4 gelöscht, im Classic Mode nehmen die Texte eventuell die
-  heutigen Schriften. Bitgleiche Duplikate sind seit
-  v1.4.5 gelöscht (39 in `Assets/UI/`, 4 beim Sortieren der Ordner), alle
-  UI-Bilder liegen in `UI/Images/`. Von ihren 87 nutzt das Spiel 49, die übrigen 38 sind
-  die von 2020 (siehe „Ordnerstruktur“). Gleiche Texturen
-  in `Models/` und `Textures/` sind Absicht: die einen gehören zu den
+- **Was zum Look von 2020 gehört, bleibt,** obwohl das Spiel es seit v1.7.0 nicht mehr nutzt
+  (Entscheidung 18.11.2026): Ein Classic Mode (v1.9.1) soll später das Original von 2020
+  zeigen, dessen UI, Sounds, Musik, Objekte und Schiffe, aber mit dem neuen Code und den
+  heutigen Preisen. Das Remaster hat neue Modelle, Materialien, Texturen, Effekte und Sounds
+  deshalb neben die alten gelegt, statt sie zu ersetzen. Die Texte im Spiel setzte 2020
+  Neuropol X (`Branding/FontsUsed.txt`), deren kostenlose Lizenz keine Apps abdeckt. Sie ist
+  seit v1.5.1 gelöscht, im Classic Mode nehmen die Texte eventuell die heutigen Schriften.
+  - **Hangar und Raumhafen gibt es alt in zwei Fassungen** (gefunden am 26.12.2026): vom
+    Januar 2021 für v1.3.0, die zeigte das Spiel bis v1.6.0, und vom September 2020, kurz vor
+    dem ersten Release. Die älteren sind also sehr wahrscheinlich die Originale von v1.0 bis
+    v1.2: `HangarAlternative.prefab` mit orangen Streifen, ohne Plattform, und
+    `NerousSpaceportLowPoly.fbx` mit `SpaceportPalette.mat` in Weiß, Blau und Grün. Wer von
+    beiden in den Classic Mode kommt, entscheidet Moritz. Alle übrigen alten FBX sind von 2020,
+    die des VAGOR erst vom Dezember, er kam mit v1.3.0.
+  - **Wie alt eine Datei ist,** steht in ihr selbst: in einer FBX unter `CreationTimeStamp`, in
+    einer PNG aus GIMP im Chunk `tIME`. Das Repo beginnt mit dem Stand von 2021 und verrät es
+    nicht.
+- **Aufgeräumt in v1.7.0:** 23 Dateien, die nichts nutzt und die kein Classic Mode braucht: 15
+  doppelte oder leere Materialien, ein Entwurf des Tunnels (`Asteroid007`), eine Palette von 3 × 2
+  Pixeln und die Skin-Bilder von ARISTOCRAT und FREETER aus `UI/Images/2021/`. Die UI hatte
+  Schritt 4 von v1.5.1 aufgeräumt, bitgleiche Duplikate v1.4.5. Vor dem Löschen prüfen:
+  `AssetDatabase.GetDependencies` über alle Dateien in `Assets/`, „Find References In Project“
+  fand nur 2 von 31 Chunks mit der Münze, und dazu das Alter (siehe oben).
+- Gleiche Texturen in `Models/` und `Textures/` sind Absicht: die einen gehören zu den
   `.blend`-Quellen, die anderen zu den Unity-Materialien.
 - **Play Store kommt erst mit v2.0** - als *neuer* Store-Eintrag, nicht als Update des
   alten von 2020 (Entscheidung Oktober 2026). Bis dahin bewusst offen:
@@ -1208,7 +1807,7 @@ Szene, und schreibt ihn als `SaveData.json` nach `Application.persistentDataPath
 Alle Skripte lesen und ändern ihn über `SaveSystem.Data`, PlayerPrefs nutzt das
 Spiel nicht mehr.
 
-- **Gespeichert wird sofort** bei Tod, Kauf, Schiffswahl, den Audio-Schaltern und der Wahl
+- **Gespeichert wird sofort** bei Tod, Kauf, Schiffswahl, den Schaltern für Ton und Vibration und der Wahl
   eines Farbschemas oder einer Sprache, dazu beim Pausieren und Beenden der App, für die Regler von Musik und Effekten (siehe
   „Audio-System“). Bis dahin stehen Änderungen nur im Speicher.
 - **Gesamtlautstärke weg** (seit Schritt 3b von v1.5.1): Statt `m_masterVolume` stehen
@@ -1233,6 +1832,8 @@ Spiel nicht mehr.
 - **Sprache** (seit v1.6.0, siehe „Sprachen“ unter „UI“): `m_languageId` ist die ID der
   gewählten (`en`, `de`), leer, bis eine gewählt ist. Bis dahin zeigt das Spiel die Sprache des
   Handys, wenn es sie hat, sonst Englisch.
+- **Vibration** (seit v1.7.0, siehe „Vibration“): `m_isVibrationOn`, an, bis man sie ausschaltet, auch in
+  einem Spielstand von davor.
 - **Versionsnummer:** Jede Datei trägt `m_version`, derzeit 2 (seit v1.4.8, Schiffe
   als ID statt als Nummer). Einen Stand mit anderer Version verwirft
   `SaveData.FromJson`, das Spiel fängt dann neu an (Entscheidung Oktober 2026, es
@@ -1306,7 +1907,7 @@ stecken die Regeln dahinter nicht mehr im `GameManager`, sondern in `SaveData` u
 - **Neuinstallation im Editor testen:** „Space Escaper > Reset Save (New Install)“
   (seit v1.4.11), oder von Hand: Play Mode beenden und `SaveData.json` samt einer
   eventuellen `SaveData.json.tmp` wegschieben. Der nächste Start beginnt mit 0
-  Münzen, Highscore 0, dem Startschiff, den neuen Sounds, Musik und SFX an und beiden
+  Münzen, Highscore 0, dem Startschiff, den neuen Sounds, Musik, SFX und Vibration an und beiden
   Reglern auf 100 %.
 - **Die alten PlayerPrefs** liegen in der Registry unter
   `HKCU\Software\Unity\UnityEditor\ANIMO Games\Space Escaper`, daneben noch der
@@ -1315,7 +1916,9 @@ stecken die Regeln dahinter nicht mehr im `GameManager`, sondern in `SaveData` u
 ## Shop
 
 Seit v1.4.8 beschreibt ein `ShipData`-Asset pro Schiff, was der Shop wissen muss:
-Familie, Preis, Modell und Antriebsflamme. Die Assets liegen in
+Familie, Preis, Modell und Antriebsflamme. Seit v1.7.0 stehen dort auch der Lack und der
+abgerissene Flügel für das Wrack nach dem Crash (siehe „Explosion beim Crash“ unter
+„Aufbau der Szene“). Die Assets liegen in
 `Data/Ships/`, der `ShipCatalog` daneben listet alle Schiffe in der Reihenfolge des
 Hangars: ARISTOCRAT, FREETER und VAGOR (`ShipFamily`) mit je drei Skins, das
 Startschiff vorn. Bis v1.4.7 hing der Shop an Kind-Indizes, mit 9 Kauf-Buttons, 11
@@ -1330,7 +1933,7 @@ Prefab.
   (`SelectOrBuyShownShip`). Seine Komponente `SelectOrBuyButton` zeigt den Preis aus dem
   `ShipData` mit Münze, SELECT oder SELECTED in der Leuchtfarbe (seit v1.5.1, bis dahin
   Bilder). Reichen die Münzen nicht, ist er halb durchsichtig (Canvas Group), ein Tipp
-  kauft dann nichts.
+  kauft dann nichts und klingt seit v1.7.0 auch so (`PurchaseDenied`).
 - **Die Plattform fährt wie auf einem Förderband** (seit v1.5.5, Moritz, 24.11.2026: „wie
   rausgeschoben auf einem förderband nach unten des bildschirms“): Ein Pfeil lässt
   `Hangar.SlideToFamily` Plattform (`Environment/Hangar/Platform`) und Ständer
@@ -1339,32 +1942,35 @@ Prefab.
   Name, Skins, Preis und Schiff, und sie kommt von dort zurück an ihren Platz (0,34 s, ease-out),
   bei beiden Pfeilen gleich. Wie weit, rechnet der `Hangar` aus dem Sichtfeld der Kamera: bis keine
   Ecke der Bounds von Plattform und Schiff mehr über der Ebene des unteren Bildrands liegt, plus
-  0,25, rund 15 Einheiten. Die Wände des Gebäudes stehen 7 neben der Mitte, die Plattform mit
+  0,25, rund 14 Einheiten. Die Wände des Gebäudes stehen 7 neben der Mitte, die Plattform mit
   Radius 4,8 fährt zwischen ihnen. Bis zum Durchsehen fuhr sie wie im Hangar von Version 6 der Mockups zur Seite
   hinaus, dazwischen kurz senkrecht durch den Boden. Ein Tipp auf einen Pfeil während der Fahrt tut
   nichts (wie im Mockup), ein Skin wechselt weiter sofort. Schließt der Hangar mitten in der Fahrt,
-  springt sie ans Ziel und zeigt die neue Familie. Die Fahrt läuft in der Zeit des Spiels, einen
-  Sound hat sie nicht, der kommt mit den neuen Sounds (v1.7.0).
+  springt sie ans Ziel und zeigt die neue Familie. Die Fahrt läuft in der Zeit des Spiels. Ihr
+  Sound (`PlatformSlide`, seit v1.7.0) startet mit ihr, folgt ihren Kurven und rastet nach
+  0,6 s ein. Wer ihre Zeiten ändert, muss ihn neu bauen.
 - **Was der Hangar sonst zeigt** (seit v1.5.1): die Münzen oben rechts, den Namen der
   Familie über den Skins und an jedem Skin-Button Ecken, solange sein Schiff auf dem
   Ständer steht, und einen Haken, sobald es gekauft ist, grün unter dem geflogenen Schiff,
   hellgrau unter den anderen (Wunsch Moritz, 18.11.2026, `ShipButton.ShowState`). Der
   `ShopScreen` setzt das für alle neun Buttons, auch die der ausgeschalteten Familien, bei
   jedem gezeigten Schiff, jedem Kauf und jeder Wahl.
-- **Modelle sind Prefabs** in `Prefabs/Ships/` (`AristocratSkin1.prefab` …), mit
+- **Modelle sind Prefabs** in `Prefabs/Ships/2026/` (`FreeterSkin1.prefab` …, die von 2020 liegen daneben in
+  `Prefabs/Ships/`), mit
   ihrem Platz auf dem Schiff: Versatz und Skalierung stecken in der Wurzel. Der
-  `PlayerShip` setzt das Modell des geflogenen Schiffs unter `Playership/Ship` ein, der
+  `PlayerShip` setzt das Modell des geflogenen Schiffs unter `Playership/Ship/Body` ein, der
   `Hangar` das des gezeigten unter `Environment/ShopShips`, dort in der Mitte und auf
-  `ShipData.HangarScale`, beim ersten Öffnen des Hangars. Beim Tod schaltet der
-  `PlayerShip` das Modell aus, beim Revive wieder an.
-  Die VAGOR-Skins haben eine etwas andere Skalierung als ihre Familie (Skin 1 2,6 ×
-  3,2 × 3,2, Skin 2 und 3 2,7 × 3 × 3), so übernommen aus dem Stand vor v1.4.8.
+  `ShipData.HangarScale` (1 bei Modellen in echter Größe), beim ersten Öffnen des Hangars. Beim Tod schaltet der
+  `PlayerShip` das Modell aus, beim Revive wieder an. Hat es Beine (`LandingGear` an der Wurzel), fährt er sie beim
+  Start des Runs ein, draußen sind sie erst nach dem Neuladen der Szene wieder.
 - **IDs:** Jedes `ShipData` hat eine ID (`AristocratSkin1` …), unter der der
   Spielstand das Schiff speichert. Eine geänderte ID verliert das Schiff in
   bestehenden Spielständen. Das Startschiff legt `ShipCatalog.StarterShip` fest, die
   Reihenfolge im Katalog ist nur die des Hangars.
-- **Ein neues Schiff:** Modell-Prefab in `Prefabs/Ships/` anlegen, ein `ShipData` in
-  `Data/Ships/` mit ID, Familie, Preis, Modell, Hangar-Größe und Flamme, das `ShipData` in den `ShipCatalog` eintragen und einen Skin-Button mit
+- **Ein neues Schiff:** Modell-Prefab im Ordner seines Jahres in `Prefabs/Ships/` anlegen, mit dem Material `Ship.mat`, das bei
+  allen dasselbe ist, und mit Beinen, deren Füße 0,394 unter dem Drehpunkt enden (siehe „ARISTOCRAT“ unter „Aufbau der Szene“), ein `ShipData` in
+  `Data/Ships/` mit ID, Familie, Preis, Modell, Hangar-Größe, Flamme, Lack und abgerissenem Flügel, das `ShipData`
+  in den `ShipCatalog` eintragen und einen Skin-Button mit
   `ShipButton` und dem `ShipData` in die Gruppe der Familie legen, am einfachsten einen
   vorhandenen duplizieren. Der `ShopScreen` findet ihn beim ersten Öffnen des Hangars
   von selbst. Die `ShipCatalogTests` prüfen danach die Daten.
@@ -1374,18 +1980,39 @@ Prefab.
   gerade im Hangar *angesehene*. Flammen und alles im Spiel gehören zum geflogenen -
   die Verwechslung zeigte früher eine falsche, neben dem Schiff schwebende Flamme.
 
-**Antriebsflammen** sind Prefabs in `Prefabs/Ships/`: `FlameAristocrat`,
-`FlameFreeter` und `FlameVagor` mit den Düsen `FlameLeft` und `FlameRight`. Jedes
-`ShipData` verweist auf die Flamme seiner Familie, die Skins teilen sie sich. Der
-`PlayerShip` setzt sie neben das Modell unter `Playership/Ship` und schaltet sie
-für jedes Schiff gleich, nur über das GameObject: aus im Menü und im Hangar, an vom
-Start des Runs bis zum Crash und wieder nach einem Revive. Die Emission bleibt
-immer an. Bis v1.4.7 lagen die Flammen im `Playership.prefab`, und
-`PlayerMotor.m_engineFlame` schaltete beim ARISTOCRAT zusätzlich die Emission. Ein
-versehentlicher Emission-Override in der Szene ließ deshalb den FREETER von v1.4.0
-bis v1.4.2 ohne sichtbaren Antrieb fliegen, während er beim ARISTOCRAT nicht
-auffiel. Weil die Flammen jetzt erst zur Laufzeit entstehen, kann die Szene sie
-nicht mehr überschreiben.
+**Antriebsflammen** sind seit v1.7.0 neu, von Claude gebaut (Moritz, 25.12.2026: „flammen kannste
+erstmal so wie im look 8 machen, aber wird sich dann ändern wenn wir dann die schiffe gemacht haben“):
+heller Kern, orange Flamme, weicher Schein und ein dünner Schweif. Sie liegen in `Prefabs/Ships/2026/`:
+`EngineFlame` ist die Flamme einer Düse, `FlameAristocrat`, `FlameFreeter` und `FlameVagor` setzen sie an
+die Düsen ihrer Familie, VAGOR hat zwei, der ARISTOCRAT dazu eine `EngineBar`, das Lichtband hinter seiner Brücke, und der
+FREETER statt der runden Flamme ein `EngineBand`. Jedes `ShipData` verweist auf die seiner Familie, die Skins
+teilen sie sich. Der `PlayerShip` setzt sie neben das Modell unter `Playership/Ship/Body` und schaltet sie für
+jedes Schiff gleich, nur über das GameObject: aus im Menü und im Hangar, an vom Start des Runs bis zum
+Crash und wieder nach einem Revive. Weil sie erst zur Laufzeit entsteht, kann die Szene sie nicht
+überschreiben. Bis v1.4.7 lagen die Flammen im `Playership.prefab`, und ein versehentlicher Override in
+der Szene ließ den FREETER von v1.4.0 bis v1.4.2 ohne sichtbaren Antrieb fliegen.
+
+- **Das Feuer** ist ein einziges Mesh ohne Partikel (`Models/Ships/2026/EngineFlame.fbx` samt `.blend`,
+  714 Dreiecke). Seine Teile liegen darin in der Reihenfolge, in der sie gezeichnet werden: Schein, außen,
+  Mitte, Kern. Deshalb ordnet Unity die Dreiecke beim Import nicht um („Optimize Mesh“ nur für die
+  Eckpunkte). `ANIMO/EngineFlame` erkennt den Teil an der Vertexfarbe, lässt Streifen und Wülste nach
+  hinten laufen, zerreißt die Spitze und dreht den Schein zur Kamera. Farben und Tempo stehen am Material.
+- **Das Band des FREETER** (Moritz, 26.12.2026: „ein breiter streifen der sich nachsich nach hinten zieht“) ist dasselbe Feuer,
+  nur flach und so breit wie beide Düsen (1.154 Dreiecke): mit ruhigerem Ende (`_Tongues` 0,2) und einem Schein, der als Streifen
+  daneben liegt (`_GlowStraight`), nicht als Kugel darum. Sein Schweif ist 0,6 statt 0,2 breit.
+- **Beim Einschalten** wächst das Feuer in 0,35 s aus der Düse (`EngineFlame.cs`), so lange braucht das
+  Triebwerk im Startsound bis zur vollen Kraft. Genauso hell wird dabei die Glut an den neuen Schiffen: `EngineFlame` setzt
+  dafür den globalen Shader-Wert `_EngineLight`, aus ist er 0.
+- **Der Schweif** ist ein `TrailRenderer`, der 0,32 s des geflogenen Wegs zeigt. Einen Spurwechsel beginnt
+  das Schiff sofort mit vollem Tempo, das gäbe eine harte Ecke. `EngineFlame` zieht deshalb in jedem Frame
+  jeden Punkt zur Mitte seiner Nachbarn, so wird daraus eine Kurve (4 µs pro Schweif im Editor).
+- **Gemessen** im Editor: 2,2 statt 0,9 zusätzliche Draw Calls, beim VAGOR 4,1 statt 1,9, und 884 Dreiecke
+  mehr, beim VAGOR 1.662. Auf dem Handy ist noch nichts gemessen.
+- **An ein neues Schiff anpassen:** ein Prefab mit einem `EngineFlame` (oder `EngineBand`) pro Düse. Platz und Größe stehen in
+  echten Einheiten im Bau-Skript `flame_prefabs.cs`, es rechnet die Drehung und die Skalierung 0,085 von
+  `Playership/Ship` ein. Es liegt mit dem fürs Mesh, Bildern und einem Video in
+  `Space-Escaper/Recordings/Effects/`, den Ordner ignoriert Git.
+- **Die von 2020** aus Partikeln bleiben in `Prefabs/Ships/` für den Classic Mode (v1.9.1).
 
 **Der Preis ist Text** (seit v1.5.1): Der Shop zeigt `ShipData.Price`, ein neuer Preis
 im `ShipData` reicht. Bis dahin waren Preisschilder Bilder (`2026/PriceTag…`, davor die
@@ -1425,7 +2052,8 @@ hinter dem Todesbildschirm weiter, bis ein Revive ihn zurücksetzte.
     der Run beide mit und begann rund 2 Einheiten und 0,2 s weit, sichtbar wurde das erst,
     als die Szene mit den Screens von v1.5.2 länger lud.
 - **Jeder Wechsel** zeigt den Screen des Zustands (`ScreenManager.Show(GameState)`, seit v1.5.5
-  mit Übergang) und setzt `Time.timeScale`, 0 nur in der Pause.
+  mit Übergang) und setzt `Time.timeScale`, 0 nur in der Pause. Nur der Todesbildschirm kommt
+  seit v1.7.0 erst 0,6 s nach dem Crash (siehe „Übergänge“ unter „UI“).
 - **Hinter der Blende** (seit v1.5.5): Die Buttons zum Hangar und zurück und die, die die Szene
   neu laden (Exit in der Pause, Play again, Hangar und Menü auf dem Todesbildschirm), rufen ihre
   Methode über `ScreenManager.ChangeBehindCurtain` auf. Die Methode läuft also erst, wenn die Blende
@@ -1446,14 +2074,15 @@ hinter dem Todesbildschirm weiter, bis ein Revive ihn zurücksetzte.
 
 | Wer | hört auf | und tut |
 |---|---|---|
-| `AudioSystem` | `RunStarted` | Spielmusik und Motor an |
-| | `RunPaused`, `RunResumed` | Motor aus und wieder an, die Musik läuft weiter (siehe „Pause“) |
+| `AudioSystem` | `RunStarted` | Spielmusik und Startsound, der Motor blendet darunter ein |
+| | `RunPaused`, `RunResumed` | Motor blendet aus und wieder ein, die Musik läuft weiter (siehe „Pause“) |
 | | `ShipCrashed` | Musik anhalten, Motor aus (siehe „Audio-System“) |
 | | `ShipRevived` | Musik an derselben Stelle weiter, Motor an |
 | `RunScore` | `RunStarted` | den Highscore merken, den der Run schlagen kann |
 | | `ShipCrashed` | Münzen des Runs gutschreiben, Highscore, speichern |
 | `PlayerShip` | `RunStarted` | Flamme an |
 | | `ShipCrashed`, `ShipRevived` | Modell und Flamme aus und wieder an |
+| `CameraMotor` | `ShipCrashed` | wackelt 0,5 s (seit v1.7.0, siehe „Kamera-Shake beim Crash“ unter „Unity-Besonderheiten“) |
 | `Spaceport` | `RunStarted` | schaltet sich 3 s später aus |
 | `Hangar` | `HangarOpened`, `HangarClosed` | Hangar mit Hangar-Kamera oder Hauptkamera (bis v1.4.13 `CameraSwitch`, das Gebäude schaltete der `GameManager`) |
 | `TileManager` | `ShipRevived` | neue Abschnitte, nur mit `m_respawnsOnRevive` (die Strecke) |
@@ -1548,6 +2177,11 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     `ScreenFadeTests`). Einfaches Überblenden ließe hinter zwei fast deckenden Gründen in der Mitte
     ein Viertel der Welt durchscheinen, so bleibt es bei den 2 % eines Grunds. Liegt oben ein Screen
     ohne Grund, etwa die Spielanzeige über der Welt, ist es einfaches Überblenden.
+  - **Der Todesbildschirm wartet 0,6 s** (seit v1.7.0, Moritz, 24.12.2026: „damit man kruz die
+    explosion noch ein bisschen mehr sieht“), denn er dunkelt die Welt ab. So lange bleibt die
+    Spielanzeige stehen, nimmt aber keine Tipps mehr an (`k_DeathScreenDelay`,
+    `WaitForDeathScreen`). Kommt vorher ein anderer Screen, etwa der des Runs nach einem Revive,
+    fällt der Todesbildschirm aus, und die Spielanzeige nimmt wieder Tipps an.
   - **Jeder Screen hat eine Canvas Group** für Alpha und Tipps. Der Screen, der geht, nimmt sofort
     keine Tipps mehr an, der neue gleich. Ein Wechsel mitten in einem Übergang beendet den laufenden
     sofort. Am Ende ist der alte aus und der neue in Ruhe: Alpha 1, an seinem Platz, nimmt Tipps an.
@@ -1588,7 +2222,7 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
   und Todesbildschirm (Zeit, Score, „NEW HIGHSCORE“, Münzen, Strecke, Revive-Button nur,
   solange der Run ihn noch hat, seit v1.5.3 die Karte mit dem, was der Run freigeschaltet
   hat) setzen ihre Texte beim Einschalten, aus dem Spielstand, dem `RunScore` und dem
-  `AchievementTracker`, Hauptmenü und Todesbildschirm auch bei `AchievementTracker.Unlocked`. Die
+  `AchievementTracker`, das Hauptmenü auch bei `AchievementTracker.Unlocked`. Die
   Spiel-UI folgt dem `RunScore` in `LateUpdate`, also mit dem Score dieses Frames, und
   setzt einen Text nur, wenn sich seine Zahl ändert. Steigen die Münzen, poppt das
   Icon. Seit v1.5.3 hört auch sie auf `AchievementTracker.Unlocked`, für das Popup im Run. Der
@@ -1600,8 +2234,9 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
   schon der Score dieses Runs. Der allererste Run hat keinen Highscore zu schlagen.
 - **Einblendungen im Run** (seit v1.5.1): Alle 100 Punkte zeigt die Spiel-UI 2,5 s lang
   die Leiste bis zum Highscore (`m_highscoreBarStep` im Inspector), hat der Run ihn
-  geschlagen, einmal „NEW HIGHSCORE!“. Im ersten Run nach dem Start der App steht „SWIPE
-  TO CHANGE LANES“ über dem Schiff, bis zum ersten Wischer oder 6 s lang. Seit v1.5.3 kommt
+  geschlagen, einmal „NEW HIGHSCORE!“, seit v1.7.0 mit einem leisen Sound. Im ersten Run nach dem Start der App steht „SWIPE
+  TO CHANGE LANES“ über dem Schiff, bis zum ersten Wischer oder 6 s lang, seit v1.7.0 höchstens
+  bis zum Crash, sonst läge es über der Explosion. Seit v1.5.3 kommt
   unter der Leiste 2,5 s lang, was der Run an Achievements freischaltet (siehe „Achievements“).
   Die Zeiten laufen über `Time.time`, sie stehen in der Pause also still. Gespeichert sind
   alle vier ausgeschaltet, `LayoutTests` prüft sie trotzdem, er schaltet in seiner Kopie alles
@@ -1672,9 +2307,10 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     etwas erreicht hat). Was mitten im Run freischaltet, speichert er gleich, das kommt pro
     Achievement einmal vor. SPACE ACHIEVER schaltet im selben Aufruf frei wie das letzte der
     anderen. Was neu freigeschaltet ist, meldet `AchievementTracker.Unlocked`, mit den gerade
-    freigeschalteten. Hauptmenü, Spielanzeige und Todesbildschirm hören darauf, denn sie gehen
-    beim Wechsel des Zustands an, vor dem Ereignis des `GameManager`, das das Freischalten
-    auslöst.
+    freigeschalteten. Hauptmenü und Spielanzeige hören darauf, denn sie gehen beim Wechsel des
+    Zustands an, vor dem Ereignis des `GameManager`, das das Freischalten auslöst. Der
+    Todesbildschirm hört seit v1.7.0 nicht mehr mit: Er kommt 0,6 s nach dem Crash, da ist alles
+    gezählt.
   - **Kopf:** der der Settings, der lange Titel wie im Mockup in 20 statt 24. Rechts zeigt ein
     Ring den Anteil der freigeschalteten an allen 12, abgeholt oder nicht (im Mockup 3 von 6
     als 50 %), abgerundet, 100 % heißt also alle (`Achievements/SafeArea/Progress`):
@@ -1728,10 +2364,11 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     herein und steigt wieder hinaus wie die Leiste (siehe „Einblendungen im Run“). Mehrere kommen
     nacheinander, in der Pause steht die Zeit. Beim Start des Runs kommen LIFTOFF, IT’S WORKING
     und IT’S JUST AN EMPTY CUP, mitten im Run FLY AWAY und MONEY, MONEY, MONEY. Was erst der
-    Crash freischaltet (ANOTHER HAPPY LANDING), zeigt nur die Karte: Die Spielanzeige ist dann
-    schon aus und hört nicht mit, nach einem Revive kommt es also nicht noch einmal. Dazu klingt
-    `AchievementUnlocked` aus der `AudioBank`, bis zu eigenen neuen Sounds (v1.7.0) `ShipSelect`
-    von 2020. Ob jedes Achievement hineinpasst, prüft `LayoutTests`.
+    Crash freischaltet (ANOTHER HAPPY LANDING), zeigt nur die Karte: Die Spielanzeige steht dann
+    zwar noch, nimmt aber nur an, was im Zustand `Run` freischaltet, nach einem Revive kommt es also
+    nicht noch einmal. Dazu klingt
+    `AchievementUnlocked` aus der `AudioBank`, seit v1.7.0 ein eigener Sound (siehe „Audio-System“), im
+    Classic Mode `ShipSelect` von 2020. Ob jedes Achievement hineinpasst, prüft `LayoutTests`.
   - **Todesbildschirm:** die Karte „ACHIEVEMENT UNLOCKED“ des Mockups unter den Kacheln
     (`DeathMenu/SafeArea/Top/UnlockedCard`), sobald der Run etwas freigeschaltet hat, auch vor
     einem Revive: das erste mit seiner Belohnung, mehr als eins zählt das Label als „· +1“. Ihr
@@ -2071,8 +2708,8 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     einen Schein von 30 Einheiten um eine Platte mit Radius 20 bei Faktor 2: Faktor
     40 / Radius passt ihn an eine Platte an, er reicht dann 1,5 Radien hinaus. Seit v1.5.4
     hat jedes Farbschema eigene Leuchten (siehe „Farbschemata“).
-  - **Was erst später kommt, ist ausgegraut** (seit Schritt 3b): Vibration und
-    Datenschutz in den Settings (bis v1.6.0 auch die Sprache), der Inhalt der Collectibles und seit v1.5.3 die vier
+  - **Was erst später kommt, ist ausgegraut** (seit Schritt 3b): der
+    Datenschutz in den Settings (bis v1.6.0 auch Sprache und Vibration), der Inhalt der Collectibles und seit v1.5.3 die vier
     Achievements der Collectibles und SPACE ACHIEVER (siehe oben), bis zu ihren Screens in
     v1.5.2 auch Credits, Achievements und Collectibles.
     Ausgegraut heißt feste Farben, wie CSS `opacity: 0.4` auf dem Untergrund aussähe, keine
@@ -2099,9 +2736,11 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     eingefärbt. Das Logo ist Bruno Ace SC als Bild mit 3 Pixeln pro Einheit, die Schrift
     selbst liegt nicht im Projekt. `SkinFrame`, die Ecken um den gezeigten Skin, ist ein
     9-Slice mit 2 Pixeln pro Einheit. Nur die Münze und das Schiff der Credits sind kein
-    HTML: Die Münze ist die rostige Mutter von 2020, enger zugeschnitten (siehe „Texturen“),
-    ihr Rechteck zeigt also die ganze Mutter. Das Schiff (`CreditsShip`, seit v1.5.2) ist das
-    Bild von Aristocrat Skin 1 aus `2021/Shop/` ohne seine Platte, 122 × 124 Pixel.
+    HTML: Die Münze ist seit v1.7.0 ein Bild der neuen aus dem Spiel, bis dahin war sie die
+    rostige Mutter von 2020, beide so zugeschnitten, dass sie ihr Rechteck füllen (siehe
+    „Texturen“). Das Schiff (`CreditsShip`, seit v1.5.2) und die Bilder
+    von ARISTOCRAT und VAGOR an ihren Skin-Buttons sind seit v1.7.0 die neuen Schiffe, wie sie im Hangar stehen. Das der Credits hat
+    122 × 124 Pixel und keine Platte.
 - **Ein Canvas pro Screen,** damit eine Änderung nur ihren eigenen Screen neu baut. Im
   Run baut der Canvas nur noch neu, wenn sich Score oder Münzen ändern (gemessen in 2
   von 30 Frames, vor Schritt 3b) und seit v1.5.1, wenn eine Einblendung kommt oder geht,
@@ -2149,7 +2788,7 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
   läuft (Übergänge, Schalter), nimmt unskalierte Zeit, was im Run läuft, die Zeit des Spiels, so
   steht es in der Pause. Sitzt ein Element in einer Layout-Gruppe, bewegt sich ein Kind von ihm, wie bei den Pfeilen
   des Wisch-Hinweises. Version 6 der Mockups bewegt sonst nur noch die Flamme des Schiffs, die im
-  Spiel ein Partikelsystem ist.
+  Spiel ihr eigener Shader bewegt.
   **Fast gleiche Positionen übernimmt Unity nicht** (gesehen in v1.5.5): Ändert eine neue
   `anchoredPosition` die alte um weniger als rund ein Millionstel ihres Werts, bleibt die alte stehen,
   Alpha übernimmt es dagegen immer. Eine Bewegung, die sanft ausläuft, bleibt so manchmal um diesen
@@ -2225,9 +2864,10 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
 ## Eingabe (Input System)
 
 Seit Oktober 2026 (v1.4.2) läuft alle Eingabe über das **Input System Package**
-(`com.unity.inputsystem` 1.20.1). Active Input Handling steht auf „Input System
-Package (New)" (`activeInputHandler: 1`), der alte Input Manager ist aus. Diese
-Einstellung zu ändern erfordert einen Editor-Neustart.
+(`com.unity.inputsystem` 6.7.0, seit Unity 6.7 ein Core-Paket, seine Version gehört also
+zum Editor). Active Input Handling steht auf „Input System Package (New)"
+(`activeInputHandler: 1`), der alte Input Manager ist aus. Diese Einstellung zu ändern
+erfordert einen Editor-Neustart.
 
 - **Kein `UnityEngine.Input` mehr verwenden** (`Input.GetMouseButton`, `Input.touches`,
   `Input.GetKey` …). Das kompiliert weiterhin, wirft zur Laufzeit aber eine
@@ -2254,7 +2894,7 @@ Einstellung zu ändern erfordert einen Editor-Neustart.
   0,3 s nacheinander aufsetzen, die erste ohne Wischer losgelassen. Er zählt beim
   Aufsetzen der zweiten, und die startet keinen weiteren (wie bei Android).
 - **Tasten zum Testen im Play Mode:** Die Pfeiltasten wirken wie Wischer, ←/→
-  wechseln also die Spur. Zweimal Leertaste ist ein Doppeltipp, die Leertaste
+  wechseln also die Spur, zweimal schnell dieselbe ergibt eine Rolle. Zweimal Leertaste ist ein Doppeltipp, die Leertaste
   ist kein UI-Submit (das ist nur Enter). Gamepad-Steuerung und A/D gibt es
   bewusst nicht (Entscheidung Oktober 2026). Im Editor kommen Tastatur und Maus
   nur an, wenn das Game-Fenster den Fokus hat (Standardverhalten des Input
@@ -2363,21 +3003,76 @@ Zentral ist `AudioSystem` (DontDestroyOnLoad, Singleton) mit drei AudioSources:
 One-Shot-SFX, Motor-Loop, Musik. Alle drei routen in `GameAudio.mixer`
 (Master → Music / SFX).
 
+**Die Gruppe Master steht auf -3 dB** (seit v1.7.0, Moritz, 24.12.2026): Die neue Spielmusik ist
+bis 0 dB ausgesteuert, mit Motor und Effekten darüber übersteuerte die Summe. In 32 s aus dem
+Spiel (siehe „Die fertige Mischung aufnehmen“) läge sie mit 0 dB an 10 Stellen über der Grenze,
+mit -3 dB an keiner, die lauteste liegt bei -0,05 dB. Der Wert steht im Snapshot des Mixers
+(`m_FloatValues`), die Regler im Spiel ändern nur Music und SFX.
+
 **Clips liegen nicht im AudioSystem, sondern in `AudioBank`-ScriptableObjects** -
 `ClassicBank.asset` (Originalsounds 2020) und `NewBank.asset`. Umschalten heißt
 Bank wechseln. Wichtig für die Erweiterung:
 
 - **Einen neuen Sound hinzufügen = ein Feld mit Property in `AudioBank.cs`**, dazu
   eine `Play…`-Methode im AudioSystem. Beide Banks bieten den Slot dann automatisch
-  an. Nicht zurück zu Einzelfeldern im AudioSystem gehen.
-- Ein leerer Slot fällt automatisch auf die andere Bank zurück. `NewBank` enthält
-  aktuell nur die zwei neuen Musikstücke; alle SFX kommen deshalb noch aus Classic.
-  Das ist gewollt und kein Fehler. Die neuen SFX sind auf **v1.7.0** verschoben
-  (Art- und Sound-Remaster); v1.4.0 wurde ohne sie abgeschlossen. Seit v1.5.3 haben die
-  Banks einen Slot `AchievementUnlocked` für das Popup der Achievements im Run, in Classic
-  vorerst mit `ShipSelect` von 2020, in `NewBank` leer wie die übrigen SFX. Über Unity
-  gespeichert ändert eine Bank nur die Zeilen, die sich ändern, der alte Eintrag
+  an. Nicht zurück zu Einzelfeldern im AudioSystem gehen. Hört man einen Sound ständig, bekommt
+  er mehrere Varianten in einer Liste wie `m_laneChanges`. Sie kommen reihum, denn Zufall aus
+  `UnityEngine.Random` änderte die Strecke, die `RunTests` mit festem Zufall fliegt.
+- Ein leerer Slot fällt automatisch auf die andere Bank zurück. Seit v1.7.0 hat `NewBank` in
+  jedem Slot einen eigenen Sound: die zwei neuen Musikstücke, fünf SFX von Moritz (Button,
+  Münze, Schiff wählen, kaufen und zu wenig Münzen, fürs Erste fertig) und sieben von Claude
+  (Explosion, Motor, Achievement, Start, Spurwechsel, Highscore und Plattform, siehe unten). In
+  Classic sind alle leer, die es 2020 nicht gab, dort spielt das Spiel die neuen, nur das Popup der
+  Achievements klingt wie `ShipSelect` von 2020. Über
+  Unity gespeichert ändert eine Bank nur die Zeilen, die sich ändern, der alte Eintrag
   `Assembly-CSharp::AudioBank` bleibt stehen (geprüft in v1.5.3 an Kopien beider Banks).
+- **Zu wenig Münzen** klingt nach `PurchaseDenied.wav`, bis v1.7.0 `ShipDeselect.wav` (Moritz,
+  24.12.2026: „ShipDeselect in Kaufen ohne genug münzen umfunktionieren“): Ein Schiff abwählen gibt
+  es im Spiel nicht, der Sound spielte also nirgends. Im Live-Set heißt seine Spur noch „Deselect“,
+  der Export gehört unter den neuen Namen.
+- **Sieben Sounds sind gerechnet statt aufgenommen** (seit v1.7.0, von Claude auf Wunsch von
+  Moritz, 24.12.2026), in Python nur aus Rauschen und Sinus, ohne fremde Samples. Die Skripte
+  liegen in `Space-Escaper/Recordings/`, unter `Explosion/Scripts/` und `Sounds/Scripts/`, den
+  Ordner ignoriert Git.
+  - **`New/Explosion.wav`** (gefällt Moritz): Knall, zwei Schläge, Grollen, Feuer, Druckwelle,
+    klirrendes Metall, Knistern und etwas Raum. 2,9 s, so laut wie die von 2020 (-7,6 LUFS in den
+    lautesten 400 ms). Was ein Handy-Lautsprecher davon wiedergibt (über 350 Hz), ist rechnerisch
+    2,6 dB lauter.
+  - **`New/Engine.wav`:** eine Schleife von 6 s aus Triebwerksrauschen, Grollen und einem Brummton
+    auf F, dem häufigsten Ton der neuen Spielmusik, so reibt er sich nicht mit ihr. Nahtlos ist
+    sie, weil sich alles darin nach genau 6 s wiederholt, auch das Rauschen. Die Datei hat schon
+    22050 Hz, denn beim Umrechnen im Import entstünde eine Naht. -19 LUFS: Unter der neuen Musik
+    ist er rechnerisch so präsent wie der alte Motor unter der alten. Der liegt fast ganz unter 160 Hz,
+    auf einem Handy-Lautsprecher kommt der neue rund 10 dB lauter an.
+  - **`New/AchievementUnlocked.wav`:** ein dumpfer Schlag und vier schnelle Glockentöne (F, A, C, F)
+    mit den Obertönen der neuen Münze, der letzte klingt mit einem leisen Akkord aus. 1,7 s,
+    -16,5 LUFS, damit das Popup mitten im Run über der Musik zu hören ist.
+  - **`New/Launch.wav`** (Moritz: „wo kurz so engine start kommt, aber so ohne klickern“): Das
+    Triebwerk läuft an, 1,7 s lang. Rauschen, Brummen und Turbine steigen mit der Drehzahl, nach
+    0,37 s ist es am lautesten (-14 LUFS), dann bleibt der Motor übrig. Nichts darin tickt oder
+    klingelt, nur im allerersten Run klingen die Glocken des Achievements LIFTOFF dazu.
+  - **`New/LaneChange1.wav` bis `3`:** ein kurzer, leiser Luftzug (0,3 s, -27 LUFS).
+  - **`New/NewHighscore.wav`** (Moritz: „aber subtle“): drei weiche Töne (F, C, F) mit leisem Akkord,
+    2,2 s, -21 LUFS.
+  - **`New/PlatformSlide.wav`:** Rollen und Motor der Plattform, dann rastet sie ein, 1,05 s, -20,5 LUFS.
+- **Der Motor blendet ein und aus** (seit v1.7.0): beim Start des Runs 1,2 s lang unter dem
+  Startsound, sonst in 0,1 s, gerade langsam genug, dass nichts knackt. `Launch.wav` enthält nur,
+  was der Loop in dieser Zeit noch nicht bringt, `k_LaunchFadeDuration` im `AudioSystem` und `FADE`
+  im Skript des Sounds gehören also zusammen. Gerechnet wird mit der echten Uhr
+  (`Time.realtimeSinceStartup`): Der Startsound läuft auch in den langen Ladeframes nach „Play
+  again“ weiter, und in der Pause steht die Zeit des Spiels. Geht die App in den Hintergrund, ist
+  der Motor sofort still, denn danach kommt vielleicht kein Frame mehr.
+- **Die fertige Mischung aufnehmen** (seit v1.7.0): `python record.py Run` in
+  `Recordings/Sounds/Scripts/` spielt im offenen Editor einen Ablauf über die echten Buttons und
+  schreibt `Recordings/Sounds/Run.wav`, in 35 s und ohne einen Ton aus den Lautsprechern. Es zeigt,
+  wann welcher Sound spielt und ob etwas übersteuert, einen eigenen Ablauf nimmt es als zweites
+  Argument. Was dabei zählt, falls man es ändert:
+  - `AudioListener.volume` springt beim Start des Play Mode auf 1 zurück, still bleibt es nur über
+    den Mute-Knopf der Game View (`EditorUtility.audioMasterMute`). Läuft `AudioRenderer`, gibt
+    Unity nichts mehr an die Lautsprecher, erst dann löst das Skript ihn.
+  - `AudioRenderer` braucht `Time.captureFramerate` und rechnet in Blöcken von 1024 Samples, ein
+    Frame hat nur 800. Den Rest merkt es sich nur, wenn `Render` in jedem Frame läuft, auch mit 0
+    Samples, sonst kommt nie etwas.
 
 Vier Fallen, die hier schon einmal Bugs verursacht haben:
 
@@ -2392,7 +3087,9 @@ Vier Fallen, die hier schon einmal Bugs verursacht haben:
     eine Gesamtlautstärke) und `ClassicModeToggle` (bis v1.5.0 „Use new Sound“, seit
     v1.5.1 umgekehrt: an heißt die Sounds von 2020), unter `UI/PauseMenu` der
     `PauseMenuScreen` die Schalter `MusicButton` und `SfxButton` (seit v1.5.1, bis dahin in
-    den Settings). Ein neues Bedienelement für den Ton kommt in einen der beiden. Bis v1.4.13
+    den Settings). Ein neues Bedienelement für den Ton kommt in einen der beiden. Am `SfxSlider`
+    selbst sitzt seit v1.7.0 ein `SliderReleaseSound`: Beim Loslassen klingt eine Münze in der neuen
+    Lautstärke. Die Musik braucht das nicht, sie läuft beim Ziehen. Bis v1.4.13
     hielt das AudioSystem die Referenzen selbst und übernahm sie nach jedem Reload
     von seiner Szenenkopie (`AdoptSceneReferencesFrom`). Geprüft in v1.5.0 über die
     echten Buttons: Öffnen aus Hauptmenü und Pause, alle vier Elemente umschalten,
@@ -2400,7 +3097,7 @@ Vier Fallen, die hier schon einmal Bugs verursacht haben:
   - Klicksounds kommen von der Komponente `ButtonClickSound` am jeweiligen Button.
     Die alten Klick-Events zeigten seit Februar 2026 ins Leere. Kauf-Buttons haben
     bewusst keinen Klick, sie spielen eigene Select-/Kauf-Sounds; der Start-Button
-    hatte nie einen. Die beiden Stumm-Schalter spielen ihren Klick seit v1.5.0 über
+    hatte nie einen, seit v1.7.0 klingt dort der Startsound. Die beiden Stumm-Schalter spielen ihren Klick seit v1.5.0 über
     ihren Screen (seit v1.5.1 die Pause), nach dem Umschalten: Wer die SFX ausschaltet, hört
     keinen Klick, wer sie einschaltet, hört ihn. Vorher ergab sich das nur aus der
     Reihenfolge, in der die Listener dazukamen.
@@ -2412,7 +3109,8 @@ Vier Fallen, die hier schon einmal Bugs verursacht haben:
   kompiliert also nicht. Bis v1.4.13 teilten sich `GameManager`,
   `PlayerMotor` und `PauseMenu` diese Aufgabe, und ein Musik-Stopp in
   `PlayerMotor.StartRunning()` würgte früher die gerade gestartete Spielmusik ab.
-  Einzelne Sounds (Explosion, Münze, Klicks, Kauf) spielt weiter, wer sie auslöst.
+  Einzelne Sounds (Explosion, Münze, Klicks, Kauf, Spurwechsel, Highscore, Plattform) spielt
+  weiter, wer sie auslöst, nur der Startsound gehört zum Motor.
 - **Mute ist Pause, nicht Lautstärke 0.** Musik wird pausiert (Position bleibt
   erhalten, Dekodierung stoppt wirklich), SFX werden gar nicht erst abgespielt.
   Beim Tod hält das Spiel die Musik seit v1.4.4 genauso an (`PauseMusic`, heute bei
@@ -2446,6 +3144,16 @@ Vier Fallen, die hier schon einmal Bugs verursacht haben:
 Vorbis-Qualität 0.6. Das hat den PCM-Speicher von ~75 MB auf ~0,8 MB gesenkt. Neue
 Clips entsprechend importieren, sonst landen sie wieder komplett im RAM.
 
+- **Die SFX der `NewBank` haben dazu „Preload Audio Data“ an** (seit v1.7.0). Sonst lädt jeder
+  erst, wenn er zum ersten Mal spielt, und der Frame der Münze oder des Crashs wartet darauf (im
+  Editor 0,2 bis 3,7 ms). Zusammen belegen sie 1,7 MB und 200 KB im Build. Die von 2020 laden
+  weiter erst bei Bedarf, also nur im Classic Mode.
+- **Eine neue WAV** importiert Unity mit voller Rate und Qualität 1, das meldet `AudioBankTests`.
+  Ersetzt man eine unter demselben Namen, behält sie ihre Einstellungen.
+- **Hörbar kostet das nichts:** Über 11 kHz, was bei 22050 Hz wegfällt, liegen Moritz' Sounds
+  mindestens 45 dB unter dem Rest, und Pegel und Klang blieben gleich. Was Unity nach dem Import
+  wirklich abspielt, gibt `AudioClip.GetData` her, damit ist auch die Naht des Motors geprüft.
+
 **Ableton-Projekt der neuen SFX:** In `Audio/New/SoundEffects Project/` entstehen
 die neuen Sounds als Live-Set (seit Oktober 2026). Es liegt bewusst in `Assets/`,
 neben den fertigen Sounds (Entscheidung Oktober 2026).
@@ -2466,6 +3174,11 @@ neben den fertigen Sounds (Entscheidung Oktober 2026).
   Oktober 2026). Kommen Samples von woanders dazu, holt File > Collect All and Save
   sie ins Projekt. Samples aus Core Library und Packs dabei nicht mitkopieren, das
   Repo ist öffentlich.
+- **Lizenz der Samples** (EULA von Ableton, Abschnitt 5(3), ableton.com/en/eula, gelesen am
+  26.12.2026): Klänge daraus dürfen ins Spiel, eine Nennung verlangt sie nicht. Verboten ist, die
+  Samples weiterzugeben und ein unverändertes Sample ganz allein als Spielsound zu nehmen. Die
+  fünf im Spiel sind kurze Stücke aus einem Loop oder mit einem Instrument gespielt, alle durch
+  EQ, Kompressor und Sättigung bearbeitet.
 - **Ins Spiel kommen nur die Exporte:** fertige SFX als WAV nach `Audio/New/`
   exportieren und wie oben importieren. Banks und Code zeigen nie auf Dateien im
   Projektordner.
@@ -2473,12 +3186,34 @@ neben den fertigen Sounds (Entscheidung Oktober 2026).
   `.meta` an und importiert Aufnahmen in `Samples/` als AudioClips. In den Build
   kommen sie nur, wenn etwas auf sie verweist.
 
+## Vibration
+
+Seit v1.7.0 vibriert das Handy bei Münzen und beim Crash (Moritz, 25.12.2026: „Ja machen wir so.“),
+von Anfang an. Der Schalter dafür steht in den Settings unter GAME, er speichert sofort und vibriert beim
+Einschalten gleich einmal wie ein Crash.
+
+- **Code:** die statische Klasse `Vibration` in `Scripts/Game/`. `Coin` ruft `VibrateForCoin`, der `PlayerMotor`
+  `VibrateForCrash`. Sie spricht direkt mit dem Vibrator von Android, denn `Handheld.Vibrate` kennt keinen kurzen
+  Impuls. Alles dafür entsteht einmal beim Start, eine Münze kostet nur noch den Aufruf.
+- **Münze:** der fertige Effekt `EFFECT_TICK`, vor Android 10 ein schwacher Impuls von 15 ms. **Crash:** ein Stoß mit
+  voller Kraft, der in 0,27 s abklingt und bei 0 endet, sonst schwingt der Motor nach. Ab Android 13 sagt jede
+  Vibration dazu, wofür sie ist: `USAGE_MEDIA`, das ist auch für Spiele gedacht.
+- **Die Berechtigung** `android.permission.VIBRATE` bringt `Plugins/Android/Vibration.androidlib` mit. Ihre
+  `build.gradle` braucht zwei Dinge: einen Namespace, den lässt Unity in der weg, die es sonst selbst schreibt, und
+  dann scheitert der ganze Build, und `minSdk`, sonst hält Android die Bibliothek für uralt, und die App fordert auch
+  Telefonstatus und Speicherzugriff an. Geprüft an der APK eines kleinen Testprojekts
+  (`aapt2 dump permissions`). Wer das Plugin ändert oder ein neues dazulegt, prüft es dort wieder.
+- **Im Editor** passiert nichts, Tests hören auf `Vibration.Vibrated`.
+- **Auf dem Handy** ist noch nichts gespürt oder gemessen: wie sich beides anfühlt, ob viele Münzen hintereinander
+  stören und was ein Aufruf kostet.
+
 ## Render Pipeline: URP
 
 Das Projekt lief bis September 2026 auf der Built-in Render Pipeline und wurde auf
-**URP 17.6.0** umgestellt. Die Migration ist abgeschlossen: URP Asset liegt unter
-`Assets/Settings/UniversalRenderPipeline.asset` (Renderer: `UniversalRenderer.asset`)
-und ist in Project Settings > Graphics zugewiesen, alle Materialien sind konvertiert.
+**URP** umgestellt (seit v1.7.0 Version 17.7.0). Die Migration ist abgeschlossen: Das URP
+Asset liegt unter `Assets/Settings/UniversalRenderPipeline.asset` (Renderer:
+`UniversalRenderer.asset`) und ist in Project Settings > Graphics zugewiesen, alle
+Materialien sind konvertiert.
 
 **Eine Qualitätsstufe, „Mobile“** (seit v1.4.12). Bis dahin gab es die sechs Stufen
 aus Unitys Vorlage für die Built-in Pipeline, „Fastest“ bis „Fantastic“. Genutzt hat
@@ -2494,9 +3229,9 @@ dazu, siehe „Texturen“.
 - **Werte für Dinge, die das Spiel nicht hat,** stehen auf Unitys mittleren Werten
   statt auf denen von „Fastest“: LOD Bias 1 statt 0,3, Skin Weights 2 Bones statt 1,
   Particle Raycast Budget 256 statt 4. Es gibt keine LODs und keine Modelle mit
-  Knochen, und die einzige Partikel-Kollision (Debris der Explosion) rechnet genau,
+  Knochen, und die einzige Partikel-Kollision (Debris der Explosion von 2020) rechnete genau,
   ohne Budget (geprüft in v1.4.12: die Szene und alle 120 Prefabs und Modelle, die sie
-  nutzt). Mit den alten Werten sähen neue Inhalte ab dem Remaster (v1.7.0) still
+  nutzt). Seit der neuen Explosion (v1.7.0) kollidiert kein Partikel mehr. Mit den alten Werten sähen neue Inhalte ab dem Remaster (v1.7.0) still
   schlechter aus.
 - **Ändern** in Project Settings > Quality oder per Code wie das Quality-Fenster:
   `SerializedObject` auf `ProjectSettings/QualitySettings.asset`, danach
@@ -2559,9 +3294,12 @@ Build die Dateien erneut, etwa nach Änderungen an Qualitätsstufen oder Rendere
 neuen Stand in einem eigenen Commit aufnehmen, nicht vermischt mit inhaltlichen
 Änderungen.
 
-Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, 13 auf URP/Lit, 7 auf URP
-Particles (Lit/Unlit), 2 TextMesh Pro (dazu das Material in jedem Font Asset), 1 auf
-dem eingebauten `Unlit/Texture` (der Sternenhintergrund,
+Shader-Verteilung: 28 Materialien auf `ANIMO/BendWorld` (seit v1.7.0 nur noch Modelle von 2020), seit v1.7.0 37 für
+Münze, Münzstaub, Explosion, Flammen, Asteroiden, Hangar, Raumhafen und Schiffe (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`,
+3 auf `ANIMO/EngineFlame`, je 2 auf `ANIMO/ExplosionWreck`, `ANIMO/Coin`, `ANIMO/SoftShadow` und `ANIMO/Spaceport`, je 1 auf
+`ANIMO/ExplosionFire`, `ANIMO/Dust`, `ANIMO/CoinGlow`, `ANIMO/Hangar`, `ANIMO/PowerCore`, `ANIMO/PowerGlow` und
+`ANIMO/Ship`), 4 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
+jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
 `Materials/Skybox/Background.mat`).
 
 **Always Included Shaders** (Project Settings > Graphics) kommen in jeden Build, auch
@@ -2580,30 +3318,29 @@ Wichtig bei Änderungen daran:
   passen Schatten und Tiefe nicht zur sichtbaren Geometrie. Im Built-in erledigte
   das `addshadow`.
 - Property-Namen `_MainTex` und `_Curvature` sind bewusst URP-untypisch beibehalten
-  (statt `_BaseMap`), damit die 34 Materialien ihre Zuweisungen und Werte behalten.
+  (statt `_BaseMap`), damit die 28 Materialien ihre Zuweisungen und Werte behalten.
   Beim Umbenennen wären sie alle weg.
 - Alle Properties gehören in den einen `UnityPerMaterial`-CBUFFER, sonst bricht die
   SRP-Batcher-Kompatibilitaet.
 
-**Bekannte Regression (provisorisch entschaerft, echte Loesung offen):**
-`Effects/.../Materials/ExplosionDistortion.mat` nutzte im Built-in einen
-GrabPass-Verzerrungsshader. GrabPass gibt es in URP nicht; der Converter hat das
-Material auf URP Particles/Unlit gesetzt. Ergebnis: statt einer unsichtbaren
-Verzerrung ein sichtbarer, hell-oranger Sprite mitten in der Explosion
-(im Play Mode bestaetigt).
+**Effekte von 2020** (Explosion und Münzstaub aus dem Particle Pack, dazu die eigenen Flammen) zeigt das
+Spiel seit v1.7.0 nicht mehr, sie bleiben für den Classic Mode (v1.9.1). Der Umstieg auf URP hatte Explosion
+und Staub im September 2026 beschädigt. Gemerkt haben wir es erst in v1.7.0, dort sind `Explosion.mat`,
+`Dust.mat` und `SmokeDark.mat` repariert, `EffectTests` passt darauf auf:
 
-Provisorischer Fix (September 2026): Alpha von `_BaseColor` und `_Color` auf **0**
-gesetzt, RGB absichtlich stehen gelassen, damit der Originalwert
-(1.189, 0.767, 0.434) noch ablesbar ist. Das Partikel ist damit unsichtbar - der
-Zustand entspricht optisch dem vor der Migration.
-
-Was weiterhin fehlt: der Verzerrungseffekt selbst. Ein echter Ersatz waere ein
-URP-Shader ueber die Opaque Texture (Shader Graph, Scene-Color-Node). Gehoert zu
-v1.7.0 (Art- und Sound-Remaster).
-
-Das Material haengt an einem Child namens `Shockwave` in zwei Prefabs:
-`BigExplosion.prefab` (die Todesexplosion des Spielers) und `Shockwave.prefab`.
-Beide Prefabs sind unveraendert - der Fix sitzt nur im Material.
+- **Soft Particles** brauchen die Tiefentextur der Kamera, und die macht das URP-Asset nicht. Ohne sie
+  waren das Feuer der Explosion und der Staub unsichtbar. Sie sind jetzt aus.
+- **„Preserve Specular Lighting“** ließ von jedem Teilchen einen grauen Glanz auf seinem ganzen Quadrat
+  stehen, daher die eckigen, grauen Quadrate. Auch das ist aus.
+- **Das Leuchten** (`_EMISSION`) hatte der Converter bei Feuer und Staub vergessen, ohne es war das Feuer
+  schwarz. URP schaltet es seit 17.7 nach `globalIlluminationFlags` (`RealtimeDirectEmission`).
+- **Solche Materialien per Code ändern:** die Werte setzen und danach `ValidateMaterial` des Inspectors
+  rufen (`ParticlesLitShader` oder `ParticlesUnlitShader`, per Reflection). Es zieht Keywords und Blending
+  nach, wie der Haken im Inspector.
+- **Die Verzerrung** der Explosion kommt nicht wieder (Moritz, 25.12.2026), im Weltraum flimmert keine
+  Luft. Im Built-in war sie ein GrabPass, den gibt es in URP nicht, und der Converter machte daraus einen
+  hell-orangen Fleck. Das Alpha in `ExplosionDistortion.mat` steht deshalb auf 0, das Kind `Shockwave` in
+  `BigExplosion.prefab` und `Shockwave.prefab` ist damit unsichtbar.
 
 ## Texturen
 
@@ -2632,21 +3369,27 @@ danach, wie groß eine Textur höchstens auf dem Bildschirm erscheint. Gemessen 
 
 - `UI/Images/2026/CoinIcon.png` hat 128 px (seit v1.5.1): Die Münze ist im Canvas
   höchstens 30 Einheiten groß, mit dem Pop im Run 32, auf einem 3200 px hohen Display
-  rund 100 px. Das Bild ist die Mutter aus `2020/CoinIcon.png`, auf ihren Umriss
-  zugeschnitten (2 px Rand) und über die Fläche gemittelt verkleinert, im linearen Licht.
-  Das alte Bild hat 2000 px, die Mutter darin nur 1067 × 924. Im UI füllte sie ihr
-  Rechteck deshalb nur zur Hälfte und war kaum zu sehen.
-- Die neun Schiffspaletten 512 ohne Alphakanal, `Asteroid016To025Color.png` 256,
-  siehe Paletten.
+  rund 100 px. Das Bild zeigt seit v1.7.0 die neue Münze von vorn, in 2048 px gerendert, auf
+  ihren Umriss zugeschnitten (2 px Rand) und über die Fläche gemittelt verkleinert, im linearen
+  Licht. Bis dahin war es die Mutter aus `2020/CoinIcon.png`, ebenso zugeschnitten: Das alte Bild
+  hat 2000 px, die Mutter darin nur 1067 × 924. Im UI füllte sie ihr Rechteck deshalb nur zur
+  Hälfte und war kaum zu sehen.
+- Die neun Schiffspaletten 512 ohne Alphakanal, `Asteroid016To025Color.png` 256 (beide seit
+  v1.7.0 nur noch für den Classic Mode), siehe Paletten.
 - `Textures/Coin/CoinColor.jpg` 512: Münzen auf der Strecke nutzen höchstens die
-  Mip-Stufe 256, eine Münze direkt vor der Kamera 512.
-- Explosion, Rauch und Münzstaub 1024, der Sternenhintergrund 1024×512. Das Handy
+  Mip-Stufe 256, eine Münze direkt vor der Kamera 512. Seit v1.7.0 braucht sie nur noch der
+  Classic Mode. Die Matcap der neuen Münze (`CoinMatcap.png`) hat 128 und ist unkomprimiert
+  (64 KiB): Sie besteht nur aus weichen Verläufen, darin sähe man die Blöcke von ETC2.
+- Münzstaub, Feuer und Rauch der Explosion von 2020 1024, seit v1.7.0 zeigt das Spiel sie nicht
+  mehr (die neuen Effekte teilen sich ein Rauschen mit 256, siehe „Aufbau der Szene“), der
+  Sternenhintergrund 1024×512. Das Handy
   zeigt sie vergrößert: Ein Einzelbild des Feuers (6×6 Felder) hat 171 px, die
   Partikel werden bis zu 480 px groß, der Hintergrund läuft überall auf Mip-Stufe 0.
   Größer importiert wären sie schärfer, das gehört zum Remaster (v1.7.0).
 - Hangar und Raumhafen (`HangarColor`, `NerousColor`, je zwei) 512, aus der Explosion
-  `Debris` 128 und `shockwave` 256: nur halbiert, damit das Handy dieselbe Größe
-  zeigt wie mit Half Res. Ob weniger reicht, ist nicht gemessen.
+  von 2020 `Debris` 128 und `shockwave` 256: nur halbiert, damit das Handy dieselbe Größe
+  zeigt wie mit Half Res. Ob weniger reicht, ist nicht gemessen. Seit v1.7.0 braucht sie nur noch der
+  Classic Mode.
 
 **Paletten** (Schiffe, Asteroiden-Atlas) sind Felder aus je einer Farbe, getrennt von
 dünnen Linien. Bei ihnen zählt nicht die Größe auf dem Bildschirm, sondern wie weit
@@ -2659,6 +3402,11 @@ höchstens 2 Pixel, mit 256 bis zu 21 an einer Kante. Flächen ohne UV-Abwicklun
 der vier Eckpixel an, also des schwarzen Rands. Bei kleinen Texturen mischt sich dort
 das angrenzende Feld hinein. Ohne Transparenz brauchen Paletten keinen Alphakanal
 (Alpha Source „None“), `ANIMO/BendWorld` liest ihn nicht.
+
+**PixPal** (seit v1.7.0 im Hangar, am Raumhafen und an den neuen Schiffen) hat pro Farbe nur einen Pixel: 128 × 128, Filter „Point“,
+ohne Kompression und Mipmaps, sonst verlaufen die Felder ineinander. Zwei Texturen daneben haben auf denselben Feldern
+das Leuchten (`Emission`) und den Glanz (`Attributes`, Rot Metall, Grün Glätte, ohne sRGB importiert, denn es sind Zahlen).
+Alle sind CC0 und müssen nicht in die Credits.
 
 **Android-Format ist ETC2** (Player Settings), nicht ASTC: mit Alphakanal 1 Byte pro
 Pixel, ohne 0,5. In den Player Settings steht als Format für Android zwar nur „ETC“
@@ -2674,7 +3422,8 @@ wieder unkomprimiert.
 
 - Größe im Android-Format über `TextureUtil.GetStorageMemorySizeLong` (intern, per
   Reflection), alle Texturen der Szene über `AssetDatabase.GetDependencies` auf
-  `Game.unity`. Stand v1.4.12: 73 Texturen, 17,4 MB (vorher 62,6). Die Editor-Zahl
+  `Game.unity`, auch die in den Font Assets. Stand v1.4.12: 73 Texturen, 17,4 MB (vorher 62,6),
+  Stand v1.7.0 mit allen neuen Modellen 65 Texturen, 7,5 MiB. Die Editor-Zahl
   von `Profiler.GetRuntimeMemorySizeLong` liegt höher, der Editor hält Kopien.
 - Welche Mip-Stufe die GPU wählt: die Textur im Play Mode durch eine gleich große
   ersetzen, deren Stufen verschiedene Farben haben (rot, gelb, grün …), mit
@@ -2696,13 +3445,12 @@ wieder unkomprimiert.
 - Bilder vorher und nachher wie unter „Render Pipeline: URP“. Für Objekte und Effekte
   die Zeit anhalten, sie auf eine eigene Ebene legen und nur diese vor schwarzem Grund
   rendern (`cullingMask`, `clearFlags`), Partikel mit festem `randomSeed` per
-  `Simulate` vorspulen. Die Explosion nur bis etwa 1 s vergleichen: Danach prallt ihr
-  Debris an den zufällig gespawnten Hindernissen ab, und die Bilder weichen auch ohne
+  `Simulate` vorspulen. Die Explosion von 2020 nur bis etwa 1 s vergleichen: Danach
+  prallt ihr Debris an den zufällig gespawnten Hindernissen ab, und die Bilder weichen auch ohne
   Änderung ab.
 
-**`.meta` im alten Format** (Stand v1.4.12 noch 45 von 161 Texturen: 38 mit
-`serializedVersion: 11`, darunter Schiffe, Münze und Asteroiden, und 7 aus
-`Effects/EffectExamples` mit 4 und 5) per Text ändern wie Prefabs (siehe
+**`.meta` im alten Format** (Stand v1.7.0 noch 37 Texturen mit `serializedVersion: 11`,
+darunter Schiffe, Münze und Asteroiden) per Text ändern wie Prefabs (siehe
 „Code-Stil“): Über den Importer gespeichert, schreibt Unity die ganze Datei im neuen
 Format, rund 60 Zeilen Diff ohne inhaltliche Änderung. Die Max-Size steht im Eintrag
 `DefaultTexturePlatform` (die gleichnamige Zeile weiter oben zieht Unity nicht mehr
@@ -2727,7 +3475,8 @@ Hz. Mehr Handys kommen mit den Tests vor v2.0 (siehe „Arbeitsweise“).
   keiner über 3 ms, Heap höchstens 4,5 MB. Am meisten legt das Input System selbst an,
   dann der `TileManager` (jeder Abschnitt per `Instantiate`, der alte per `Destroy`,
   kein Pool), der Münzstaub und der Score-Text. Der Score-Text seit v1.5.1 nicht mehr
-  (siehe „Texte“ unter „UI“), auf dem Handy noch nicht nachgemessen.
+  (siehe „Texte“ unter „UI“), der Münzstaub entsteht seit v1.7.0 nur noch einmal pro Run,
+  beides auf dem Handy noch nicht nachgemessen.
 - Speicher über 10 Minuten ohne Anstieg. Der Release-Build belegt 313 bis 316 MB
   (PSS), v1.4.5 belegte 365 bis 373 MB, vor allem wegen der Texturen aus v1.4.12. Die
   APK hat 68,2 statt 73,0 MB.
@@ -2792,6 +3541,18 @@ Messbuild gemessen:
   localabstract:Unity-com.ANIMOGames.SpaceEscaper`, dann im Editor
   `ProfilerDriver.DirectIPConnect("127.0.0.1:34999")`. `adb` liegt im Android-SDK des
   Editors (`…/PlaybackEngines/AndroidPlayer/SDK/platform-tools/`).
+- **Profiler per Unity-CLI** (seit v1.7.0, bisher nur im Editor ausprobiert, noch nicht mit
+  dem Handy), alles unter `unity command diagnostics`: `profiler_targets` zeigt, womit er
+  sich verbinden kann, `profiler_connect --target` wählt das Ziel. `profiler_record --frames
+  300 --output-path <Datei>.data` nimmt auf, bis `profiler_record_status` `completed`
+  meldet. `profiler_session --capture <Datei>.data --confirm true` öffnet die Aufnahme und
+  nennt ihre `sessionId`, damit lesen `profiler_summary`, `profiler_markers --filter
+  PlayerLoop --sort total` und `profiler_counters --counters "Draw Calls Count"` sie aus.
+  Am Ende `profiler_close --session all`. Von Hand: Window > Analysis > Profiler (Strg+7).
+- **Im Editor misst der Profiler den Editor mit:** Draw Calls, Dreiecke, Speicher und
+  Garbage enthalten Scene View und Fenster. Brauchbar ist dort nur die Arbeit des Spiels,
+  PlayerLoop minus `WaitForTargetFPS`. Vor dem Remaster (24.12.2026) waren das im Menü 1,3 ms
+  und im Run 1,6 ms pro Frame.
 - **Android misst selbst,** auch in Release-Builds: `dumpsys SurfaceFlinger --timestats`
   (wann jedes Bild am Display ankam), `dumpsys meminfo com.ANIMOGames.SpaceEscaper`
   (Speicher als PSS) und `dumpsys thermalservice` (Temperaturen, Drosselung).

@@ -31,6 +31,10 @@ namespace SpaceEscaper.Tests
         private const float k_MaxTimeToChangeScreens = 5f;
         private const float k_MaxTimeToReload = 5f;
 
+        // The death screen comes 0.6 s after the crash, so the explosion shows first.
+        private const float k_MinTimeBeforeDeathScreen = 0.5f;
+        private const float k_MaxTimeBeforeDeathScreen = 0.8f;
+
         // The curtain closes in 0.2 s and moves on by at most 1/30 s per frame, so a frame before it is closed it
         // covers at least 0.86.
         private const float k_NearlyClosed = 0.5f;
@@ -52,6 +56,11 @@ namespace SpaceEscaper.Tests
         private const float k_SwitchTime = 0.3f;
         private const float k_KnobTolerance = 0.5f;
 
+        // The engine fades in under the launch for 1.2 s, and in and out around a pause within 0.1 s.
+        private const float k_MinTimeOfLaunch = 1f;
+        private const float k_MaxTimeToFade = 5f;
+        private const float k_MaxTimeToFold = 2f;
+
         // The first run beats it on the way to its first obstacle, at about 13 points.
         private const int k_HighscoreToBeat = 5;
 
@@ -66,6 +75,42 @@ namespace SpaceEscaper.Tests
 
         // Far enough ahead of the ship to be collected a good while before the first obstacle.
         private const float k_CoinDistance = 15f;
+
+        // The first dust of a coin is at most a few units away from it. The ship, the start of the run and the place
+        // the world moves back to are all further off.
+        private const float k_DustDistance = k_CoinDistance / 2f;
+
+        // Not the starter ship, as the explosion has the wings of its family by itself.
+        private const string k_OtherShipId = "VagorSkin2";
+        private const string k_HullColorProperty = "_HullColor";
+
+        // The ship crashes into an obstacle this far ahead about a second after the start.
+        private const string k_ObstacleTag = "Obstacle";
+        private const float k_ObstacleDistance = 15f;
+
+        // A lane change leans the ship by about 18.5 degrees, never by more than 20, and turns its nose there by about
+        // 9, only a little. After a second it is straight again.
+        private const float k_MinLean = 15f;
+        private const float k_MaxLean = 20f;
+        private const float k_MinTurn = 4f;
+        private const float k_MaxTurn = 12f;
+        private const float k_LeanTime = 1f;
+        private const float k_LevelTolerance = 1f;
+        private const float k_AngleTolerance = 0.1f;
+
+        // Two swipes to the same side within 0.35 s make the ship roll. The frames of that test all take the same time,
+        // as in a long one the ship could get more than half the way around.
+        private const float k_QuickSwipes = 0.2f;
+        private const float k_SlowSwipes = 0.6f;
+        private const float k_FullTurn = 360f;
+        private const int k_RollFrameRate = 60;
+        private const float k_OuterLane = 3.5f;
+        private const float k_LaneTolerance = 0.1f;
+
+        // How far the view turns from one frame to the next, in degrees: up to about one while the crash shakes it.
+        // Without the shake it is less than Unity can tell from no turn at all.
+        private const float k_MinShake = 0.3f;
+        private const float k_MaxShake = 3f;
 
         // A popup of the run drops in from 14 units above its place in 0.5 s.
         private const float k_DropDuration = 0.5f;
@@ -97,6 +142,10 @@ namespace SpaceEscaper.Tests
         private const float k_MaxStepPerFrame = k_FloatingOriginDistance / 2f;
         private const float k_PlaceTolerance = 0.001f;
 
+        // The streak behind the engine lasts a third of a second. With the longest frame on top the ship flies less
+        // than this in that time.
+        private const float k_MaxStreakLength = k_FloatingOriginDistance / 2f;
+
         // A new installation shows the default colorway. The test chooses one that differs from it in every color.
         private const string k_DefaultColorwayId = "Toxic";
         private const string k_ChosenColorwayId = "Nebula";
@@ -107,6 +156,8 @@ namespace SpaceEscaper.Tests
         private readonly Dictionary<Transform, float> m_places = new Dictionary<Transform, float>();
         private readonly List<TileManager> m_tileManagers = new List<TileManager>();
         private readonly List<Transform> m_groups = new List<Transform>();
+        private readonly List<AudioClip> m_playedEffects = new List<AudioClip>();
+        private readonly List<Vibration.Effect> m_vibrations = new List<Vibration.Effect>();
         private string m_saveDirectory;
         private float m_listenerVolume;
         private PlayerLoopSystem m_originalPlayerLoop;
@@ -117,8 +168,11 @@ namespace SpaceEscaper.Tests
         private Transform m_camera;
         private float m_shiftedDistance;
         private int m_shiftCount;
+        private bool m_hasStreakMovedBack;
         private float m_lastShipPlace;
         private float m_lastCameraPlace;
+        private float m_coinPlace;
+        private float m_rolledAngle;
 
         [SetUp]
         public void SetUp()
@@ -152,7 +206,10 @@ namespace SpaceEscaper.Tests
             m_places.Clear();
             m_shiftedDistance = 0f;
             m_shiftCount = 0;
+            m_hasStreakMovedBack = false;
             FloatingOrigin.WorldShifted += FloatingOrigin_WorldShifted;
+            m_vibrations.Clear();
+            Vibration.Vibrated += Vibration_Vibrated;
 
             m_originalPlayerLoop = PlayerLoop.GetCurrentPlayerLoop();
             PlayerLoop.SetPlayerLoop(AddToPreUpdate(PlayerLoop.GetCurrentPlayerLoop(), TapPendingButton));
@@ -165,10 +222,18 @@ namespace SpaceEscaper.Tests
         {
             PlayerLoop.SetPlayerLoop(m_originalPlayerLoop);
             FloatingOrigin.WorldShifted -= FloatingOrigin_WorldShifted;
+            Vibration.Vibrated -= Vibration_Vibrated;
             AudioListener.volume = m_listenerVolume;
+            Time.captureFramerate = 0;
+            if (AudioSystem.Instance != null)
+            {
+                AudioSystem.Instance.EffectPlayed -= AudioSystem_EffectPlayed;
+            }
         }
 
-        // Start, crash and revive through the buttons of the game. The death screen shows the
+        // Start, crash and revive through the buttons of the game. The explosion shows first, with the
+        // screen of the run still up but taking no more taps, and shakes the camera, which is steady
+        // again before the death screen comes. The death screen shows the
         // distance and the time flown and the beaten highscore, whose badge drops in after the
         // screen like the card of the first flight, the score stands still there,
         // and the revive must not crash the ship again: the obstacle that killed it is only
@@ -220,6 +285,26 @@ namespace SpaceEscaper.Tests
             float flightTime = Time.time - startTime;
             TestContext.WriteLine($"Crashed at z = {crashPlace:0.0} after {flightTime:0.0} s, "
                 + $"the world moved back {m_shiftCount} times");
+            Assert.That(deathMenu.gameObject.activeSelf, Is.False, "The death screen comes with the crash");
+            Assert.That(pauseButton.gameObject.activeInHierarchy, Is.True, "The screen of the run goes with the crash");
+            AssertTapMisses(pauseButton, "The screen of the run takes taps after the crash");
+            float crashTime = Time.time;
+            float turn = 0f;
+            float largestTurn = 0f;
+            while (!deathMenu.gameObject.activeSelf)
+            {
+                Assert.That(Time.time - crashTime, Is.LessThan(k_MaxTimeBeforeDeathScreen), "No death screen");
+                Quaternion lastView = m_camera.rotation;
+                yield return null;
+                turn = Quaternion.Angle(lastView, m_camera.rotation);
+                largestTurn = Mathf.Max(largestTurn, turn);
+            }
+
+            Assert.That(largestTurn, Is.InRange(k_MinShake, k_MaxShake),
+                "The crash does not shake the camera a little");
+            Assert.That(turn, Is.LessThan(k_MinShake), "The camera still shakes when the death screen comes");
+            Assert.That(Time.time - crashTime, Is.GreaterThan(k_MinTimeBeforeDeathScreen),
+                "The death screen comes before the explosion has shown");
             Assert.That(reviveButton.gameObject.activeInHierarchy, Is.True, "No death menu with the revive button");
             AssertDeathIsSaved();
             Assert.That(runScore.Distance, Is.EqualTo(crashPlace - startPlace).Within(k_DistanceTolerance),
@@ -268,6 +353,330 @@ namespace SpaceEscaper.Tests
             Assert.That(pauseButton.gameObject.activeInHierarchy, Is.True, "No game menu after the revive");
             Assert.That(m_shiftCount, Is.GreaterThan(shiftsBeforeRevive),
                 "The world did not move back after the revive");
+            Assert.That(m_hasStreakMovedBack, Is.True, "The ship had no streak when the world moved back");
+        }
+
+        // A revive while the explosion shows calls the death screen off: the run goes on with its
+        // own screen, which takes taps again, and the death screen does not come late.
+        [UnityTest]
+        public IEnumerator AReviveBeforeTheDeathScreenCallsItOff()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            GameMenuScreen gameMenu = FindScreen<GameMenuScreen>();
+            DeathMenuScreen deathMenu = FindScreen<DeathMenuScreen>();
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            yield return WaitForScreens();
+            GameManager.Instance.HandleDeath();
+            yield return null;
+            Assert.That(GameManager.Instance.State, Is.EqualTo(GameState.Dead));
+            GameManager.Instance.RequestRevive();
+            AssertAtRest(gameMenu);
+
+            float reviveTime = Time.time;
+            while (Time.time - reviveTime < k_MaxTimeBeforeDeathScreen)
+            {
+                Assert.That(deathMenu.gameObject.activeSelf, Is.False, "The death screen comes after the revive");
+                yield return NextFrame();
+            }
+
+            AssertAtRest(gameMenu);
+        }
+
+        // The first run after the app starts shows how to change lanes, over the place where the ship flies. There it
+        // would cover the explosion, so it leaves with the crash.
+        [UnityTest]
+        public IEnumerator TheSwipeHintLeavesWithTheCrash()
+        {
+            GameMenuScreen.ResetStaticState();
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            GameMenuScreen gameMenu = FindScreen<GameMenuScreen>();
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            yield return WaitForScreens();
+            Assert.That(gameMenu.SwipeHint.activeSelf, Is.True, "The first run does not show how to change lanes");
+            GameManager.Instance.HandleDeath();
+            yield return WaitForScreens();
+            Assert.That(gameMenu.SwipeHint.activeSelf, Is.False, "The hint stays over the explosion");
+        }
+
+        // The wreck in the explosion has the paint and the wings of the ship that crashed. An obstacle in the way of
+        // the ship saves the flight to the first one on the track.
+        [UnityTest]
+        public IEnumerator TheWreckIsTheOneOfTheFlownShip()
+        {
+            SaveSystem.Data.SelectShip(k_OtherShipId);
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            PlayerShip playerShip = Object.FindAnyObjectByType<PlayerShip>();
+            Assert.That(playerShip.Ship.Id, Is.EqualTo(k_OtherShipId), "The ship of the save does not fly");
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            GameObject obstacle = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            obstacle.tag = k_ObstacleTag;
+            obstacle.transform.position = playerShip.transform.position + Vector3.forward * k_ObstacleDistance;
+            yield return FlyUntilCrash();
+
+            ShipWreck wreck = Object.FindAnyObjectByType<ShipWreck>();
+            Assert.That(wreck, Is.Not.Null, "The crash left no wreck");
+            ParticleSystemRenderer wings = null;
+            foreach (ParticleSystemRenderer piece in wreck.GetComponentsInChildren<ParticleSystemRenderer>())
+            {
+                if (piece.mesh == playerShip.Ship.TornWing)
+                {
+                    wings = piece;
+                }
+            }
+
+            Assert.That(wings, Is.Not.Null, "The wreck has the wings of another ship");
+            MaterialPropertyBlock paint = new MaterialPropertyBlock();
+            wings.GetPropertyBlock(paint);
+            Assert.That(GetColorDifference(paint.GetColor(k_HullColorProperty), playerShip.Ship.HullColor),
+                Is.LessThan(k_ColorTolerance), "The wreck has the paint of another ship");
+        }
+
+        // The launch sounds as the run starts, and the engine fades in under it instead of being there at once, while
+        // its flame grows out of the nozzle. In the pause it fades out, and it comes back when the run goes on.
+        [UnityTest]
+        public IEnumerator TheLaunchFadesIntoTheEngine()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            ListenToEffects();
+            AudioBank bank = AudioSystem.Instance.NewSounds;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            Assert.That(m_playedEffects, Has.Exactly(1).EqualTo(bank.Launch), "The run starts without its sound");
+            AudioSource engine = FindEngine();
+            Assert.That(engine.isPlaying, Is.True, "No engine under the launch");
+            Assert.That(engine.volume, Is.LessThan(1f), "The engine is there at once");
+            EngineFlame flame = Object.FindAnyObjectByType<EngineFlame>();
+            Assert.That(flame, Is.Not.Null, "The ship launches without a flame");
+            Assert.That(flame.Fire.localScale.x, Is.LessThan(1f), "The flame is there at once");
+
+            // After a pause the engine comes up faster, so a focus change in the editor would spoil the time.
+            float startTime = Time.realtimeSinceStartup;
+            bool wasPaused = false;
+            while (engine.volume < 1f)
+            {
+                Assert.That(Time.realtimeSinceStartup - startTime, Is.LessThan(k_MaxTimeToFade),
+                    "The engine does not come up");
+                wasPaused |= GameManager.Instance.State == GameState.Paused;
+                yield return NextFrame();
+            }
+
+            Assert.That(wasPaused || Time.realtimeSinceStartup - startTime > k_MinTimeOfLaunch, Is.True,
+                "The engine covers the launch");
+            while (flame.Fire.localScale != Vector3.one)
+            {
+                Assert.That(Time.realtimeSinceStartup - startTime, Is.LessThan(k_MaxTimeToFade),
+                    "The flame does not grow to its full size");
+                yield return NextFrame();
+            }
+
+            yield return Tap(FindScreen<GameMenuScreen>().PauseButton);
+            yield return WaitForScreens();
+            Assert.That(engine.isPlaying, Is.False, "The engine goes on in the pause");
+            yield return Tap(m_continueButton);
+            yield return WaitForScreens();
+            Assert.That(engine.isPlaying, Is.True, "The engine does not come back with the run");
+            Assert.That(engine.volume, Is.EqualTo(1f), "The engine comes back faint");
+            Assert.That(m_playedEffects, Has.Exactly(1).EqualTo(bank.Launch),
+                "The ship launches again after the pause");
+        }
+
+        // On the pad and in the hangar the ship stands on its legs. They fold into the hull as it takes off, not all at
+        // once, but the shadow of its feet does not fly along.
+        [UnityTest]
+        public IEnumerator TheShipFoldsItsLegsAsItTakesOff()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().HangarButton);
+            yield return WaitForScreens();
+            LandingGear shownGear = Object.FindAnyObjectByType<Hangar>().Stand.GetComponentInChildren<LandingGear>();
+            Assert.That(shownGear.Legs.gameObject.activeInHierarchy, Is.True, "No legs in the hangar");
+            Assert.That(shownGear.Shadow.activeInHierarchy, Is.True, "No shadow in the hangar");
+            yield return Tap(FindScreen<ShopScreen>().BackButton);
+            yield return WaitForScreens();
+
+            LandingGear landingGear = Object.FindAnyObjectByType<PlayerShip>().GetComponentInChildren<LandingGear>();
+            Transform legs = landingGear.Legs;
+            Assert.That(legs.gameObject.activeInHierarchy, Is.True, "No legs on the pad");
+            Assert.That(landingGear.Shadow.activeInHierarchy, Is.True, "No shadow on the pad");
+
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            Assert.That(landingGear.Shadow.activeInHierarchy, Is.False, "The shadow flies along");
+            Assert.That(legs.gameObject.activeInHierarchy, Is.True, "The legs are gone at once");
+            float startTime = Time.time;
+            float height = legs.localPosition.y;
+            while (legs.gameObject.activeInHierarchy)
+            {
+                Assert.That(Time.time - startTime, Is.LessThan(k_MaxTimeToFold), "The legs stay out");
+                yield return NextFrame();
+                Assert.That(legs.localPosition.y, Is.GreaterThanOrEqualTo(height), "The legs do not fold up");
+                height = legs.localPosition.y;
+            }
+
+            Assert.That(height, Is.GreaterThan(0f), "The legs vanish where they stood");
+        }
+
+        // Every lane change sounds, with another variant than the one before. From the outer lane a swipe towards the
+        // edge changes nothing, so it stays silent. The second of two quick ones makes the ship roll on the spot, which
+        // sounds as well.
+        [UnityTest]
+        public IEnumerator LaneChangesTakeTurnsWithTheirSounds()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+
+            PlayerMotor ship = Object.FindAnyObjectByType<PlayerMotor>();
+            ship.ChangeLane(1);
+            float startTime = Time.time;
+            while (Time.time - startTime < k_SlowSwipes)
+            {
+                yield return NextFrame();
+            }
+
+            ListenToEffects();
+            ship.ChangeLane(1);
+            Assert.That(m_playedEffects, Is.Empty, "A swipe at the edge sounds like a lane change");
+            ship.ChangeLane(1);
+            Assert.That(m_playedEffects, Has.Count.EqualTo(1), "A roll on the spot has no sound");
+            ship.ChangeLane(-1);
+            ship.ChangeLane(-1);
+            Assert.That(m_playedEffects, Has.Count.EqualTo(3), "A lane change has no sound");
+            for (int i = 0; i < m_playedEffects.Count; i++)
+            {
+                Assert.That(AudioSystem.Instance.NewSounds.LaneChanges, Has.Member(m_playedEffects[i]),
+                    "A lane change has the sound of something else");
+                if (i > 0)
+                {
+                    Assert.That(m_playedEffects[i], Is.Not.EqualTo(m_playedEffects[i - 1]),
+                        "A lane change sounds like the one before");
+                }
+            }
+        }
+
+        // Moritz, 25.12.2026: the ship leans into a lane change, by 20 degrees at most, its nose turns there a little,
+        // as if it really steered, and it straightens out again. Model and flame move as one, the ship itself with its
+        // collider does not turn.
+        [UnityTest]
+        public IEnumerator TheShipLeansIntoALaneChange()
+        {
+            Random.InitState(k_RandomSeed);
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+
+            PlayerMotor ship = Object.FindAnyObjectByType<PlayerMotor>();
+            Quaternion shipRotation = ship.transform.rotation;
+            Dictionary<Transform, Quaternion> straightParts = GetStraightParts(ship);
+            foreach (int direction in new[] { 1, -1 })
+            {
+                string side = direction > 0 ? "right" : "left";
+                ship.ChangeLane(direction);
+                float startTime = Time.time;
+                float lean = 0f;
+                float turn = 0f;
+                float largestLean = 0f;
+                float largestTurn = 0f;
+                while (Time.time - startTime < k_LeanTime)
+                {
+                    yield return NextFrame();
+                    (lean, turn) = GetAngles(straightParts);
+                    largestLean = Mathf.Max(largestLean, lean * direction);
+                    largestTurn = Mathf.Max(largestTurn, turn * direction);
+                    Assert.That(ship.transform.rotation, Is.EqualTo(shipRotation), "The collider turns with the ship");
+                }
+
+                Assert.That(largestLean, Is.InRange(k_MinLean, k_MaxLean), $"A wrong lean on the way to the {side}");
+                Assert.That(largestTurn, Is.InRange(k_MinTurn, k_MaxTurn), $"The nose does not steer to the {side}");
+                Assert.That(lean, Is.EqualTo(0f).Within(k_LevelTolerance), $"The ship stays tilted to the {side}");
+                Assert.That(turn, Is.EqualTo(0f).Within(k_LevelTolerance), $"The nose stays turned to the {side}");
+            }
+        }
+
+        // Moritz, 25.12.2026: two quick swipes to the same side roll the ship once all the way around, on its way over
+        // two lanes as well as on the spot at the edge. Slow ones and ones to both sides only change lanes.
+        [UnityTest]
+        public IEnumerator TwoQuickSwipesRollTheShip()
+        {
+            Random.InitState(k_RandomSeed);
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+
+            Time.captureFramerate = k_RollFrameRate;
+#if UNITY_EDITOR || UNITY_ENABLE_CHECKS
+            // It flies further than to the first obstacle.
+            PlayerMotor.IsInvincible = true;
+#endif
+            PlayerMotor ship = Object.FindAnyObjectByType<PlayerMotor>();
+            Dictionary<Transform, Quaternion> straightParts = GetStraightParts(ship);
+
+            // From the middle, so the second one already hits the edge.
+            yield return Swipe(ship, straightParts, k_QuickSwipes, -1, -1);
+            AssertRolled(ship, -k_FullTurn, -k_OuterLane, "Two quick swipes do not roll the ship to the left");
+
+            // A third one does not roll it again, that takes another pair.
+            yield return Swipe(ship, straightParts, k_QuickSwipes, 1, 1, 1);
+            AssertRolled(ship, k_FullTurn, k_OuterLane, "The ship does not roll once on its way over two lanes");
+
+            yield return Swipe(ship, straightParts, k_QuickSwipes, 1, 1);
+            AssertRolled(ship, k_FullTurn, k_OuterLane, "The ship does not roll on the spot");
+
+            yield return Swipe(ship, straightParts, k_SlowSwipes, -1, -1);
+            AssertRolled(ship, 0f, -k_OuterLane, "Two slow swipes roll the ship");
+
+            yield return Swipe(ship, straightParts, k_QuickSwipes, 1, -1);
+            AssertRolled(ship, 0f, -k_OuterLane, "Two swipes to different sides roll the ship");
+        }
+
+        // Moritz, 25.12.2026: crashes and coins vibrate from the start, until the switch in the settings turns it off.
+        // Switched on again, it vibrates right away.
+        [UnityTest]
+        public IEnumerator CrashesAndCoinsVibrateUnlessSwitchedOff()
+        {
+            Random.InitState(k_RandomSeed);
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            yield return Tap(FindScreen<MainMenuScreen>().SettingsButton);
+            yield return WaitForScreens();
+            SettingsScreen settings = FindScreen<SettingsScreen>();
+            Assert.That(settings.VibrationToggle.isOn, Is.True, "The switch is off in a new installation");
+            yield return Tap(settings.VibrationToggle);
+            Assert.That(SaveSystem.Data.IsVibrationOn, Is.False, "The switch does not turn it off");
+            AssertSaveIsWritten("The switch was not saved");
+            Vibration.VibrateForCoin();
+            Vibration.VibrateForCrash();
+            Assert.That(m_vibrations, Is.Empty, "It vibrates though it is switched off");
+            yield return Tap(settings.VibrationToggle);
+            Assert.That(m_vibrations, Has.Count.EqualTo(1), "Switched on, it cannot be felt");
+            AssertSaveIsWritten("The switch was not saved");
+
+            yield return Tap(settings.BackButton);
+            m_ship = Object.FindAnyObjectByType<PlayerMotor>().transform;
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            m_vibrations.Clear();
+            yield return CollectCoin();
+            Assert.That(m_vibrations, Is.EqualTo(new[] { Vibration.Effect.Coin }), "A coin does not vibrate");
+            m_vibrations.Clear();
+            yield return FlyUntilCrash();
+            Assert.That(m_vibrations, Is.EqualTo(new[] { Vibration.Effect.Crash }), "The crash does not vibrate");
         }
 
         // Play again and the hangar on the death screen reload the scene, like the way back to
@@ -307,7 +716,8 @@ namespace SpaceEscaper.Tests
 
         // A save with two crashes, so the first run unlocks two achievements: the first flight as it starts and the
         // third crash as it ends. Their rewards wait on the medal in the main menu and at the top of the achievements
-        // screen, and each is paid out once.
+        // screen, and each is paid out once. What the crash unlocks shows only on the card of the death screen, not as
+        // a popup of the run, whose screen is still up then.
         [UnityTest]
         public IEnumerator RewardsWaitOnTheMedalUntilTheyAreClaimed()
         {
@@ -321,6 +731,8 @@ namespace SpaceEscaper.Tests
             Assert.That(mainMenu.RewardsBadge.activeSelf, Is.False, "A save without achievements has rewards to claim");
             yield return Tap(mainMenu.StartButton);
             yield return FlyUntilCrash();
+            Assert.That(FindScreen<GameMenuScreen>().AchievementPopup.activeSelf, Is.False,
+                "What the crash unlocked pops up in the run");
             DeathMenuScreen deathMenu = FindScreen<DeathMenuScreen>();
             Assert.That(deathMenu.UnlockedTitleText.text, Is.EqualTo(FindAchievement(k_FirstFlightId).Title),
                 "The card does not show the first achievement of the run");
@@ -360,7 +772,7 @@ namespace SpaceEscaper.Tests
         // A save one coin short of the achievement for coins, and a coin put in the way of the ship, as the straight
         // way to the first obstacle has none. The first flight drops in as the run starts, the coins as soon as the
         // first flight has risen out again. What unlocks in the middle of the run is saved at once, and the longest run
-        // counts while the run grows.
+        // counts while the run grows. Each achievement sounds as it pops up, and the beaten highscore once.
         [UnityTest]
         public IEnumerator AchievementsPopUpAsTheRunUnlocksThem()
         {
@@ -378,6 +790,7 @@ namespace SpaceEscaper.Tests
             RunScore runScore = Object.FindAnyObjectByType<RunScore>();
             Transform ship = Object.FindAnyObjectByType<PlayerMotor>().transform;
             m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            ListenToEffects();
             yield return Tap(FindScreen<MainMenuScreen>().StartButton);
 
             // The popup comes at the end of the frame of the tap and drops in from above while it fades in.
@@ -436,11 +849,44 @@ namespace SpaceEscaper.Tests
             Assert.That(isCoinChecked, Is.True, "The ship did not collect the coin in its way");
             Assert.That(hasRisenOut, Is.True, "The first flight does not rise out of sight");
             Assert.That(hasCoinsPoppedUp, Is.True, "The coins did not pop up after the first flight");
+            AudioBank bank = AudioSystem.Instance.NewSounds;
+            Assert.That(m_playedEffects, Has.Exactly(2).EqualTo(bank.AchievementUnlocked),
+                "Not every achievement sounds as it pops up");
+            Assert.That(m_playedEffects, Has.Exactly(1).EqualTo(bank.NewHighscore),
+                "The beaten highscore does not sound once");
+            yield return WaitForScreens();
             DeathMenuScreen deathMenu = FindScreen<DeathMenuScreen>();
             Assert.That(deathMenu.UnlockedTitleText.text, Is.EqualTo(FindAchievement(k_FirstFlightId).Title),
                 "The card does not show the first achievement of the run");
             Assert.That(deathMenu.UnlockedLabelText.text, Is.EqualTo("ACHIEVEMENT UNLOCKED · +1"),
                 "The card does not count the achievement of the coin");
+        }
+
+        // The dust of all coins comes from one effect and bursts where the ship collects them, also when the last one
+        // was a while ago. It flies in world space, so it has to move back with the world.
+        [UnityTest]
+        public IEnumerator EveryCoinThrowsItsDustFromOneEffect()
+        {
+            Random.InitState(k_RandomSeed);
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            m_ship = Object.FindAnyObjectByType<PlayerMotor>().transform;
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            yield return CollectCoin();
+            ParticleSystem dust = FindDust();
+            while (dust.IsAlive(true))
+            {
+                Assert.That(GameManager.Instance.State, Is.Not.EqualTo(GameState.Dead), "The dust does not go away");
+                yield return NextFrame();
+            }
+
+            yield return CollectCoin();
+            Object.FindAnyObjectByType<FloatingOrigin>().Distance = k_FloatingOriginDistance;
+            yield return null;
+            Assert.That(m_shiftCount, Is.GreaterThan(0), "The world did not move back");
+            AssertDustIsAtTheCoin();
         }
 
         // Every screen but the main menu is switched off until the game gets there.
@@ -726,6 +1172,7 @@ namespace SpaceEscaper.Tests
             int familyCount = System.Enum.GetValues(typeof(ShipFamily)).Length;
             ShipFamily nextFamily = (ShipFamily)(((int)family + 1) % familyCount);
 
+            ListenToEffects();
             yield return Tap(shop.NextFamilyButton);
             Assert.That(hangar.IsSliding, Is.True, "The platform does not slide");
             Assert.That(view.WorldToViewportPoint(platform.position).y, Is.LessThan(restHeight),
@@ -753,10 +1200,70 @@ namespace SpaceEscaper.Tests
 
             Assert.That(hasChanged, Is.True, "The family does not change while the platform slides");
             Assert.That(shop.ShownShip.Family, Is.EqualTo(nextFamily), "The tap during the slide changed the family");
+            Assert.That(m_playedEffects, Has.Exactly(1).EqualTo(AudioSystem.Instance.NewSounds.PlatformSlide),
+                "The platform does not sound once per slide");
             Assert.That(Vector3.Distance(platform.position, platformRest), Is.LessThan(k_PlaceTolerance),
                 "The platform does not come back to its place");
             Assert.That(Vector3.Distance(hangar.Stand.position, standRest), Is.LessThan(k_PlaceTolerance),
                 "The stand does not come back to its place");
+        }
+
+        // A new install has no coins, so every ship but the starter is too expensive. A tap on its price buys nothing
+        // and says so with a sound.
+        [UnityTest]
+        public IEnumerator TooFewCoinsDenyThePurchase()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+            yield return Tap(FindScreen<MainMenuScreen>().HangarButton);
+            yield return WaitForScreens();
+
+            ShopScreen shop = FindScreen<ShopScreen>();
+            foreach (ShipButton shipButton in shop.GetComponentsInChildren<ShipButton>())
+            {
+                if (!SaveSystem.Data.IsShipUnlocked(shipButton.Ship.Id))
+                {
+                    yield return Tap(shipButton.GetComponent<Button>());
+                    break;
+                }
+            }
+
+            string shipId = shop.ShownShip.Id;
+            Assert.That(SaveSystem.Data.IsShipUnlocked(shipId), Is.False, "The hangar shows no ship to buy");
+            ListenToEffects();
+            yield return Tap(shop.SelectOrBuyLook.GetComponent<Button>());
+            Assert.That(m_playedEffects, Is.EqualTo(new[] { AudioSystem.Instance.NewSounds.PurchaseDenied }),
+                "The tap on the price does not say that the coins are not enough");
+            Assert.That(SaveSystem.Data.IsShipUnlocked(shipId), Is.False, "The ship was bought without coins");
+        }
+
+        // Letting go of the slider for the sound effects plays a coin at the new volume, not every step on the way
+        // there. Set back at the end, as the audio system keeps it for the other tests.
+        [UnityTest]
+        public IEnumerator TheSfxSliderSoundsWhenLetGo()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+            yield return Tap(FindScreen<MainMenuScreen>().SettingsButton);
+            yield return WaitForScreens();
+
+            Slider slider = FindScreen<SettingsScreen>().SfxSlider;
+            float volume = AudioSystem.Instance.SfxVolume;
+            PointerEventData finger = AimAt(slider);
+            List<RaycastResult> hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(finger, hits);
+            Assert.That(hits, Is.Not.Empty, "Nothing on the slider takes a finger");
+            ListenToEffects();
+            finger.pointerPressRaycast = hits[0];
+            GameObject pressed = ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, finger,
+                ExecuteEvents.pointerDownHandler);
+            Assert.That(pressed, Is.EqualTo(slider.gameObject), "The finger does not reach the slider");
+            Assert.That(AudioSystem.Instance.SfxVolume, Is.Not.EqualTo(volume), "The finger does not move the slider");
+            Assert.That(m_playedEffects, Is.Empty, "The slider sounds before the finger lets go");
+            ExecuteEvents.Execute(pressed, finger, ExecuteEvents.pointerUpHandler);
+            AudioSystem.Instance.SetSfxVolume(volume);
+            Assert.That(m_playedEffects, Is.EqualTo(new[] { AudioSystem.Instance.NewSounds.CoinPickup }),
+                "The new volume cannot be heard");
         }
 
         // A switch in the settings slides its knob over instead of letting it jump. Switched back at the end, so the
@@ -889,6 +1396,103 @@ namespace SpaceEscaper.Tests
             }
         }
 
+        // Everything the game plays from here on. The audio system survives a reload, so it stays the same one.
+        private void ListenToEffects()
+        {
+            m_playedEffects.Clear();
+            AudioSystem.Instance.EffectPlayed -= AudioSystem_EffectPlayed;
+            AudioSystem.Instance.EffectPlayed += AudioSystem_EffectPlayed;
+        }
+
+        private void AudioSystem_EffectPlayed(AudioClip clip)
+        {
+            m_playedEffects.Add(clip);
+        }
+
+        private void Vibration_Vibrated(Vibration.Effect effect)
+        {
+            m_vibrations.Add(effect);
+        }
+
+        // Swipes to these sides, each this long after the one before, and lets the ship get level again. How far it
+        // turns around itself in that time adds up in m_rolledAngle, in degrees to the right.
+        private IEnumerator Swipe(PlayerMotor ship, Dictionary<Transform, Quaternion> straightParts, float pause,
+            params int[] directions)
+        {
+            Quaternion shipRotation = ship.transform.rotation;
+            float lean = GetAngles(straightParts).Lean;
+            m_rolledAngle = 0f;
+            for (int i = 0; i < directions.Length; i++)
+            {
+                ship.ChangeLane(directions[i]);
+                float flightTime = i < directions.Length - 1 ? pause : k_LeanTime;
+                float startTime = Time.time;
+                while (Time.time - startTime < flightTime)
+                {
+                    yield return NextFrame();
+                    float lastLean = lean;
+                    lean = GetAngles(straightParts).Lean;
+                    m_rolledAngle += Mathf.DeltaAngle(lastLean, lean);
+                    Assert.That(ship.transform.rotation, Is.EqualTo(shipRotation), "The collider rolls with the ship");
+                }
+            }
+        }
+
+        private void AssertRolled(PlayerMotor ship, float angle, float laneX, string message)
+        {
+            Assert.That(m_rolledAngle, Is.EqualTo(angle).Within(k_LevelTolerance), message);
+            Assert.That(ship.transform.position.x, Is.EqualTo(laneX).Within(k_LaneTolerance), "The wrong lane");
+        }
+
+        // Model and flame of the ship and how they are turned while it flies straight.
+        private static Dictionary<Transform, Quaternion> GetStraightParts(PlayerMotor ship)
+        {
+            Dictionary<Transform, Quaternion> straightParts = new Dictionary<Transform, Quaternion>();
+            foreach (MeshRenderer part in ship.GetComponentsInChildren<MeshRenderer>())
+            {
+                straightParts.Add(part.transform, part.transform.rotation);
+            }
+
+            Assert.That(straightParts, Has.Count.GreaterThan(1), "The ship flies without its model or its flame");
+            return straightParts;
+        }
+
+        // How far the ship leans to the right, up to all the way around, and how far its nose turns there, in degrees.
+        // All its parts have to agree.
+        private static (float Lean, float Turn) GetAngles(Dictionary<Transform, Quaternion> straightParts)
+        {
+            (float Lean, float Turn)? angles = null;
+            foreach ((Transform part, Quaternion straight) in straightParts)
+            {
+                Quaternion rotation = part.rotation * Quaternion.Inverse(straight);
+                Vector3 wing = rotation * Vector3.right;
+                Vector3 roof = rotation * Vector3.up;
+                Vector3 nose = rotation * Vector3.forward;
+                float lean = Mathf.Atan2(-wing.y, roof.y) * Mathf.Rad2Deg;
+                float turn = Mathf.Atan2(nose.x, nose.z) * Mathf.Rad2Deg;
+                angles ??= (lean, turn);
+                float difference = Mathf.DeltaAngle(angles.Value.Lean, lean);
+                Assert.That(difference, Is.EqualTo(0f).Within(k_AngleTolerance), $"{part.name} leans alone");
+                Assert.That(turn, Is.EqualTo(angles.Value.Turn).Within(k_AngleTolerance), $"{part.name} turns alone");
+            }
+
+            return angles ?? default;
+        }
+
+        private static AudioSource FindEngine()
+        {
+            foreach (AudioSource source in AudioSystem.Instance.GetComponents<AudioSource>())
+            {
+                if (source.clip == AudioSystem.Instance.NewSounds.Engine)
+                {
+                    return source;
+                }
+            }
+
+            Assert.Fail("No source holds the engine");
+            return null;
+        }
+
         // A finger on the pause moves by this many units, a step per frame, the way the EventSystem passes it on.
         private static IEnumerator DragFinger(GameObject target, PointerEventData finger, float units, float scale)
         {
@@ -912,8 +1516,7 @@ namespace SpaceEscaper.Tests
                 $"{screen.name} is out of its place");
         }
 
-        // Straight down the middle lane until the next obstacle. The death screen takes taps once it has been drawn,
-        // a frame later.
+        // Straight down the middle lane until the next obstacle, then until the death screen has come.
         private IEnumerator FlyUntilCrash()
         {
             m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
@@ -924,11 +1527,72 @@ namespace SpaceEscaper.Tests
                 yield return NextFrame();
             }
 
-            yield return null;
+            yield return WaitForScreens();
         }
 
         // Every element with a role on a screen that is on shows it in the colorway, a glow with the image of its
         // color.
+        // Puts a coin in the way of the ship and returns when its dust flies.
+        private IEnumerator CollectCoin()
+        {
+            RunScore runScore = Object.FindAnyObjectByType<RunScore>();
+            int coinsBefore = runScore.Coins;
+            Transform coin = Object.FindAnyObjectByType<Coin>().transform;
+            coin.position = m_ship.position + Vector3.forward * k_CoinDistance;
+            m_coinPlace = GetPlace(coin);
+            while (runScore.Coins == coinsBefore)
+            {
+                Assert.That(GameManager.Instance.State, Is.Not.EqualTo(GameState.Dead),
+                    "The ship did not collect the coin in its way");
+                yield return NextFrame();
+            }
+
+            // The particle that stands for the coin sets off the dust when the particles move on.
+            yield return NextFrame();
+            yield return NextFrame();
+            AssertDustIsAtTheCoin();
+        }
+
+        // Effects start at the root of the scene. Before the crash the dust of the coins is the only one.
+        private static ParticleSystem FindDust()
+        {
+            ParticleSystem dust = null;
+            foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                if (root.TryGetComponent(out ParticleSystem effect))
+                {
+                    Assert.That(dust, Is.Null, "A coin brought an effect of its own");
+                    dust = effect;
+                }
+            }
+
+            Assert.That(dust, Is.Not.Null, "The coin threw no dust");
+            return dust;
+        }
+
+        private void AssertDustIsAtTheCoin()
+        {
+            ParticleSystem dust = FindDust();
+            foreach (ParticleSystem part in dust.GetComponentsInChildren<ParticleSystem>())
+            {
+                // The effect itself has one particle per coin, which nobody sees.
+                if (part == dust)
+                {
+                    continue;
+                }
+
+                ParticleSystem.Particle[] particles = new ParticleSystem.Particle[part.particleCount];
+                int count = part.GetParticles(particles);
+                Assert.That(count, Is.GreaterThan(0), $"No {part.name} around the coin");
+                for (int i = 0; i < count; i++)
+                {
+                    float place = particles[i].position.z + m_shiftedDistance;
+                    Assert.That(place, Is.EqualTo(m_coinPlace).Within(k_DustDistance),
+                        $"{part.name} far from the coin");
+                }
+            }
+        }
+
         private static void AssertShowsColorway(Component screen, ColorwayData colorway)
         {
             ColorwayTint[] tints = screen.GetComponentsInChildren<ColorwayTint>();
@@ -1162,6 +1826,25 @@ namespace SpaceEscaper.Tests
             }
 
             AssertWorldKeepsItsPlace();
+            AssertStreakStaysBehindTheShip();
+        }
+
+        // The streak of the engine keeps points of its own in world space. Left where they were when the world moves
+        // back, or moved twice, they draw a line across the whole screen.
+        private void AssertStreakStaysBehindTheShip()
+        {
+            foreach (TrailRenderer streak in m_ship.GetComponentsInChildren<TrailRenderer>())
+            {
+                Vector3[] points = new Vector3[streak.positionCount];
+                streak.GetPositions(points);
+                foreach (Vector3 point in points)
+                {
+                    float length = streak.transform.position.z - point.z;
+                    Assert.That(length, Is.InRange(-k_PlaceTolerance, k_MaxStreakLength), "The streak jumped");
+                }
+
+                m_hasStreakMovedBack |= m_shiftCount > 0 && points.Length > 1;
+            }
         }
 
         // A tile manager spawns its tiles end to end, the next one where the last one ends.

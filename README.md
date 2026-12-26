@@ -14,11 +14,11 @@ a re-release.
 ---
 
 > [!NOTE]
-> **Work in Progress** - as of October 2026
+> **Work in Progress** - as of December 2026
 >
 > This project is still actively being developed and may change frequently.
 
-**Version:** 1.6.0 &nbsp;·&nbsp; **Unity:** 6000.6.0f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.6.0 &nbsp;·&nbsp; **Platform:** Android
+**Version:** 1.7.0 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
 
 ---
 
@@ -32,7 +32,7 @@ git lfs install
 git clone https://github.com/Moritz-Binneweiss/Space-Escaper.git
 ```
 
-Then open the `Space-Escaper/` folder in **Unity 6000.6.0f1** and load the scene
+Then open the `Space-Escaper/` folder in **Unity 6000.7.1f1** and load the scene
 `Assets/Scenes/Game.unity` - menu, hangar and gameplay all live in that one scene.
 
 ---
@@ -84,7 +84,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] Android version code increased with every release
 - [ ] Optional: Google Play Games integration, e.g. for the leaderboard
 
-#### **v1.9.3** | Revive Mechanic Reworked _(------- --, 2026)_
+#### **v1.9.3** | Revive Mechanic Reworked _(------- --, 2027)_
 
 <small>
 
@@ -93,7 +93,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 
 </small>
 
-#### **v1.9.2** | Marketing Material _(------- --, 2026)_
+#### **v1.9.2** | Marketing Material _(------- --, 2027)_
 
 <small>
 
@@ -103,7 +103,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 
 </small>
 
-#### **v1.9.1** | Classic Mode _(------- --, 2026)_
+#### **v1.9.1** | Classic Mode _(------- --, 2027)_
 
 <small>
 
@@ -113,14 +113,14 @@ The full license texts roll at the end of the credits in the game and lie next t
 
 </small>
 
-### **v1.9.0** | New Gameplay Features _(------- --, 2026)_
+### **v1.9.0** | New Gameplay Features _(------- --, 2027)_
 
 - [ ] Double tap shield mechanic
 - [ ] Verticality in level design
 - [ ] Vertical swipe controls
 - [ ] Mini tutorial system
 
-### **v1.8.0** | Collectibles _(------- --, 2026)_
+### **v1.8.0** | Collectibles _(------- --, 2027)_
 
 - [ ] Collectibles System
 - [ ] 5 collectible logbooks
@@ -128,24 +128,36 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] 2 collectible plants
 - [ ] The four achievements of the collectibles, and Space Achiever with them
 
-### **v1.7.0** | Art, Visuals & Sound _(------- --, 2026)_
+#### **v1.7.1** | Graphics _(------- --, 2027)_
 
-- [ ] Remaster all game objects
-- [ ] Remaster all spaceships
-- [ ] Ship tilts into lane changes
-- [ ] Remaster obstacles
-- [ ] Remaster collectible coins
-- [ ] Remaster structures
-- [ ] Remaster effects
-- [ ] Restore the explosion distortion effect lost in the URP switch
+<small>
+
+- [ ] Graphics settings, first of all anti-aliasing
+
+</small>
+
+### **v1.7.0** | Art, Visuals & Sound _(December 26, 2026)_
+
+- 🎨 All game objects remastered in a new look, close to the originals
+- 🚀 All spaceships remastered: ARISTOCRAT, FREETER and VAGOR with 3 skins each
+  - Landing legs that retract at takeoff
+  - A glowing engine bar behind the bridge of the ARISTOCRAT, a wide band of fire behind the FREETER
+- 🕹️ Ship tilts into lane changes and rolls on two quick swipes to the same side
+- ☄️ All obstacles remastered: 20 round asteroids and 5 large ones
+- 🪙 Coins remastered, with a faint glow
+- 🛰️ Hangar and its platform remastered
+- 🏙️ Spaceport remastered, with hangars in its ring, a city and flowing energy
+- 🌌 New sky: a blue glow ahead, round stars, faint clouds and a planet
+- ☀️ New light: a warmer sun, bluer shadows and haze over far asteroids
+- 💥 New effects: an explosion with the wreck of the flown ship, engine flames and coin dust
+- 📳 Camera shakes on a crash, the phone vibrates on crashes and coins, with a switch in the settings
 - 🔊 New sounds for:
-  - [ ] Explosion
-  - [ ] Button Press
-  - [ ] Coin collected
-  - [ ] Select Spaceship
-  - [ ] Deselect Spaceship
-  - [ ] Buy new Ship
-  - [ ] Engine
+  - Explosion, launch, engine and lane change
+  - New highscore and achievement unlocked
+  - Buttons, coins and the hangar platform
+  - Selecting a ship, buying one and not enough coins
+- ⬆️ Update to Unity 6.7 LTS and the latest packages
+- 🧹 Removed 23 unused files
 
 ### **v1.6.0** | Localization _(November 27, 2026)_
 

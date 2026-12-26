@@ -9,8 +9,8 @@ namespace SpaceEscaper
     /// the credits, the achievements or the collectibles over it. The achievements slide in over the main menu from
     /// the left and the collectibles from the right, the sides of their buttons, and the pause rises over the run from
     /// below like a tablet, which a finger can also swipe away. Each goes back out the way it came, every other change
-    /// fades. The hangar and the scene change behind a curtain in the ground of the colorway, which hides the cut of
-    /// the camera and the loading.
+    /// fades. The death screen waits a moment first, so the explosion shows. The hangar and the scene change behind a
+    /// curtain in the ground of the colorway, which hides the cut of the camera and the loading.
     /// </summary>
     public class ScreenManager : MonoBehaviour
     {
@@ -32,6 +32,9 @@ namespace SpaceEscaper
         }
 
         private const float k_FadeDuration = 0.2f;
+
+        // The death screen dims the world, so a crash shows its explosion this long before.
+        private const float k_DeathScreenDelay = 0.6f;
 
         // In and out as fast as the platform in the hangar of the mockups.
         private const float k_SlideInDuration = 0.34f;
@@ -84,6 +87,7 @@ namespace SpaceEscaper
         private Motion m_motion;
         private float m_motionTime;
         private float m_startShown;
+        private float m_deathScreenWait;
         private CanvasGroup m_curtainGroup;
         private Action m_changeBehindCurtain;
         private bool m_isCurtainClosing;
@@ -91,11 +95,14 @@ namespace SpaceEscaper
         private float m_curtainStartAlpha;
 
         // For tests, which tap like a player, once the screen stands.
-        internal bool IsChanging => m_motion != Motion.None || m_curtain.activeSelf;
+        internal bool IsChanging => m_motion != Motion.None || IsDeathScreenDue || m_curtain.activeSelf;
 
         internal GameObject Curtain => m_curtain;
 
         internal RectTransform PauseSheet => m_pauseSheet;
+
+        // Between the crash and the death screen.
+        private bool IsDeathScreenDue => m_deathScreenWait > 0f;
 
         // Behind it nothing shows, so a screen changes there without a motion.
         private bool IsCovered => m_curtain.activeSelf && m_curtainGroup.alpha >= 1f;
@@ -128,6 +135,15 @@ namespace SpaceEscaper
                 ShowMotion();
             }
 
+            if (IsDeathScreenDue)
+            {
+                m_deathScreenWait -= step;
+                if (!IsDeathScreenDue)
+                {
+                    Show(GetScreen(GameState.Dead));
+                }
+            }
+
             if (m_curtain.activeSelf)
             {
                 m_curtainTime += step;
@@ -135,8 +151,17 @@ namespace SpaceEscaper
             }
         }
 
+        /// <summary>
+        /// Shows the screen of this state, the death screen a moment later, so the explosion shows first.
+        /// </summary>
         public void Show(GameState state)
         {
+            if (state == GameState.Dead)
+            {
+                WaitForDeathScreen();
+                return;
+            }
+
             Show(GetScreen(state));
         }
 
@@ -292,6 +317,13 @@ namespace SpaceEscaper
 
         private void Show(GameObject screen)
         {
+            // A screen that comes before the death screen calls it off. The one of the run takes taps again.
+            if (IsDeathScreenDue)
+            {
+                m_deathScreenWait = 0f;
+                ShowAtRest(m_shownScreen);
+            }
+
             if (screen == m_shownScreen)
             {
                 return;
@@ -332,6 +364,14 @@ namespace SpaceEscaper
             }
 
             StartMotion(previous, screen);
+        }
+
+        // Until then the screen of the run stays up, but takes no more taps.
+        private void WaitForDeathScreen()
+        {
+            EndMotion();
+            m_deathScreenWait = k_DeathScreenDelay;
+            m_shownScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
         }
 
         // A screen with a side slides over the one below it, which shows as much as the sliding one leaves free of it.

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SpaceEscaper
@@ -6,6 +7,7 @@ namespace SpaceEscaper
     /// <summary>
     /// Turns every active Spinner once per frame.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class SpinManager : MonoBehaviour
     {
         // Static, so a spinner can join no matter whether it or the manager wakes up first.

@@ -3,15 +3,18 @@ using UnityEngine;
 namespace SpaceEscaper
 {
     /// <summary>
-    /// The ship being flown: which one it is, and its model and engine flame on this object. The flame burns while the
-    /// ship flies, model and flame go out with the crash and come back with a revive.
+    /// The ship being flown: which one it is, and its model and engine flame. Its legs fold in as it takes off, and the
+    /// flame burns while it flies. Model and flame go out with the crash and come back with a revive.
     /// </summary>
     public class PlayerShip : MonoBehaviour
     {
         [SerializeField] private ShipCatalog m_shipCatalog;
+        [Tooltip("Holds model and flame, so they lean into a lane change without the collider.")]
+        [SerializeField] private Transform m_body;
 
         private ShipData m_ship;
         private GameObject m_model;
+        private LandingGear m_landingGear;
         private GameObject m_engineFlame;
 
         public ShipData Ship => m_ship;
@@ -50,14 +53,21 @@ namespace SpaceEscaper
             }
 
             m_ship = ship;
-            m_model = Instantiate(ship.Model, transform);
-            m_engineFlame = Instantiate(ship.EngineFlame, transform);
+            m_model = Instantiate(ship.Model, m_body);
+            m_landingGear = m_model.GetComponent<LandingGear>();
+            m_engineFlame = Instantiate(ship.EngineFlame, m_body);
             m_engineFlame.SetActive(false);
         }
 
         private void GameManager_RunStarted()
         {
             m_engineFlame.SetActive(true);
+
+            // The ships from 2020 have no legs.
+            if (m_landingGear != null)
+            {
+                m_landingGear.Retract();
+            }
         }
 
         private void GameManager_ShipCrashed()

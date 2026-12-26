@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -7,6 +8,7 @@ namespace SpaceEscaper
     /// <summary>
     /// Holds the state of the game and changes it: main menu, hangar, run, pause and death.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class GameManager : MonoBehaviour
     {
         // Where the game goes once the scene has reloaded.

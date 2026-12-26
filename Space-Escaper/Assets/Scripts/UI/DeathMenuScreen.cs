@@ -64,15 +64,14 @@ namespace SpaceEscaper
             m_unlockedCardDrop = m_unlockedCard.GetComponent<DropEffect>();
         }
 
-        // The screen comes on with the crash, and what the crash unlocks comes right after, in the same call. Badge
-        // and card drop in again each time, also after a revive.
+        // The screen comes a moment after the crash, which has counted and unlocked everything by then. Badge and card
+        // drop in again each time, also after a revive.
         private void OnEnable()
         {
             m_reviveButton.onClick.AddListener(m_gameManager.RequestRevive);
             m_playAgainButton.onClick.AddListener(PlayAgainButton_Clicked);
             m_hangarButton.onClick.AddListener(HangarButton_Clicked);
             m_menuButton.onClick.AddListener(MenuButton_Clicked);
-            m_achievements.Unlocked += AchievementTracker_Unlocked;
             m_newHighscoreBadge.SetActive(false);
             m_unlockedCard.SetActive(false);
             ShowUnlocked();
@@ -99,7 +98,6 @@ namespace SpaceEscaper
             m_playAgainButton.onClick.RemoveListener(PlayAgainButton_Clicked);
             m_hangarButton.onClick.RemoveListener(HangarButton_Clicked);
             m_menuButton.onClick.RemoveListener(MenuButton_Clicked);
-            m_achievements.Unlocked -= AchievementTracker_Unlocked;
         }
 
         /// <summary>
@@ -120,11 +118,6 @@ namespace SpaceEscaper
             m_unlockedRewardText.ShowNumbers(first.Reward);
         }
 
-        private void AchievementTracker_Unlocked(IReadOnlyList<AchievementData> achievements)
-        {
-            ShowUnlocked();
-        }
-
         // The three ways on reload the scene, behind the curtain. The revive goes on in this one.
         private void PlayAgainButton_Clicked()
         {
@@ -141,13 +134,11 @@ namespace SpaceEscaper
             m_screens.ChangeBehindCurtain(m_gameManager.ReturnToMenu);
         }
 
-        // A card already on its way stays on it.
         private void ShowUnlocked()
         {
             IReadOnlyList<AchievementData> unlocked = m_achievements.UnlockedThisRun;
             if (unlocked.Count == 0)
             {
-                m_unlockedCard.SetActive(false);
                 return;
             }
 

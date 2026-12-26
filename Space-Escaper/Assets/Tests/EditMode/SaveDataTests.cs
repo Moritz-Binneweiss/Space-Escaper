@@ -206,6 +206,7 @@ namespace SpaceEscaper.Tests
             Assert.That(saveData.IsAchievementUnlocked("Liftoff"), Is.False);
             Assert.That(saveData.ColorwayId, Is.Empty);
             Assert.That(saveData.LanguageId, Is.Empty);
+            Assert.That(saveData.IsVibrationOn, Is.True);
         }
 
         [Test]
@@ -231,6 +232,19 @@ namespace SpaceEscaper.Tests
             SaveData loaded = SaveData.FromJson(saveData.ToJson());
 
             Assert.That(loaded.LanguageId, Is.EqualTo("de"));
+        }
+
+        // Moritz, 25.12.2026: crashes and coins vibrate from the start, the settings switch it off.
+        [Test]
+        public void VibrationIsOnUntilSwitchedOff()
+        {
+            SaveData saveData = SaveData.FromJson(null);
+            Assert.That(saveData.IsVibrationOn, Is.True, "A new installation does not vibrate");
+
+            saveData.IsVibrationOn = false;
+            SaveData loaded = SaveData.FromJson(saveData.ToJson());
+
+            Assert.That(loaded.IsVibrationOn, Is.False);
         }
 
         private static SaveData CreateSaveWithCoins(int coins)

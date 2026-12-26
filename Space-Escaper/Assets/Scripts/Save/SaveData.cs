@@ -5,9 +5,9 @@ using UnityEngine;
 namespace SpaceEscaper
 {
     /// <summary>
-    /// Everything the game keeps between sessions: coins, highscore, ships, audio
-    /// settings, the achievements and the colorway and language of the UI. <see cref="SaveSystem"/> stores it as one
-    /// JSON file.
+    /// Everything the game keeps between sessions: coins, highscore, ships, audio settings, the achievements, the
+    /// colorway and language of the UI and whether the phone vibrates. <see cref="SaveSystem"/> stores it as one JSON
+    /// file.
     /// </summary>
     /// <remarks>
     /// The field names are the keys in the file. A renamed field loses its value in
@@ -38,6 +38,7 @@ namespace SpaceEscaper
         [SerializeField] private List<string> m_claimedAchievementIds = new List<string>();
         [SerializeField] private string m_colorwayId = "";
         [SerializeField] private string m_languageId = "";
+        [SerializeField] private bool m_isVibrationOn = true;
 
         public int Coins => m_coins;
         public int Highscore => m_highscore;
@@ -119,6 +120,12 @@ namespace SpaceEscaper
         {
             get => m_languageId;
             set => m_languageId = value;
+        }
+
+        public bool IsVibrationOn
+        {
+            get => m_isVibrationOn;
+            set => m_isVibrationOn = value;
         }
 
         /// <summary>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SpaceEscaper
@@ -7,15 +8,17 @@ namespace SpaceEscaper
     /// <summary>
     /// A coin on the track, collected when the ship flies through it.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class Coin : MonoBehaviour
     {
         private const string k_PlayerTag = "Player";
-        private const float k_ShrinkDuration = 0.25f;
+        private const float k_ShrinkDuration = 0.1f;
 
-        // The dust emits for at most 1 s, and each speck lives up to 1 s.
-        private const float k_DustLifetime = 2f;
+        [Tooltip("Every particle it emits stands for a coin and sets off the splinters, dust and sparks around it.")]
+        [SerializeField] private ParticleSystem m_dustVfx;
 
-        [SerializeField] private GameObject m_dustVfx;
+        // One effect for the coins of the whole run. The dust of one coin still flies when the ship reaches the next.
+        private static ParticleSystem s_dust;
 
         /// <summary>
         /// Raised for every coin the ship flies through.
@@ -28,6 +31,7 @@ namespace SpaceEscaper
         private static void ResetStaticState()
         {
             Collected = null;
+            s_dust = null;
         }
 
         private void OnTriggerEnter(Collider other)
@@ -40,14 +44,31 @@ namespace SpaceEscaper
             GetComponent<CapsuleCollider>().enabled = false;
             AudioSystem.Instance.PlayCoinPickup();
             OnCollected();
-            GameObject dust = Instantiate(m_dustVfx, transform.position, Quaternion.identity);
-            Destroy(dust, k_DustLifetime);
+            ThrowDust(other.GetComponent<CharacterController>().velocity.z);
             StartCoroutine(ShrinkAway());
+            Vibration.VibrateForCoin();
         }
 
         private static void OnCollected()
         {
             Collected?.Invoke();
+        }
+
+        // The dust takes along part of the speed of the ship, how much is set in the prefab. It stays on its lane. On a
+        // lane change it would otherwise fly off sideways with the ship.
+        private void ThrowDust(float shipSpeed)
+        {
+            if (s_dust == null)
+            {
+                s_dust = Instantiate(m_dustVfx);
+            }
+
+            ParticleSystem.EmitParams coin = new ParticleSystem.EmitParams
+            {
+                position = transform.position,
+                velocity = Vector3.forward * shipSpeed,
+            };
+            s_dust.Emit(coin, 1);
         }
 
         private IEnumerator ShrinkAway()

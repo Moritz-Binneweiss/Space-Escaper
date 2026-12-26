@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SpaceEscaper
@@ -8,6 +9,7 @@ namespace SpaceEscaper
     /// Loads the save once at startup and writes it back as one JSON file in
     /// Application.persistentDataPath.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public static class SaveSystem
     {
         private const string k_FileName = "SaveData.json";
