@@ -15,8 +15,8 @@ MonoBehaviour:
   m_id: FreeterSkin3
   m_family: 1
   m_price: 750
-  m_model: {fileID: 4425806582402065678, guid: 5cf19a0cf2245dd499154904f216599d, type: 3}
-  m_hangarScale: {x: 0.07, y: 0.07, z: 0.07}
+  m_model: {fileID: 3799415752735847319, guid: d9311bdc19266c149ab8905c36fbd039, type: 3}
+  m_hangarScale: {x: 1, y: 1, z: 1}
   m_engineFlame: {fileID: 2685896356615507708, guid: 003acebb304e09a4298d3692a7a490ea, type: 3}
   m_hullColor: {r: 0.9490196, g: 0.75686276, b: 0.31764707, a: 1}
   m_stripeColor: {r: 0, g: 0, b: 0, a: 1}

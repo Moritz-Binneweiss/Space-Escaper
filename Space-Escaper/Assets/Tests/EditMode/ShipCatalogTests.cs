@@ -107,18 +107,14 @@ namespace SpaceEscaper.Tests
             }
         }
 
-        // Every ship stands on the same ground, so it fits both the pad and the platform of the hangar. The ships from
-        // 2020 have no legs.
+        // Every ship stands on the same ground, so it fits both the pad and the platform of the hangar.
         [Test]
-        public void EveryShipWithLegsStandsOnTheGround()
+        public void EveryShipStandsOnTheGround()
         {
             foreach (ShipData ship in m_catalog.Ships)
             {
                 LandingGear landingGear = ship.Model.GetComponent<LandingGear>();
-                if (landingGear == null)
-                {
-                    continue;
-                }
+                Assert.That(landingGear, Is.Not.Null, ship.name + " has no legs.");
 
                 Transform legs = landingGear.Legs;
                 float ground = legs.GetComponent<MeshFilter>().sharedMesh.bounds.min.y;

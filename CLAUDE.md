@@ -151,7 +151,7 @@ und Versionsnummer. Seit v1.4.8 prüfen sie auch die Schiffsdaten
 darin und gratis, alle anderen mit Preis, jedes mit eindeutiger ID,
 Modell, Hangar-Größe und Antriebsflamme, jede Familie mit Schiffen. Seit v1.7.0 hat dort
 auch jedes seinen eigenen Lack und jede Familie ihren eigenen Flügel für das Wrack nach dem
-Crash, und Schiffe mit Beinen stehen alle auf derselben Höhe. `ShipWreckTests` prüft dazu die Explosion: Jedes Teil mit Lack bekommt den des
+Crash, und jedes steht auf Beinen, die auf derselben Höhe enden. `ShipWreckTests` prüft dazu die Explosion: Jedes Teil mit Lack bekommt den des
 Schiffs, und genau ein Partikelsystem zeigt seinen Flügel. Seit v1.4.9
 prüfen sie die Streckenabschnitte (`ChunkTests`): Jeder feste Collider in einem
 Chunk trägt `Obstacle`, jeder Trigger ist eine Münze (Tag `Coin` und Komponente
@@ -632,7 +632,7 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   oder achtmal so stark ist, für die Vibration einen Crash und eine Münze ohne, eine Münze, die wie ein Crash vibriert,
   einen Schalter, der nicht wirkt, nicht speichert, den Spielstand nicht zeigt oder beim Einschalten still bleibt.
   `SaveDataTests` fand eine Vibration, die am Anfang aus ist oder nicht im Spielstand steht, `StaticFieldTests` das neue
-  Event ohne Zurücksetzen. Für die Beine fanden sie ein Schiff ohne Schatten oder mit den Beinen im Rumpf, Beine, die
+  Event ohne Zurücksetzen. Für die Beine fanden sie ein Schiff ohne Beine, eins ohne Schatten oder mit den Beinen im Rumpf, Beine, die
   niemand einzieht, die sofort weg sind, draußen bleiben, sich nicht bewegen oder nach unten fahren, und eine Flamme
   ohne Schweif.
 - Die Tests brauchen eigene Assemblies, siehe „Assembly Definitions“ unter
@@ -701,7 +701,7 @@ nur Ordner.
   Skin-Bilder in `2021/Shop/`. `2026/` hat die 27 Symbole, Platten, Rahmen, Leuchten, das
   Logo und die Münze aus v1.5.1, die Preisschilder aus v1.4.1 sind seit Schritt 4 weg. Seit
   v1.5.2 liegen dort auch das Schiff am Ende der Credits (`CreditsShip`, seit v1.7.0 das neue,
-  wie die Skin-Bilder des ARISTOCRAT und des VAGOR) und die Lizenztexte der Symbole,
+  wie die neun Skin-Bilder) und die Lizenztexte der Symbole,
   `FeatherMIT.txt` und `LucideISC.txt`, wie die OFL-Texte neben den Schriften, und für die
   Achievements ihre Symbole (`NutIcon`, `ZapIcon`, `FlagIcon`, `BookOpenIcon`,
   `NavigationIcon`, `ShoppingBagIcon` aus den Beispielen von v1.5.2, seit v1.5.3 dazu
@@ -715,8 +715,8 @@ nur Ordner.
   `PlateGlowCream`, siehe „Farbschemata“ unter „UI“). Die
   Münze zeigt seit v1.7.0 die neue aus dem Spiel, von vorn gerendert, bis dahin war es die aus
   `2020/`, auf die Mutter zugeschnitten (siehe „Nicht größer importieren als gezeigt“ unter
-  „Texturen“). Das Spiel nutzt 57: drei aus `2021/Shop/` (die des FREETER, die sechs von ARISTOCRAT
-  und VAGOR sind seit v1.7.0 übrig) und alle aus `2026/`. Die aus `2020/` nutzt es nicht, sie bleiben für einen Classic Mode (v1.9.1,
+  „Texturen“). Das Spiel nutzt die 57 aus `2026/`. Die neun aus `2021/Shop/` sind seit v1.7.0 übrig, sie
+  zeigen die alten Schiffe. Die aus `2020/` nutzt es nicht, sie bleiben für einen Classic Mode (v1.9.1,
   siehe „Bekannte Altlasten“). Neue Bilder kommen in den Ordner ihres Jahres.
 - **Woher die Zuordnung stammt** (die Namen verraten es nicht): Die Bilder von 2020
   lagen auch im Ordner `GUI/` der Quelldateien des Originals, die im Januar 2026 ins
@@ -1080,7 +1080,7 @@ behalten dadurch ihre Weltposition.
   - **Alle Füße enden 0,394 unter dem Drehpunkt,** so tief liegt der Landeplatz, das prüft `ShipCatalogTests`. Der Ständer im
     Hangar (`Environment/ShopShips`) steht seitdem so, dass sie die Plattform berühren: von der Kamera aus an derselben Stelle wie
     vorher, nur weiter weg und 1,26-mal so groß. Er ist um 1,5° gekippt und 0,17 zu hoch, denn Schiffe krümmen sich mit der
-    Welt, der Hangar nicht. Der FREETER hat noch keine Beine und schwebt etwas darüber.
+    Welt, der Hangar nicht.
   - **Linien schmaler als 0,018** zerfallen im Run in Striche, das Spiel hat keine Kantenglättung.
   - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 3 Draw Calls und 5.200 Dreiecke mehr, samt Leiste. Pro Pixel 99
     statt 40 Anweisungen und zwei Texturen statt einer, das Schiff füllt aber nur wenige Prozent des Bilds. Auf dem Handy ist noch
@@ -1088,8 +1088,8 @@ behalten dadurch ihre Weltposition.
   - **Das von 2020** (`Prefabs/Ships/AristocratSkin1.prefab` usw. mit Modellen, Materialien und Paletten) bleibt für den Classic
     Mode (v1.9.1).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Ships/`, den Ordner ignoriert Git, die
-    Schritte stehen dort in `Scripts/Anleitung.md`. `hull.py` hat die Bausteine für alle Schiffe, `aristocrat_mesh.py`
-    und `vagor_mesh.py` die Maße und Teile je eines.
+    Schritte stehen dort in `Scripts/Anleitung.md`. `hull.py` hat die Bausteine für alle Schiffe, `aristocrat_mesh.py`,
+    `freeter_mesh.py` und `vagor_mesh.py` die Maße und Teile je eines.
 - **VAGOR** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut wie der ARISTOCRAT, 26.12.2026: „Ja du kannst
   VAGOR als nächstes machen“): dasselbe Schiff wie 2020, am Original vermessen. `Models/Ships/2026/Vagor.fbx` (samt `.blend`) hat
   die drei Skins in derselben Form (10.552 Dreiecke), Beine und Schatten. Shader, Material, Glut und Beine sind die des ARISTOCRAT.
@@ -1102,6 +1102,23 @@ behalten dadurch ihre Weltposition.
   - **Gemessen** im Editor, im Run im Wechsel mit dem alten: 1 Draw Call mehr, dafür 40.000 Dreiecke und 74.000 Eckpunkte weniger.
     Auf dem Handy ist noch nichts gemessen.
   - **Der von 2020** (`Prefabs/Ships/VagorSkin1.prefab` usw. mit Modell, Materialien und Paletten) bleibt für den Classic Mode
+    (v1.9.1).
+- **FREETER** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut wie die anderen beiden, 26.12.2026: „Dann
+  mach mal den Freeter“): dasselbe Schiff wie 2020, am Original vermessen. `Models/Ships/2026/Freeter.fbx` (samt `.blend`) hat die
+  drei Skins in derselben Form (6.931 Dreiecke), Beine und Schatten. Shader, Material und Glut sind die des ARISTOCRAT.
+  - **Kaum dunkle Fugen** (Moritz: „mach ncith so viele schwarze streifen da rein“): Der Ring ist glatt und wirklich rund, jede
+    Zinke hat nur zwei helle Fugen, die Kuppel zeigt ihre Flächen über gebrochene Kanten, und die grauen Felder liegen tiefer.
+  - **Eine einzige Scheibe** läuft ohne Pfosten um die ganze Kanzel (Moritz: „einfach ein große scheibe“, „die ganze breite“).
+  - **Beine:** vorn zwei dünne dicht beieinander aus den zwei Kästen unter dem Cockpit, hinten zwei kräftige aus den dunklen
+    Pyramiden der Unterseite. Die Stellen hat Moritz gewählt, die Teile gab es 2020 schon. Das Schiff hängt dafür 0,17 höher über
+    seinem Drehpunkt.
+  - **Zwei breite, offene Düsen,** dahinter ein Band aus Feuer statt einer runden Flamme (siehe „Antriebsflammen“ unter „Shop“).
+  - **Schwarzer Lack** bekommt in der Vertexfarbe nur 30 % Licht (`matt` in `hull.py`), sonst machte der Glanz der Sonne die
+    Streifen von Skin 3 im Hangar grau. Umgekehrt sind die Fugen der Zinken so hell beleuchtet wie die Platten daneben
+    (`soft`), sonst wären sie im Hangar doch schwarze Striche.
+  - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 1 Draw Call, 3.000 Dreiecke und 2.000 Eckpunkte mehr. Auf dem
+    Handy ist noch nichts gemessen.
+  - **Der von 2020** (`Prefabs/Ships/FreeterSkin1.prefab` usw. mit Modell, Materialien und Paletten) bleibt für den Classic Mode
     (v1.9.1).
 - **Drehen ohne Animator** (seit v1.4.12): Asteroiden und Münzen tragen einen
   `Spinner` mit Grad pro Sekunde um die x-, y- und z-Achse ihres Parents, und
@@ -1301,7 +1318,8 @@ bei 8.
   Unity -y, angewendet in Blenders Reihenfolge x, y, z (in v1.4.12 an den
   Asteroiden-Clips nachgemessen, auf 0,4° genau).
 - **Die `.blend` der neuen Modelle zeigen den Look des Spiels** (seit v1.7.0, Wunsch Moritz,
-  25.12.2026): `Coin`, `Explosion`, `EngineFlame`, `EngineBar`, `Hangar`, `Platform`, `Aristocrat`, `Vagor` und die 25 Asteroiden in ihren
+  25.12.2026): `Coin`, `Explosion`, `EngineFlame`, `EngineBar`, `EngineBand`, `Hangar`, `Platform`, `Aristocrat`, `Freeter`,
+  `Vagor` und die 25 Asteroiden in ihren
   `2026/`-Ordnern öffnen sich in Material Preview und sehen dort fast aus wie im Spiel. Jedes Material ist der
   Shader des Spiels als ein Node mit denselben Reglern, Rauschen, Matcap und Palette liegen in der Datei.
   - Regler in Blender ändern nur das Bild dort. Ins Spiel kommen Werte über das Material in Unity.
@@ -1329,8 +1347,9 @@ bei 8.
   behält seine eigene Form. Harte Kanten sind schmal gebrochen (siehe unten), Rundes hat 16
   bis 24 Ecken, Fugen, Lüfter und Fenster sind echte Flächen, Felsen haben kleine Facetten (die
   großen Hindernisse größere) und runde Dellen, die Farben kommen aus der PixPal-Palette. Vorlage
-  ist der ARISTOCRAT. Im Spiel sind so bisher die Münze, ihr Staub, die Explosion,
-  alle Asteroiden, der Hangar, ARISTOCRAT und VAGOR (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe „Shop“). Alle
+  ist der ARISTOCRAT. Lieber wenige große Formen als viele kleine: ein großes Fenster statt mehrerer, und kein Netz aus dunklen
+  Linien (Moritz am FREETER, 26.12.2026). Im Spiel sind so bisher die Münze, ihr Staub, die Explosion,
+  alle Asteroiden, der Hangar, alle drei Schiffe (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe „Shop“). Alle
   außer den Flammen sind dazu halb realistisch gezeichnet, auch die Asteroiden (Moritz, 25.12.2026, zum ersten:
   „finde asteroid001 den neuen gut“).
 - **Schmal gebrochene Kanten überstehen den Export** (geprüft in v1.7.0 in Blender, hinaus und
@@ -1602,7 +1621,7 @@ bei 8.
   - **Nur Optik:** Wie bei der Neigung dreht sich nur `Body`, an den Treffern ändert sich nichts. Sie klingt
     wie ein Spurwechsel, auch auf der Stelle.
   - **Für neue Schiffe:** Die Achse geht durch den Drehpunkt des Schiffs, das Modell muss also mittig um ihn
-    sitzen (FREETER genau, ARISTOCRAT und VAGOR gut 0,1 darüber). Und seine Unterseite ist jetzt im Spiel
+    sitzen (heute sitzen alle drei 0,1 bis 0,2 darüber). Und seine Unterseite ist jetzt im Spiel
     zu sehen. Die neun Schiffe von heute sind dort vollständig.
 - **Bewegung testen:** Am einfachsten mit „Space Escaper > Invincible“ (seit
   v1.4.11, siehe „Tests“): Das Schiff fliegt unten durch alle Hindernisse und
@@ -1682,8 +1701,8 @@ bei 8.
   Sie ist seit Schritt 4 gelöscht, im Classic Mode nehmen die Texte eventuell die
   heutigen Schriften. Bitgleiche Duplikate sind seit
   v1.4.5 gelöscht (39 in `Assets/UI/`, 4 beim Sortieren der Ordner), alle
-  UI-Bilder liegen in `UI/Images/`. Von ihren 101 nutzt das Spiel 57, übrig sind
-  die 38 von 2020 und sechs Skin-Bilder von 2021 (siehe „Ordnerstruktur“). Gleiche Texturen
+  UI-Bilder liegen in `UI/Images/`. Von ihren 104 nutzt das Spiel 57, übrig sind
+  die 38 von 2020 und neun Skin-Bilder von 2021 (siehe „Ordnerstruktur“). Gleiche Texturen
   in `Models/` und `Textures/` sind Absicht: die einen gehören zu den
   `.blend`-Quellen, die anderen zu den Unity-Materialien.
 - **Play Store kommt erst mit v2.0** - als *neuer* Store-Eintrag, nicht als Update des
@@ -1873,8 +1892,8 @@ Prefab.
   hellgrau unter den anderen (Wunsch Moritz, 18.11.2026, `ShipButton.ShowState`). Der
   `ShopScreen` setzt das für alle neun Buttons, auch die der ausgeschalteten Familien, bei
   jedem gezeigten Schiff, jedem Kauf und jeder Wahl.
-- **Modelle sind Prefabs** in `Prefabs/Ships/` (`FreeterSkin1.prefab` …), die neuen seit v1.7.0 in
-  `Prefabs/Ships/2026/` (ARISTOCRAT und VAGOR), mit
+- **Modelle sind Prefabs** in `Prefabs/Ships/2026/` (`FreeterSkin1.prefab` …, die von 2020 liegen daneben in
+  `Prefabs/Ships/`), mit
   ihrem Platz auf dem Schiff: Versatz und Skalierung stecken in der Wurzel. Der
   `PlayerShip` setzt das Modell des geflogenen Schiffs unter `Playership/Ship/Body` ein, der
   `Hangar` das des gezeigten unter `Environment/ShopShips`, dort in der Mitte und auf
@@ -1902,7 +1921,8 @@ Prefab.
 erstmal so wie im look 8 machen, aber wird sich dann ändern wenn wir dann die schiffe gemacht haben“):
 heller Kern, orange Flamme, weicher Schein und ein dünner Schweif. Sie liegen in `Prefabs/Ships/2026/`:
 `EngineFlame` ist die Flamme einer Düse, `FlameAristocrat`, `FlameFreeter` und `FlameVagor` setzen sie an
-die Düsen ihrer Familie, VAGOR hat zwei, der ARISTOCRAT dazu eine `EngineBar`, das Lichtband hinter seiner Brücke. Jedes `ShipData` verweist auf die seiner Familie, die Skins
+die Düsen ihrer Familie, VAGOR hat zwei, der ARISTOCRAT dazu eine `EngineBar`, das Lichtband hinter seiner Brücke, und der
+FREETER statt der runden Flamme ein `EngineBand`. Jedes `ShipData` verweist auf die seiner Familie, die Skins
 teilen sie sich. Der `PlayerShip` setzt sie neben das Modell unter `Playership/Ship/Body` und schaltet sie für
 jedes Schiff gleich, nur über das GameObject: aus im Menü und im Hangar, an vom Start des Runs bis zum
 Crash und wieder nach einem Revive. Weil sie erst zur Laufzeit entsteht, kann die Szene sie nicht
@@ -1914,6 +1934,9 @@ der Szene ließ den FREETER von v1.4.0 bis v1.4.2 ohne sichtbaren Antrieb fliege
   Mitte, Kern. Deshalb ordnet Unity die Dreiecke beim Import nicht um („Optimize Mesh“ nur für die
   Eckpunkte). `ANIMO/EngineFlame` erkennt den Teil an der Vertexfarbe, lässt Streifen und Wülste nach
   hinten laufen, zerreißt die Spitze und dreht den Schein zur Kamera. Farben und Tempo stehen am Material.
+- **Das Band des FREETER** (Moritz, 26.12.2026: „ein breiter streifen der sich nachsich nach hinten zieht“) ist dasselbe Feuer,
+  nur flach und so breit wie beide Düsen (1.154 Dreiecke): mit ruhigerem Ende (`_Tongues` 0,2) und einem Schein, der als Streifen
+  daneben liegt (`_GlowStraight`), nicht als Kugel darum. Sein Schweif ist 0,6 statt 0,2 breit.
 - **Beim Einschalten** wächst das Feuer in 0,35 s aus der Düse (`EngineFlame.cs`), so lange braucht das
   Triebwerk im Startsound bis zur vollen Kraft. Genauso hell wird dabei die Glut an den neuen Schiffen: `EngineFlame` setzt
   dafür den globalen Shader-Wert `_EngineLight`, aus ist er 0.
@@ -1922,7 +1945,7 @@ der Szene ließ den FREETER von v1.4.0 bis v1.4.2 ohne sichtbaren Antrieb fliege
   jeden Punkt zur Mitte seiner Nachbarn, so wird daraus eine Kurve (4 µs pro Schweif im Editor).
 - **Gemessen** im Editor: 2,2 statt 0,9 zusätzliche Draw Calls, beim VAGOR 4,1 statt 1,9, und 884 Dreiecke
   mehr, beim VAGOR 1.662. Auf dem Handy ist noch nichts gemessen.
-- **An ein neues Schiff anpassen:** ein Prefab mit einem `EngineFlame` pro Düse. Platz und Größe stehen in
+- **An ein neues Schiff anpassen:** ein Prefab mit einem `EngineFlame` (oder `EngineBand`) pro Düse. Platz und Größe stehen in
   echten Einheiten im Bau-Skript `flame_prefabs.cs`, es rechnet die Drehung und die Skalierung 0,085 von
   `Playership/Ship` ein. Es liegt mit dem fürs Mesh, Bildern und einem Video in
   `Space-Escaper/Recordings/Effects/`, den Ordner ignoriert Git.
@@ -3203,9 +3226,9 @@ Build die Dateien erneut, etwa nach Änderungen an Qualitätsstufen oder Rendere
 neuen Stand in einem eigenen Commit aufnehmen, nicht vermischt mit inhaltlichen
 Änderungen.
 
-Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, seit v1.7.0 32 für Münze, Münzstaub, Explosion, Flammen,
-Asteroiden, Hangar und Schiffe (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`, je 2 auf `ANIMO/ExplosionWreck`,
-`ANIMO/Coin`, `ANIMO/EngineFlame` und `ANIMO/SoftShadow`, je 1 auf `ANIMO/ExplosionFire`, `ANIMO/Dust`,
+Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, seit v1.7.0 33 für Münze, Münzstaub, Explosion, Flammen,
+Asteroiden, Hangar und Schiffe (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`, 3 auf `ANIMO/EngineFlame`, je 2 auf
+`ANIMO/ExplosionWreck`, `ANIMO/Coin` und `ANIMO/SoftShadow`, je 1 auf `ANIMO/ExplosionFire`, `ANIMO/Dust`,
 `ANIMO/CoinGlow`, `ANIMO/Hangar` und `ANIMO/Ship`), 13 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
 jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
 `Materials/Skybox/Background.mat`).
@@ -3282,7 +3305,7 @@ danach, wie groß eine Textur höchstens auf dem Bildschirm erscheint. Gemessen 
   Licht. Bis dahin war es die Mutter aus `2020/CoinIcon.png`, ebenso zugeschnitten: Das alte Bild
   hat 2000 px, die Mutter darin nur 1067 × 924. Im UI füllte sie ihr Rechteck deshalb nur zur
   Hälfte und war kaum zu sehen.
-- Die neun Schiffspaletten 512 ohne Alphakanal, `Asteroid016To025Color.png` 256 (seit
+- Die neun Schiffspaletten 512 ohne Alphakanal, `Asteroid016To025Color.png` 256 (beide seit
   v1.7.0 nur noch für den Classic Mode), siehe Paletten.
 - `Textures/Coin/CoinColor.jpg` 512: Münzen auf der Strecke nutzen höchstens die
   Mip-Stufe 256, eine Münze direkt vor der Kamera 512. Seit v1.7.0 braucht sie nur noch der
@@ -3331,7 +3354,7 @@ wieder unkomprimiert.
 - Größe im Android-Format über `TextureUtil.GetStorageMemorySizeLong` (intern, per
   Reflection), alle Texturen der Szene über `AssetDatabase.GetDependencies` auf
   `Game.unity`, auch die in den Font Assets. Stand v1.4.12: 73 Texturen, 17,4 MB (vorher 62,6),
-  Stand v1.7.0 mit dem neuen VAGOR 72 Texturen, 8,2 MiB. Die Editor-Zahl
+  Stand v1.7.0 mit allen neuen Schiffen 69 Texturen, 7,9 MiB. Die Editor-Zahl
   von `Profiler.GetRuntimeMemorySizeLong` liegt höher, der Editor hält Kopien.
 - Welche Mip-Stufe die GPU wählt: die Textur im Play Mode durch eine gleich große
   ersetzen, deren Stufen verschiedene Farben haben (rot, gelb, grün …), mit
