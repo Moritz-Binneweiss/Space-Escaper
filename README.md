@@ -131,7 +131,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 ### **v1.7.0** | Art, Visuals & Sound _(------- --, 2026)_
 
 - [x] Update to Unity 6.7 LTS and the latest packages
-- [ ] Remaster all game objects
+- [x] Remaster all game objects
 - [x] Remaster all spaceships
   - [x] ARISTOCRAT, all 3 skins
   - [x] FREETER, all 3 skins
@@ -146,9 +146,9 @@ The full license texts roll at the end of the credits in the game and lie next t
   - [x] 20 round asteroids
   - [x] 5 large obstacles
 - [x] Remaster collectible coins
-- [ ] Remaster structures
+- [x] Remaster structures
   - [x] Hangar and its platform
-  - [ ] Spaceport
+  - [x] Spaceport, with hangars in its ring, a city and flowing energy
 - [x] New sky: a blue glow ahead, round stars, faint clouds and a planet
 - [x] New light: a warmer sun, bluer shadows and haze over far asteroids
 - [x] Remaster effects

@@ -657,7 +657,7 @@ nur Ordner.
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
 | `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile, Build Profiles |
-| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader` und `SoftShadow.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
+| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
 | `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe „UI“) |
@@ -1058,6 +1058,35 @@ behalten dadurch ihre Weltposition.
     (v1.9.1).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Hangar/`, den Ordner ignoriert
     Git, die Schritte stehen dort in `Scripts/Anleitung.md`.
+- **Raumhafen** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 26.12.2026): dieselbe Station wie 2020, am Original
+  vermessen, mit gebrochenen Kanten und wenigen Fugen. Das Prefab ist `Prefabs/Spaceport/2026/Spaceport.prefab` (Skalierung 1
+  statt 20), das Modell liegt samt `.blend` in `Models/Spaceport/2026/`. Seitdem zeigt das Spiel kein Modell, kein Material und
+  keine Textur von 2020 mehr.
+  - **Hangars im Ring** (Moritz: „mehrere Hangar eingänge“, sie „sollen schon so passen wie auch unsere hangar“): An jeder der
+    vier Speichen sitzen drei, gebaut wie der echte im Kleinen, mit Lampenrahmen, rotem Fuß, Rippen, Kisten und Plattform. Die
+    drei vorn sind offen, rechts steht ein FREETER und links ein VAGOR. Die anderen haben geschlossene Tore, man sieht sie höchstens
+    von der Seite.
+  - **Die Stadt** (Moritz: „so ein bisschen ne stadt“) sind die zehn Gebäude von 2020 mit beleuchteten Fenstern, dazwischen 25
+    kleine Häuser, Brücken und Masten mit blinkenden Lampen.
+  - **Die Energie** (Moritz: „so power source“) kommt aus der Kugel, die sechs Klauen halten. Lichtpulse laufen von dort durch
+    Säule, Stadt und Speichen bis zu den Hangars und Ringen. Wie weit der Weg bis zu einer Stelle ist, steht im Mesh (dritte UV-Map,
+    y), den Rest rechnet `ANIMO/Spaceport` aus der Zeit, ohne Skript. Die Kugel zeichnet `ANIMO/PowerCore`, den Schein darum
+    `ANIMO/PowerGlow`.
+  - **Keine Fensterbänder in den Ringen** (Moritz: „die schwarz gelben streifen [...] gefallen mir nicht so“). Auch das weiße
+    Band der Säule ist jetzt eine einzige dunkle Scheibe, sonst ginge davor das „PER“ im Logo unter.
+  - **Das Licht steckt im Mesh** wie beim Hangar, hier auch, wohin die Sonne scheint (dritte UV-Map, x). In den Hangars scheint sie
+    überall hin wie im echten, sonst wären sie zu dunkel. Wer Häuser oder Hangars verschiebt, baut das Modell neu.
+  - **Er krümmt sich nicht mit der Welt,** das geflogene Schiff schon. Der Landeplatz liegt deshalb so tief, dass die Füße ihn
+    berühren (`bend` in `spaceport_mesh.py`). Die geparkten Schiffe haben `SpaceportShips.mat`, denselben Shader wie die Station.
+  - **Fehlt einem Mesh eine UV-Map,** die der Shader liest, bekommt er unter D3D11 nicht 0, sondern seine letzte vorhandene. Die
+    geparkten Schiffe leuchteten so gelb und türkis, bis `_SunEverywhere` an ihrem Material die dritte ersetzte.
+  - **Gemessen** im Editor im Menü, im Wechsel mit dem alten: 12 statt 8 Draw Calls, im ganzen Bild 91.000 statt 184.000 Dreiecke
+    und 125.000 statt 175.000 Eckpunkte. Pro Pixel 103 statt 92 Anweisungen und zwei Texturen statt einer. Auf dem Handy ist noch
+    nichts gemessen.
+  - **Der von 2020** (`Prefabs/Spaceport/Spaceport.prefab` mit Modellen, Materialien und Texturen) bleibt für den Classic Mode
+    (v1.9.1).
+  - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Spaceport/`, den Ordner ignoriert Git,
+    die Schritte stehen dort in `Scripts/Anleitung.md`.
 - **ARISTOCRAT** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „Ja dann leg los mit
   allen 3 skins für Aristocrat.“): dasselbe Schiff wie 2020, am Original vermessen, mit gebrochenen Kanten, echten Fugen,
   Lüftern und Fenstern. `Models/Ships/2026/Aristocrat.fbx` (samt `.blend`) hat fünf Meshes, die drei Skins, die Beine und den
@@ -1322,8 +1351,8 @@ bei 8.
   Unity -y, angewendet in Blenders Reihenfolge x, y, z (in v1.4.12 an den
   Asteroiden-Clips nachgemessen, auf 0,4° genau).
 - **Die `.blend` der neuen Modelle zeigen den Look des Spiels** (seit v1.7.0, Wunsch Moritz,
-  25.12.2026): `Coin`, `Explosion`, `EngineFlame`, `EngineBar`, `EngineBand`, `Hangar`, `Platform`, `Aristocrat`, `Freeter`,
-  `Vagor` und die 25 Asteroiden in ihren
+  25.12.2026): `Coin`, `Explosion`, `EngineFlame`, `EngineBar`, `EngineBand`, `Hangar`, `Platform`, `Spaceport`,
+  `Aristocrat`, `Freeter`, `Vagor` und die 25 Asteroiden in ihren
   `2026/`-Ordnern öffnen sich in Material Preview und sehen dort fast aus wie im Spiel. Jedes Material ist der
   Shader des Spiels als ein Node mit denselben Reglern, Rauschen, Matcap und Palette liegen in der Datei.
   - Regler in Blender ändern nur das Bild dort. Ins Spiel kommen Werte über das Material in Unity.
@@ -1353,9 +1382,9 @@ bei 8.
   großen Hindernisse größere) und runde Dellen, die Farben kommen aus der PixPal-Palette. Vorlage
   ist der ARISTOCRAT. Lieber wenige große Formen als viele kleine: ein großes Fenster statt mehrerer, und kein Netz aus dunklen
   Linien (Moritz am FREETER, 26.12.2026). Fugen sitzen nur dort, wo große Teile aneinanderstoßen, und sind schwarz, am
-  VAGOR in einem dunklen Ton des Lacks. Im Spiel sind so bisher die Münze, ihr Staub, die Explosion,
-  alle Asteroiden, der Hangar, alle drei Schiffe (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe „Shop“). Alle
-  außer den Flammen sind dazu halb realistisch gezeichnet, auch die Asteroiden (Moritz, 25.12.2026, zum ersten:
+  VAGOR in einem dunklen Ton des Lacks. So sind im Spiel die Münze, ihr Staub, die Explosion,
+  alle Asteroiden, der Hangar, der Raumhafen, alle drei Schiffe (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe
+  „Shop“). Alle außer den Flammen sind dazu halb realistisch gezeichnet, auch die Asteroiden (Moritz, 25.12.2026, zum ersten:
   „finde asteroid001 den neuen gut“).
 - **Schmal gebrochene Kanten überstehen den Export** (geprüft in v1.7.0 in Blender, hinaus und
   wieder herein, und in Unity an der Münze: Ihre eigenen Normalen, die Vertexfarbe und die zweite
@@ -3231,10 +3260,11 @@ Build die Dateien erneut, etwa nach Änderungen an Qualitätsstufen oder Rendere
 neuen Stand in einem eigenen Commit aufnehmen, nicht vermischt mit inhaltlichen
 Änderungen.
 
-Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, seit v1.7.0 33 für Münze, Münzstaub, Explosion, Flammen,
-Asteroiden, Hangar und Schiffe (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`, 3 auf `ANIMO/EngineFlame`, je 2 auf
-`ANIMO/ExplosionWreck`, `ANIMO/Coin` und `ANIMO/SoftShadow`, je 1 auf `ANIMO/ExplosionFire`, `ANIMO/Dust`,
-`ANIMO/CoinGlow`, `ANIMO/Hangar` und `ANIMO/Ship`), 13 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
+Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld` (seit v1.7.0 nur noch Modelle von 2020), seit v1.7.0 37 für
+Münze, Münzstaub, Explosion, Flammen, Asteroiden, Hangar, Raumhafen und Schiffe (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`,
+3 auf `ANIMO/EngineFlame`, je 2 auf `ANIMO/ExplosionWreck`, `ANIMO/Coin`, `ANIMO/SoftShadow` und `ANIMO/Spaceport`, je 1 auf
+`ANIMO/ExplosionFire`, `ANIMO/Dust`, `ANIMO/CoinGlow`, `ANIMO/Hangar`, `ANIMO/PowerCore`, `ANIMO/PowerGlow` und
+`ANIMO/Ship`), 13 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
 jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
 `Materials/Skybox/Background.mat`).
 
@@ -3324,7 +3354,7 @@ danach, wie groß eine Textur höchstens auf dem Bildschirm erscheint. Gemessen 
   Größer importiert wären sie schärfer, das gehört zum Remaster (v1.7.0).
 - Hangar und Raumhafen (`HangarColor`, `NerousColor`, je zwei) 512, aus der Explosion
   von 2020 `Debris` 128 und `shockwave` 256: nur halbiert, damit das Handy dieselbe Größe
-  zeigt wie mit Half Res. Ob weniger reicht, ist nicht gemessen. Den Hangar braucht seit v1.7.0 nur noch der
+  zeigt wie mit Half Res. Ob weniger reicht, ist nicht gemessen. Seit v1.7.0 braucht sie nur noch der
   Classic Mode.
 
 **Paletten** (Schiffe, Asteroiden-Atlas) sind Felder aus je einer Farbe, getrennt von
@@ -3339,7 +3369,7 @@ der vier Eckpixel an, also des schwarzen Rands. Bei kleinen Texturen mischt sich
 das angrenzende Feld hinein. Ohne Transparenz brauchen Paletten keinen Alphakanal
 (Alpha Source „None“), `ANIMO/BendWorld` liest ihn nicht.
 
-**PixPal** (seit v1.7.0 im Hangar und an den neuen Schiffen) hat pro Farbe nur einen Pixel: 128 × 128, Filter „Point“,
+**PixPal** (seit v1.7.0 im Hangar, am Raumhafen und an den neuen Schiffen) hat pro Farbe nur einen Pixel: 128 × 128, Filter „Point“,
 ohne Kompression und Mipmaps, sonst verlaufen die Felder ineinander. Zwei Texturen daneben haben auf denselben Feldern
 das Leuchten (`Emission`) und den Glanz (`Attributes`, Rot Metall, Grün Glätte, ohne sRGB importiert, denn es sind Zahlen).
 Alle sind CC0 und müssen nicht in die Credits.
@@ -3359,7 +3389,7 @@ wieder unkomprimiert.
 - Größe im Android-Format über `TextureUtil.GetStorageMemorySizeLong` (intern, per
   Reflection), alle Texturen der Szene über `AssetDatabase.GetDependencies` auf
   `Game.unity`, auch die in den Font Assets. Stand v1.4.12: 73 Texturen, 17,4 MB (vorher 62,6),
-  Stand v1.7.0 mit allen neuen Schiffen 69 Texturen, 7,9 MiB. Die Editor-Zahl
+  Stand v1.7.0 mit allen neuen Modellen 65 Texturen, 7,5 MiB. Die Editor-Zahl
   von `Profiler.GetRuntimeMemorySizeLong` liegt höher, der Editor hält Kopien.
 - Welche Mip-Stufe die GPU wählt: die Textur im Play Mode durch eine gleich große
   ersetzen, deren Stufen verschiedene Farben haben (rot, gelb, grün …), mit
