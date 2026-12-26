@@ -135,8 +135,9 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] Remaster all spaceships
   - [x] ARISTOCRAT, all 3 skins
   - [ ] FREETER, all 3 skins
-  - [ ] VAGOR, all 3 skins
-- [x] ARISTOCRAT: a glowing engine bar, and landing legs that retract at takeoff
+  - [x] VAGOR, all 3 skins
+- [x] Landing legs that retract at takeoff, on the ARISTOCRAT and the VAGOR
+- [x] A glowing engine bar behind the bridge of the ARISTOCRAT
 - [x] Ship tilts into lane changes
 - [x] Ship rolls on two quick swipes to the same side
 - [x] Camera shakes on a crash

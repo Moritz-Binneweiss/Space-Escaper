@@ -15,8 +15,8 @@ MonoBehaviour:
   m_id: VagorSkin3
   m_family: 2
   m_price: 1250
-  m_model: {fileID: 8499378664476764039, guid: 90ee82ab76fed3848ba8b542bfc25994, type: 3}
-  m_hangarScale: {x: 0.2, y: 0.22, z: 0.22}
+  m_model: {fileID: 5117236826155221659, guid: 7b01dbe9489a7944eb26c503f99e2839, type: 3}
+  m_hangarScale: {x: 1, y: 1, z: 1}
   m_engineFlame: {fileID: 6689431876524832108, guid: f55afbe080055204cafece2526c76884, type: 3}
   m_hullColor: {r: 0.41568628, g: 0.41568628, b: 0.41568628, a: 1}
   m_stripeColor: {r: 0.20784314, g: 0.7764706, b: 0.4862745, a: 1}
