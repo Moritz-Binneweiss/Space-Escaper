@@ -1097,7 +1097,7 @@ behalten dadurch ihre Weltposition.
     0,1 höher über seinem Drehpunkt als 2020, so haben die Beine darunter Platz.
   - **Wenige Fugen, keine schwarzen** (Moritz: „etwas weniger schwarze fugen“): drei pro Flügel, eine um die Nase und eine um jedes
     Triebwerk, das Cockpit steht in zwei großen Platten. Jede ist ein dunkler Ton des Lacks daneben (`seam`, `seam2` und `seam3` in
-    `vagor_mesh.py`).
+    `vagor_mesh.py`) und so hell beleuchtet wie die Platten (`soft` in `hull.py`), sonst wäre sie im Hangar doch schwarz.
   - **Neu sind** Fugen, Stege in den Fenstern und Ringe mit Glut in den Düsen. Der Keil zwischen den Triebwerken ist rundum in der
     Farbe der Streifen, wie in der `.blend` von 2020. Im Spiel fehlten bis dahin seine Seiten, ihre Normalen zeigten nach innen.
   - **Farben im Spiel vergleichen, nicht in der Palette:** Das blaue Umgebungslicht verschiebt sie, vor allem Blau. Das Feld für
@@ -1109,18 +1109,17 @@ behalten dadurch ihre Weltposition.
 - **FREETER** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut wie die anderen beiden, 26.12.2026: „Dann
   mach mal den Freeter“): dasselbe Schiff wie 2020, am Original vermessen. `Models/Ships/2026/Freeter.fbx` (samt `.blend`) hat die
   drei Skins in derselben Form (7.119 Dreiecke), Beine und Schatten. Shader, Material und Glut sind die des ARISTOCRAT.
-  - **Fugen nur zwischen großen Teilen** (Moritz: „mach ncith so viele schwarze streifen da rein“, danach „minimal präsenter“, „wie
-    eben auch große teile an ei nschiff gebaut werden würden“): eine auf jeder Seite des glatten, runden Rings, wo eine Facette der
-    Kuppel ihn trifft, und zwei an jeder Zinke, alle in einem dunkleren Ton des Lacks. Die Kuppel zeigt ihre Flächen über
-    gebrochene Kanten, und die grauen Felder liegen tiefer.
+  - **Fugen nur zwischen großen Teilen** (Moritz: „mach ncith so viele schwarze streifen da rein“, danach „wie eben auch große teile
+    an ei nschiff gebaut werden würden“): eine auf jeder Seite des glatten, runden Rings, wo eine Facette der Kuppel ihn trifft, und
+    zwei an jeder Zinke. Sie sind schwarz wie beim ARISTOCRAT (Moritz: „damit es mehr oder weniger einheitlich ist“). Die Kuppel
+    zeigt ihre Flächen über gebrochene Kanten, und die grauen Felder liegen tiefer.
   - **Eine einzige Scheibe** läuft ohne Pfosten um die ganze Kanzel (Moritz: „einfach ein große scheibe“, „die ganze breite“).
   - **Beine:** vorn zwei dünne dicht beieinander aus den zwei Kästen unter dem Cockpit, hinten zwei kräftige aus den dunklen
     Pyramiden der Unterseite. Die Stellen hat Moritz gewählt, die Teile gab es 2020 schon. Das Schiff hängt dafür 0,17 höher über
     seinem Drehpunkt.
   - **Zwei breite, offene Düsen,** dahinter ein Band aus Feuer statt einer runden Flamme (siehe „Antriebsflammen“ unter „Shop“).
   - **Schwarzer Lack** bekommt in der Vertexfarbe nur 30 % Licht (`matt` in `hull.py`), sonst machte der Glanz der Sonne die
-    Streifen von Skin 3 im Hangar grau. Umgekehrt sind die Fugen so hell beleuchtet wie die Platten daneben (`soft`, auch
-    beim VAGOR), sonst wären sie im Hangar doch schwarze Striche.
+    Streifen von Skin 3 im Hangar grau.
   - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 1 Draw Call, 3.000 Dreiecke und 2.000 Eckpunkte mehr. Auf dem
     Handy ist noch nichts gemessen.
   - **Der von 2020** (`Prefabs/Ships/FreeterSkin1.prefab` usw. mit Modell, Materialien und Paletten) bleibt für den Classic Mode
@@ -1353,8 +1352,8 @@ bei 8.
   bis 24 Ecken, Fugen, Lüfter und Fenster sind echte Flächen, Felsen haben kleine Facetten (die
   großen Hindernisse größere) und runde Dellen, die Farben kommen aus der PixPal-Palette. Vorlage
   ist der ARISTOCRAT. Lieber wenige große Formen als viele kleine: ein großes Fenster statt mehrerer, und kein Netz aus dunklen
-  Linien (Moritz am FREETER, 26.12.2026). Fugen sitzen dort, wo große Teile aneinanderstoßen, in einem dunkleren Ton des
-  Lacks statt in Schwarz. Im Spiel sind so bisher die Münze, ihr Staub, die Explosion,
+  Linien (Moritz am FREETER, 26.12.2026). Fugen sitzen nur dort, wo große Teile aneinanderstoßen, und sind schwarz, am
+  VAGOR in einem dunklen Ton des Lacks. Im Spiel sind so bisher die Münze, ihr Staub, die Explosion,
   alle Asteroiden, der Hangar, alle drei Schiffe (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe „Shop“). Alle
   außer den Flammen sind dazu halb realistisch gezeichnet, auch die Asteroiden (Moritz, 25.12.2026, zum ersten:
   „finde asteroid001 den neuen gut“).
