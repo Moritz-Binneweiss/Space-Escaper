@@ -1030,8 +1030,7 @@ behalten dadurch ihre Weltposition.
     drei Texturen, so viel nur am Planeten, sonst geschätzt gut die Hälfte. Das alte Bild war eine einzige Textur. Er
     füllt oft den größten Teil des Bilds, auf dem Handy ist das noch nicht gemessen.
   - **Der von 2020** (`Background.mat`, `Textures/Skybox/Background.png`) bleibt für den Classic Mode (v1.9.1).
-  - **Bilder und Skripte** liegen in `Space-Escaper/Recordings/Sky/`, den Ordner ignoriert Git. Die `.blend`-Dateien zeigen
-    noch das alte Licht.
+  - **Bilder und Skripte** liegen in `Space-Escaper/Recordings/Sky/`, den Ordner ignoriert Git.
 - **Drehen ohne Animator** (seit v1.4.12): Asteroiden und Münzen tragen einen
   `Spinner` mit Grad pro Sekunde um die x-, y- und z-Achse ihres Parents, und
   `Systems/SpinManager` dreht alle in einem einzigen `Update`. Mehrere Achsen lassen
@@ -1238,6 +1237,8 @@ bei 8.
   - **Nach einem Neubau per Skript** und nach jeder Änderung an Shader, Material oder Licht
     `bash Space-Escaper/Recordings/Blender/Scripts/blend.sh <Datei.blend>` laufen lassen, sonst ist
     die Datei grau oder zeigt den alten Stand. Den Ordner ignoriert Git, die Anleitung liegt darin.
+    Farben und Regler liest es aus dem Projekt, nur das Licht der Szene steht fest oben in
+    `game_look.py`. Neue Werte dafür gibt `sky_values.cs` daneben im offenen Editor aus.
     Das Skript ersetzt alle Materialien der Datei und lehnt deshalb jede ab, die andere als diese hat,
     etwa die Originale.
 - **FBX-Export aus Blender** (nachgemessen in v1.7.0): „Selected Objects“ an, Object Types
