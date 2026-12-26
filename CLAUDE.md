@@ -697,8 +697,8 @@ nur Ordner.
   scheitert vorher. Also erst die Ordner anlegen, dann gebündelt verschieben.
 - **UI-Bilder liegen nach Herkunft** (seit v1.4.12): `UI/Images/2020/` hat die 38
   Bilder von v1.0 bis v1.2, glänzend orange auf 2048er-Leinwänden. `2021/` hatte die 39
-  aus dem UI-Umbau von v1.3, flach und weiß, seit Schritt 4 von v1.5.1 nur noch die neun
-  Skin-Bilder in `2021/Shop/`. `2026/` hat die 27 Symbole, Platten, Rahmen, Leuchten, das
+  aus dem UI-Umbau von v1.3, flach und weiß, seit v1.7.0 nur noch die drei Skin-Bilder des
+  VAGOR in `2021/Shop/`. `2026/` hat die 27 Symbole, Platten, Rahmen, Leuchten, das
   Logo und die Münze aus v1.5.1, die Preisschilder aus v1.4.1 sind seit Schritt 4 weg. Seit
   v1.5.2 liegen dort auch das Schiff am Ende der Credits (`CreditsShip`, seit v1.7.0 das neue,
   wie die neun Skin-Bilder) und die Lizenztexte der Symbole,
@@ -715,9 +715,9 @@ nur Ordner.
   `PlateGlowCream`, siehe „Farbschemata“ unter „UI“). Die
   Münze zeigt seit v1.7.0 die neue aus dem Spiel, von vorn gerendert, bis dahin war es die aus
   `2020/`, auf die Mutter zugeschnitten (siehe „Nicht größer importieren als gezeigt“ unter
-  „Texturen“). Das Spiel nutzt die 57 aus `2026/`. Die neun aus `2021/Shop/` sind seit v1.7.0 übrig, sie
-  zeigen die alten Schiffe. Die aus `2020/` nutzt es nicht, sie bleiben für einen Classic Mode (v1.9.1,
-  siehe „Bekannte Altlasten“). Neue Bilder kommen in den Ordner ihres Jahres.
+  „Texturen“). Das Spiel nutzt die 57 aus `2026/`. Die übrigen 41 bleiben für einen Classic Mode (v1.9.1,
+  siehe „Bekannte Altlasten“). Die drei aus `2021/Shop/` sind die einzigen vom alten VAGOR, ARISTOCRAT und
+  FREETER hatten 2020 schlichte Farbfelder an ihren Skin-Buttons (`Skin1Button`, `FreeterSkin1` …). Neue Bilder kommen in den Ordner ihres Jahres.
 - **Woher die Zuordnung stammt** (die Namen verraten es nicht): Die Bilder von 2020
   lagen auch im Ordner `GUI/` der Quelldateien des Originals, die im Januar 2026 ins
   Repo kamen (`84f02f9`). Sieben tragen einen PNG-Zeitstempel von August oder
@@ -1054,8 +1054,8 @@ behalten dadurch ihre Weltposition.
     Displays sind sie nicht im Bild.
   - **Gemessen** im Editor, im Wechsel mit dem alten: 9 statt 8 Draw Calls und mit dem ARISTOCRAT 37.000 statt 20.000
     Dreiecke. Pro Pixel 114 statt 92 Anweisungen, zwei Texturen wie bisher. Auf dem Handy ist noch nichts gemessen.
-  - **Der von 2020** (`Prefabs/Hangar/Hangar.prefab` mit Modellen, Material und Textur) bleibt für den Classic Mode
-    (v1.9.1).
+  - **Die beiden alten** bleiben für den Classic Mode (v1.9.1): `Prefabs/Hangar/Hangar.prefab` vom Januar 2021, den das Spiel
+    bis v1.6.0 zeigte, und `HangarAlternative.prefab` vom September 2020 (siehe „Bekannte Altlasten“).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Hangar/`, den Ordner ignoriert
     Git, die Schritte stehen dort in `Scripts/Anleitung.md`.
 - **Raumhafen** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 26.12.2026): dieselbe Station wie 2020, am Original
@@ -1083,8 +1083,8 @@ behalten dadurch ihre Weltposition.
   - **Gemessen** im Editor im Menü, im Wechsel mit dem alten: 12 statt 8 Draw Calls, im ganzen Bild 91.000 statt 184.000 Dreiecke
     und 125.000 statt 175.000 Eckpunkte. Pro Pixel 103 statt 92 Anweisungen und zwei Texturen statt einer. Auf dem Handy ist noch
     nichts gemessen.
-  - **Der von 2020** (`Prefabs/Spaceport/Spaceport.prefab` mit Modellen, Materialien und Texturen) bleibt für den Classic Mode
-    (v1.9.1).
+  - **Die beiden alten** bleiben für den Classic Mode (v1.9.1): `Prefabs/Spaceport/Spaceport.prefab` vom Januar 2021, den das
+    Spiel bis v1.6.0 zeigte, und `NerousSpaceportLowPoly.fbx` vom September 2020 (siehe „Bekannte Altlasten“).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Spaceport/`, den Ordner ignoriert Git,
     die Schritte stehen dort in `Scripts/Anleitung.md`.
 - **ARISTOCRAT** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „Ja dann leg los mit
@@ -1239,7 +1239,7 @@ geliefert wurden.
   das ist der einzige erlaubte Unterstrich. Texturen enden auf `Color`
   (`Asteroid001Color.png`).
 - **Ungenutzte Doppelgänger** einer benutzten Datei tragen `Unused` am Ende
-  (`Asteroid004Unused.mat`), damit sie beim Aufräumen auffallen.
+  (`ButtonSelectedUnused.png`), damit sie beim Aufräumen auffallen.
 - **Sprachdateien heißen nach ihrem Sprach-Tag** (`en.json`, `de.json`, seit v1.6.0), wie
   Übersetzungswerkzeuge es erwarten, ihre `LanguageData` nach der Sprache (`English`, `German`).
 - **Szene-Objekte nach ihrer Rolle:** `…Button`, `…Text`, `…Icon`, `Title`; die
@@ -1723,21 +1723,30 @@ bei 8.
 
 ## Bekannte Altlasten (bewusst, noch offen)
 
-- Ungenutzte Materialien und Modelle liegen noch im Projekt, etwa Doppelgänger mit
-  `Unused` im Namen. Aufräumen gehört zum Remaster (v1.7.0), die UI hat Schritt 4 von
-  v1.5.1 aufgeräumt: 30 Bilder aus `2021/`, die drei Preisschilder in `2026/`, den
-  Animator von „Tap to Start“ und die alten Schriften. **Was zum Look von 2020 gehört,
-  bleibt** (Entscheidung 18.11.2026): Ein Classic Mode (v1.9.1) soll später das Original
-  von 2020 zeigen, dessen UI, Sounds, Musik, Objekte und Schiffe, aber mit dem neuen Code
-  und den heutigen Preisen. Das Remaster legt neue Modelle, Materialien, Texturen, Effekte
-  und Sounds deshalb neben die alten, statt sie zu ersetzen. Die Texte im Spiel setzte
-  2020 Neuropol X (`Branding/FontsUsed.txt`), deren kostenlose Lizenz keine Apps abdeckt.
-  Sie ist seit Schritt 4 gelöscht, im Classic Mode nehmen die Texte eventuell die
-  heutigen Schriften. Bitgleiche Duplikate sind seit
-  v1.4.5 gelöscht (39 in `Assets/UI/`, 4 beim Sortieren der Ordner), alle
-  UI-Bilder liegen in `UI/Images/`. Von ihren 104 nutzt das Spiel 57, übrig sind
-  die 38 von 2020 und neun Skin-Bilder von 2021 (siehe „Ordnerstruktur“). Gleiche Texturen
-  in `Models/` und `Textures/` sind Absicht: die einen gehören zu den
+- **Was zum Look von 2020 gehört, bleibt,** obwohl das Spiel es seit v1.7.0 nicht mehr nutzt
+  (Entscheidung 18.11.2026): Ein Classic Mode (v1.9.1) soll später das Original von 2020
+  zeigen, dessen UI, Sounds, Musik, Objekte und Schiffe, aber mit dem neuen Code und den
+  heutigen Preisen. Das Remaster hat neue Modelle, Materialien, Texturen, Effekte und Sounds
+  deshalb neben die alten gelegt, statt sie zu ersetzen. Die Texte im Spiel setzte 2020
+  Neuropol X (`Branding/FontsUsed.txt`), deren kostenlose Lizenz keine Apps abdeckt. Sie ist
+  seit v1.5.1 gelöscht, im Classic Mode nehmen die Texte eventuell die heutigen Schriften.
+  - **Hangar und Raumhafen gibt es alt in zwei Fassungen** (gefunden am 26.12.2026): vom
+    Januar 2021 für v1.3.0, die zeigte das Spiel bis v1.6.0, und vom September 2020, kurz vor
+    dem ersten Release. Die älteren sind also sehr wahrscheinlich die Originale von v1.0 bis
+    v1.2: `HangarAlternative.prefab` mit orangen Streifen, ohne Plattform, und
+    `NerousSpaceportLowPoly.fbx` mit `SpaceportPalette.mat` in Weiß, Blau und Grün. Wer von
+    beiden in den Classic Mode kommt, entscheidet Moritz. Alle übrigen alten FBX sind von 2020,
+    die des VAGOR erst vom Dezember, er kam mit v1.3.0.
+  - **Wie alt eine Datei ist,** steht in ihr selbst: in einer FBX unter `CreationTimeStamp`, in
+    einer PNG aus GIMP im Chunk `tIME`. Das Repo beginnt mit dem Stand von 2021 und verrät es
+    nicht.
+- **Aufgeräumt in v1.7.0:** 23 Dateien, die nichts nutzt und die kein Classic Mode braucht: 15
+  doppelte oder leere Materialien, ein Entwurf des Tunnels (`Asteroid007`), eine Palette von 3 × 2
+  Pixeln und die Skin-Bilder von ARISTOCRAT und FREETER aus `UI/Images/2021/`. Die UI hatte
+  Schritt 4 von v1.5.1 aufgeräumt, bitgleiche Duplikate v1.4.5. Vor dem Löschen prüfen:
+  `AssetDatabase.GetDependencies` über alle Dateien in `Assets/`, „Find References In Project“
+  fand nur 2 von 31 Chunks mit der Münze, und dazu das Alter (siehe oben).
+- Gleiche Texturen in `Models/` und `Textures/` sind Absicht: die einen gehören zu den
   `.blend`-Quellen, die anderen zu den Unity-Materialien.
 - **Play Store kommt erst mit v2.0** - als *neuer* Store-Eintrag, nicht als Update des
   alten von 2020 (Entscheidung Oktober 2026). Bis dahin bewusst offen:
@@ -3260,11 +3269,11 @@ Build die Dateien erneut, etwa nach Änderungen an Qualitätsstufen oder Rendere
 neuen Stand in einem eigenen Commit aufnehmen, nicht vermischt mit inhaltlichen
 Änderungen.
 
-Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld` (seit v1.7.0 nur noch Modelle von 2020), seit v1.7.0 37 für
+Shader-Verteilung: 28 Materialien auf `ANIMO/BendWorld` (seit v1.7.0 nur noch Modelle von 2020), seit v1.7.0 37 für
 Münze, Münzstaub, Explosion, Flammen, Asteroiden, Hangar, Raumhafen und Schiffe (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`,
 3 auf `ANIMO/EngineFlame`, je 2 auf `ANIMO/ExplosionWreck`, `ANIMO/Coin`, `ANIMO/SoftShadow` und `ANIMO/Spaceport`, je 1 auf
 `ANIMO/ExplosionFire`, `ANIMO/Dust`, `ANIMO/CoinGlow`, `ANIMO/Hangar`, `ANIMO/PowerCore`, `ANIMO/PowerGlow` und
-`ANIMO/Ship`), 13 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
+`ANIMO/Ship`), 4 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
 jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
 `Materials/Skybox/Background.mat`).
 
@@ -3284,7 +3293,7 @@ Wichtig bei Änderungen daran:
   passen Schatten und Tiefe nicht zur sichtbaren Geometrie. Im Built-in erledigte
   das `addshadow`.
 - Property-Namen `_MainTex` und `_Curvature` sind bewusst URP-untypisch beibehalten
-  (statt `_BaseMap`), damit die 34 Materialien ihre Zuweisungen und Werte behalten.
+  (statt `_BaseMap`), damit die 28 Materialien ihre Zuweisungen und Werte behalten.
   Beim Umbenennen wären sie alle weg.
 - Alle Properties gehören in den einen `UnityPerMaterial`-CBUFFER, sonst bricht die
   SRP-Batcher-Kompatibilitaet.
@@ -3415,7 +3424,7 @@ wieder unkomprimiert.
   prallt ihr Debris an den zufällig gespawnten Hindernissen ab, und die Bilder weichen auch ohne
   Änderung ab.
 
-**`.meta` im alten Format** (Stand v1.7.0 noch 38 Texturen mit `serializedVersion: 11`,
+**`.meta` im alten Format** (Stand v1.7.0 noch 37 Texturen mit `serializedVersion: 11`,
 darunter Schiffe, Münze und Asteroiden) per Text ändern wie Prefabs (siehe
 „Code-Stil“): Über den Importer gespeichert, schreibt Unity die ganze Datei im neuen
 Format, rund 60 Zeilen Diff ohne inhaltliche Änderung. Die Max-Size steht im Eintrag
