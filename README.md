@@ -142,6 +142,8 @@ The full license texts roll at the end of the credits in the game and lie next t
   - [x] 5 large obstacles
 - [x] Remaster collectible coins
 - [ ] Remaster structures
+  - [x] Hangar and its platform
+  - [ ] Spaceport
 - [x] New sky: a blue glow ahead, round stars, faint clouds and a planet
 - [x] New light: a warmer sun, bluer shadows and haze over far asteroids
 - [x] Remaster effects
