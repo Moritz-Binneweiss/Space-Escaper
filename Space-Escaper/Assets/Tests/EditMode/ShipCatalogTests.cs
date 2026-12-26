@@ -12,6 +12,11 @@ namespace SpaceEscaper.Tests
         // Between hull and stripes, in the channel where they differ most.
         private const float k_MinPaintDifference = 0.2f;
 
+        // Under the middle of a ship. There lies the pad, and the stand of the hangar holds the ships over its platform
+        // at just this height.
+        private const float k_GroundHeight = -0.394f;
+        private const float k_GroundTolerance = 0.005f;
+
         private ShipCatalog m_catalog;
 
         [SetUp]
@@ -86,7 +91,7 @@ namespace SpaceEscaper.Tests
             }
         }
 
-        // One flame per nozzle, each with its fire and its streak.
+        // One flame per nozzle, each with its fire. The main ones leave a streak, the bar of the ARISTOCRAT does not.
         [Test]
         public void EveryShipHasEngineFlame()
         {
@@ -94,12 +99,35 @@ namespace SpaceEscaper.Tests
             {
                 Assert.That(ship.EngineFlame, Is.Not.Null, ship.name);
                 EngineFlame[] flames = ship.EngineFlame.GetComponentsInChildren<EngineFlame>();
-                Assert.That(flames, Is.Not.Empty, ship.name);
+                Assert.That(flames, Has.Some.Matches<EngineFlame>(flame => flame.Streak != null), ship.name);
                 foreach (EngineFlame flame in flames)
                 {
                     Assert.That(flame.Fire, Is.Not.Null, ship.name);
-                    Assert.That(flame.Streak, Is.Not.Null, ship.name);
                 }
+            }
+        }
+
+        // Every ship stands on the same ground, so it fits both the pad and the platform of the hangar. The ships from
+        // 2020 have no legs.
+        [Test]
+        public void EveryShipWithLegsStandsOnTheGround()
+        {
+            foreach (ShipData ship in m_catalog.Ships)
+            {
+                LandingGear landingGear = ship.Model.GetComponent<LandingGear>();
+                if (landingGear == null)
+                {
+                    continue;
+                }
+
+                Transform legs = landingGear.Legs;
+                float ground = legs.GetComponent<MeshFilter>().sharedMesh.bounds.min.y;
+
+                Assert.That(legs.gameObject.activeSelf, Is.True, ship.name + " has its legs in.");
+                Assert.That(legs.localPosition, Is.EqualTo(Vector3.zero), ship.name + " has its legs in.");
+                Assert.That(landingGear.Shadow.activeSelf, Is.True, ship.name + " casts no shadow.");
+                Assert.That(ground, Is.EqualTo(k_GroundHeight).Within(k_GroundTolerance),
+                    ship.name + " does not stand on the ground.");
             }
         }
 

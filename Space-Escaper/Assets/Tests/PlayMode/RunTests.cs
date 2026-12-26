@@ -59,6 +59,7 @@ namespace SpaceEscaper.Tests
         // The engine fades in under the launch for 1.2 s, and in and out around a pause within 0.1 s.
         private const float k_MinTimeOfLaunch = 1f;
         private const float k_MaxTimeToFade = 5f;
+        private const float k_MaxTimeToFold = 2f;
 
         // The first run beats it on the way to its first obstacle, at about 13 points.
         private const int k_HighscoreToBeat = 5;
@@ -487,6 +488,44 @@ namespace SpaceEscaper.Tests
             Assert.That(engine.volume, Is.EqualTo(1f), "The engine comes back faint");
             Assert.That(m_playedEffects, Has.Exactly(1).EqualTo(bank.Launch),
                 "The ship launches again after the pause");
+        }
+
+        // On the pad and in the hangar the ship stands on its legs. They fold into the hull as it takes off, not all at
+        // once, but the shadow of its feet does not fly along.
+        [UnityTest]
+        public IEnumerator TheShipFoldsItsLegsAsItTakesOff()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().HangarButton);
+            yield return WaitForScreens();
+            LandingGear shownGear = Object.FindAnyObjectByType<Hangar>().Stand.GetComponentInChildren<LandingGear>();
+            Assert.That(shownGear.Legs.gameObject.activeInHierarchy, Is.True, "No legs in the hangar");
+            Assert.That(shownGear.Shadow.activeInHierarchy, Is.True, "No shadow in the hangar");
+            yield return Tap(FindScreen<ShopScreen>().BackButton);
+            yield return WaitForScreens();
+
+            LandingGear landingGear = Object.FindAnyObjectByType<PlayerShip>().GetComponentInChildren<LandingGear>();
+            Transform legs = landingGear.Legs;
+            Assert.That(legs.gameObject.activeInHierarchy, Is.True, "No legs on the pad");
+            Assert.That(landingGear.Shadow.activeInHierarchy, Is.True, "No shadow on the pad");
+
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+            Assert.That(landingGear.Shadow.activeInHierarchy, Is.False, "The shadow flies along");
+            Assert.That(legs.gameObject.activeInHierarchy, Is.True, "The legs are gone at once");
+            float startTime = Time.time;
+            float height = legs.localPosition.y;
+            while (legs.gameObject.activeInHierarchy)
+            {
+                Assert.That(Time.time - startTime, Is.LessThan(k_MaxTimeToFold), "The legs stay out");
+                yield return NextFrame();
+                Assert.That(legs.localPosition.y, Is.GreaterThanOrEqualTo(height), "The legs do not fold up");
+                height = legs.localPosition.y;
+            }
+
+            Assert.That(height, Is.GreaterThan(0f), "The legs vanish where they stood");
         }
 
         // Every lane change sounds, with another variant than the one before. From the outer lane a swipe towards the

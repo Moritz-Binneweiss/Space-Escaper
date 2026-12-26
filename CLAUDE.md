@@ -9,7 +9,7 @@ Arbeit passiert in unregelmäßigen Sessions.
 
 Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 
-- `Space-Escaper/Assets/Scripts/` - 78 Skripte, ~8000 Zeilen, alle im Namespace
+- `Space-Escaper/Assets/Scripts/` - 79 Skripte, ~8100 Zeilen, alle im Namespace
   `SpaceEscaper` (Stil siehe „Code-Stil“), in Ordnern nach Bereich (siehe
   „Ordnerstruktur“). Einstiegspunkte: `Game/GameManager.cs` (Spielzustand),
   `Game/RunScore.cs` (Score und Münzen eines Runs), `Ship/PlayerMotor.cs` und
@@ -151,7 +151,7 @@ und Versionsnummer. Seit v1.4.8 prüfen sie auch die Schiffsdaten
 darin und gratis, alle anderen mit Preis, jedes mit eindeutiger ID,
 Modell, Hangar-Größe und Antriebsflamme, jede Familie mit Schiffen. Seit v1.7.0 hat dort
 auch jedes seinen eigenen Lack und jede Familie ihren eigenen Flügel für das Wrack nach dem
-Crash. `ShipWreckTests` prüft dazu die Explosion: Jedes Teil mit Lack bekommt den des
+Crash, und Schiffe mit Beinen stehen alle auf derselben Höhe. `ShipWreckTests` prüft dazu die Explosion: Jedes Teil mit Lack bekommt den des
 Schiffs, und genau ein Partikelsystem zeigt seinen Flügel. Seit v1.4.9
 prüfen sie die Streckenabschnitte (`ChunkTests`): Jeder feste Collider in einem
 Chunk trägt `Obstacle`, jeder Trigger ist eine Münze (Tag `Coin` und Komponente
@@ -241,7 +241,7 @@ Ebenso seit v1.7.0 prüft `EffectTests`, dass kein sichtbares Material des Spiel
 Particles nutzt, solange die Kamera keine Tiefentextur macht, und dass Feuer und Staub von 2020 leuchten (siehe
 „Effekte von 2020“ unter „Render Pipeline: URP“). `ChunkTests` prüft, dass jede Münze ihren Staub hat und sich dreht,
 dass sich auf der Strecke kein Collider dreht und dass die Kugeln, an denen das Schiff in einen Asteroiden crasht, alle
-gleich groß sind, `ShipCatalogTests`, dass jede Antriebsflamme Feuer und Schweif hat.
+gleich groß sind, `ShipCatalogTests`, dass jede Antriebsflamme Feuer hat und jedes Schiff mindestens einen Schweif.
 Seit v1.5.0 prüft `StaticFieldTests`, dass
 sich jedes statische Feld des Spiels beim Start des Play Mode zurücksetzt (siehe
 „Code-Stil“): Der Test füllt alle, Enums mit ihrem letzten Wert (seit v1.5.1), ruft die
@@ -333,7 +333,9 @@ wieder ruhig ist. `SaveDataTests` prüft, dass die Vibration an ist, bis man sie
 (`TwoQuickSwipesRollTheShip`) wischt zweimal schnell zur selben Seite, von der Mitte zum Rand, über zwei Spuren und am
 Rand auf der Stelle. Das Schiff rollt jedes Mal genau einmal ganz herum, zur richtigen Seite und ohne seinen Collider,
 auch bei einem dritten Wischer. Zwei langsame und zwei zu verschiedenen Seiten rollen es nicht. Der Test läuft mit fester
-Bildrate, denn in einem langen Frame käme das Schiff mehr als halb herum.
+Bildrate, denn in einem langen Frame käme das Schiff mehr als halb herum. Ein dreiundzwanzigster
+(`TheShipFoldsItsLegsAsItTakesOff`) prüft die Beine: Im Hangar und auf dem Landeplatz sind sie draußen, beim Start
+fahren sie nach und nach ein, der Schatten der Füße ist sofort weg.
 Ebenfalls seit v1.5.5 prüft `EasingTests` die Kurven der Bewegungen gegen Werte, die ein
 Browser für dieselben Kurven zeigt (unabhängig in Python mit exakten Brüchen gerechnet),
 `SwayEffectTests` das Pendeln des Wisch-Hinweises gegen die Keyframes des Mockups,
@@ -356,10 +358,10 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 301 in rund 60 s, inzwischen sind es 313). Mit dem Wechsel
-  in den Play Mode dauern die zweiundzwanzig PlayMode-Tests rund 80 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 301 in rund 60 s, inzwischen sind es 315). Mit dem Wechsel
+  in den Play Mode dauern die dreiundzwanzig PlayMode-Tests rund 80 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
   Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
-  Flamme, Münzstaub, Neigung, Rolle, Kamera-Shake und Vibration. Meldet ein asynchroner
+  Flamme, Beinen, Münzstaub, Neigung, Rolle, Kamera-Shake und Vibration. Meldet ein asynchroner
   PlayMode-Lauf 0/0, ist der alte Fehler des Test Frameworks zurück (siehe „Play Mode
   ohne Domain Reload“ unter „Unity-Besonderheiten“). Die CLI legt eine
   `TestResults.xml` neben den Spielstand, die darf weg. Ist die offene Szene
@@ -630,7 +632,9 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   oder achtmal so stark ist, für die Vibration einen Crash und eine Münze ohne, eine Münze, die wie ein Crash vibriert,
   einen Schalter, der nicht wirkt, nicht speichert, den Spielstand nicht zeigt oder beim Einschalten still bleibt.
   `SaveDataTests` fand eine Vibration, die am Anfang aus ist oder nicht im Spielstand steht, `StaticFieldTests` das neue
-  Event ohne Zurücksetzen.
+  Event ohne Zurücksetzen. Für die Beine fanden sie ein Schiff ohne Schatten oder mit den Beinen im Rumpf, Beine, die
+  niemand einzieht, die sofort weg sind, draußen bleiben, sich nicht bewegen oder nach unten fahren, und eine Flamme
+  ohne Schweif.
 - Die Tests brauchen eigene Assemblies, siehe „Assembly Definitions“ unter
   „Unity-Besonderheiten“.
 
@@ -653,7 +657,7 @@ nur Ordner.
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
 | `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile, Build Profiles |
-| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader` und `SoftShadow.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
+| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader` und `SoftShadow.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
 | `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe „UI“) |
@@ -696,8 +700,8 @@ nur Ordner.
   aus dem UI-Umbau von v1.3, flach und weiß, seit Schritt 4 von v1.5.1 nur noch die neun
   Skin-Bilder in `2021/Shop/`. `2026/` hat die 27 Symbole, Platten, Rahmen, Leuchten, das
   Logo und die Münze aus v1.5.1, die Preisschilder aus v1.4.1 sind seit Schritt 4 weg. Seit
-  v1.5.2 liegen dort auch das Schiff am Ende der Credits (`CreditsShip`, das Bild von
-  Aristocrat Skin 1 aus `2021/Shop/` ohne seine Platte) und die Lizenztexte der Symbole,
+  v1.5.2 liegen dort auch das Schiff am Ende der Credits (`CreditsShip`, seit v1.7.0 das neue,
+  wie die Skin-Bilder des ARISTOCRAT) und die Lizenztexte der Symbole,
   `FeatherMIT.txt` und `LucideISC.txt`, wie die OFL-Texte neben den Schriften, und für die
   Achievements ihre Symbole (`NutIcon`, `ZapIcon`, `FlagIcon`, `BookOpenIcon`,
   `NavigationIcon`, `ShoppingBagIcon` aus den Beispielen von v1.5.2, seit v1.5.3 dazu
@@ -711,8 +715,8 @@ nur Ordner.
   `PlateGlowCream`, siehe „Farbschemata“ unter „UI“). Die
   Münze zeigt seit v1.7.0 die neue aus dem Spiel, von vorn gerendert, bis dahin war es die aus
   `2020/`, auf die Mutter zugeschnitten (siehe „Nicht größer importieren als gezeigt“ unter
-  „Texturen“). Das Spiel nutzt 57: die neun aus `2021/Shop/` und alle
-  aus `2026/`. Die aus `2020/` nutzt es nicht, sie bleiben für einen Classic Mode (v1.9.1,
+  „Texturen“). Das Spiel nutzt 57: sechs aus `2021/Shop/` (FREETER und
+  VAGOR, die drei des ARISTOCRAT sind seit v1.7.0 übrig) und alle aus `2026/`. Die aus `2020/` nutzt es nicht, sie bleiben für einen Classic Mode (v1.9.1,
   siehe „Bekannte Altlasten“). Neue Bilder kommen in den Ordner ihres Jahres.
 - **Woher die Zuordnung stammt** (die Namen verraten es nicht): Die Bilder von 2020
   lagen auch im Ordner `GUI/` der Quelldateien des Originals, die im Januar 2026 ins
@@ -1037,12 +1041,11 @@ behalten dadurch ihre Weltposition.
   `Prefabs/Hangar/2026/Hangar.prefab` mit `Building` und `Platform`, die Modelle liegen samt `.blend` in
   `Models/Hangar/2026/`.
   - **Farben kommen direkt aus PixPal** (`Textures/PixPal/2026/`): Jede Fläche zeigt mit ihrer UV-Map auf ein Feld der
-    Palette, `ANIMO/Hangar` liest es pro Eckpunkt, auch das Leuchten der Lampen. Als Grundlage für die Schiffe fehlt dem
-    Shader nur die Krümmung.
+    Palette, `ANIMO/Hangar` liest es pro Eckpunkt, auch das Leuchten der Lampen.
   - **Das Licht steckt im Mesh,** in der Vertexfarbe: wie offen eine Stelle ist (Rot), wie viel Licht der Lampen sie
     bekommt (Grün), gebrochene Kanten (Blau) und ein Zufall pro Platte (Alpha). Wer Kisten, Wände oder Lampen verschiebt,
-    baut das Modell deshalb neu. Auch der weiche Schatten unter dem Schiff liegt so in der Plattform, dort, wo ihn die
-    Hangar-Kamera erwartet: Das Schiff schwebt in Wirklichkeit 3,3 Einheiten vor ihrer Mitte.
+    baut das Modell deshalb neu. Auch der weiche Schatten unter dem Schiff liegt so in der Plattform, dort, wo
+    das Schiff steht.
   - **Die Lampen am Fenster spiegeln sich im Metall.** Wo das Fenster steht, weiß der Shader nur aus `_Window` am Material,
     in Weltkoordinaten. Wer den Hangar verschiebt, ändert sie mit.
   - **Den Schatten der Plattform auf dem Boden** zeichnet `ANIMO/SoftShadow`, ihr zweites Material. Er ragt 1 Einheit über
@@ -1055,6 +1058,38 @@ behalten dadurch ihre Weltposition.
     (v1.9.1).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Hangar/`, den Ordner ignoriert
     Git, die Schritte stehen dort in `Scripts/Anleitung.md`.
+- **ARISTOCRAT** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „Ja dann leg los mit
+  allen 3 skins für Aristocrat.“): dasselbe Schiff wie 2020, am Original vermessen, mit gebrochenen Kanten, echten Fugen,
+  Lüftern und Fenstern. `Models/Ships/2026/Aristocrat.fbx` (samt `.blend`) hat fünf Meshes, die drei Skins, die Beine und den
+  Schatten der Füße, die Prefabs liegen in `Prefabs/Ships/2026/`. Die Skins haben dieselbe Form und andere Felder von PixPal,
+  nur Skin 3 hat eigene Streifen (8.586 bis 8.894 Dreiecke).
+  - **Shader:** `ANIMO/Ship`, ein einziges Material für alle Skins (`Ship.mat`), auch für FREETER und VAGOR gedacht. Er ist der
+    des Hangars mit Krümmung und liest aus PixPal auch den Glanz (`Attributes`): Lack glänzt kaum, Metall mehr, und Glas
+    spiegelt den blauen Schein voraus. Er hat nur einen Pass, wie der der Münze.
+  - **Das Licht des Triebwerks** steht im Grün der Vertexfarbe, genau 1 heißt Glut. Wie hell es brennt, setzt `EngineFlame` für
+    alle Schiffe (`_EngineLight`). Im Menü, im Hangar und nach dem Crash ist es 0, dann glimmt die Glut nur (`_Embers`).
+  - **Die Leiste hinter der Brücke** (Moritz: „ich hatte mir da mehr so eine leiste vorgestellt, ähnlich wie hier beim millenium
+    falcon“): im Rumpf eine versenkte Glutfläche von Spitze zu Spitze mit feinen Rippen, dahinter `EngineBar.prefab`, ein kurzes
+    Lichtband ohne Schweif. Es nutzt `ANIMO/EngineFlame`: `_GlowStraight` macht aus dem runden Schein ein Band, das sich mit dem
+    Schiff neigt, und `_GlowAhead` lässt ihn nicht durch den Rumpf scheinen.
+  - **Beine** (Moritz: „herausfahren/ausklappen kann wenn es gelandet ist“, „einfach relativ gerade runter“): Aus vier Schächten
+    der Unterseite kommen vier Stützen gerade nach unten. Auf dem Landeplatz und im Hangar steht das Schiff darauf, beim Start
+    fährt `LandingGear` sie in 0,5 s ein, dabei schließen die Füße die Schächte. Die sitzen dafür weiter außen als 2020, die
+    vorderen dort, wo die Hangar-Kamera links und rechts vom Cockpit unter das Schiff sieht. Den weichen Schatten der Füße
+    zeichnet `ANIMO/SoftShadow`, er ist beim Start sofort aus.
+  - **Alle Füße enden 0,394 unter dem Drehpunkt,** so tief liegt der Landeplatz, das prüft `ShipCatalogTests`. Der Ständer im
+    Hangar (`Environment/ShopShips`) steht seitdem so, dass sie die Plattform berühren: von der Kamera aus an derselben Stelle wie
+    vorher, nur weiter weg und 1,26-mal so groß. Er ist um 1,5° gekippt und 0,17 zu hoch, denn Schiffe krümmen sich mit der
+    Welt, der Hangar nicht. FREETER und VAGOR haben noch keine Beine und schweben etwas darüber.
+  - **Linien schmaler als 0,018** zerfallen im Run in Striche, das Spiel hat keine Kantenglättung.
+  - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 3 Draw Calls und 5.200 Dreiecke mehr, samt Leiste. Pro Pixel 99
+    statt 40 Anweisungen und zwei Texturen statt einer, das Schiff füllt aber nur wenige Prozent des Bilds. Auf dem Handy ist noch
+    nichts gemessen.
+  - **Das von 2020** (`Prefabs/Ships/AristocratSkin1.prefab` usw. mit Modellen, Materialien und Paletten) bleibt für den Classic
+    Mode (v1.9.1).
+  - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Ships/`, den Ordner ignoriert Git, die
+    Schritte stehen dort in `Scripts/Anleitung.md`. `hull.py` hat die Bausteine für alle Schiffe, `aristocrat_mesh.py` die Maße
+    und Teile dieses einen.
 - **Drehen ohne Animator** (seit v1.4.12): Asteroiden und Münzen tragen einen
   `Spinner` mit Grad pro Sekunde um die x-, y- und z-Achse ihres Parents, und
   `Systems/SpinManager` dreht alle in einem einzigen `Update`. Mehrere Achsen lassen
@@ -1253,7 +1288,7 @@ bei 8.
   Unity -y, angewendet in Blenders Reihenfolge x, y, z (in v1.4.12 an den
   Asteroiden-Clips nachgemessen, auf 0,4° genau).
 - **Die `.blend` der neuen Modelle zeigen den Look des Spiels** (seit v1.7.0, Wunsch Moritz,
-  25.12.2026): `Coin`, `Explosion`, `EngineFlame`, `Hangar`, `Platform` und die 25 Asteroiden in ihren
+  25.12.2026): `Coin`, `Explosion`, `EngineFlame`, `EngineBar`, `Hangar`, `Platform`, `Aristocrat` und die 25 Asteroiden in ihren
   `2026/`-Ordnern öffnen sich in Material Preview und sehen dort fast aus wie im Spiel. Jedes Material ist der
   Shader des Spiels als ein Node mit denselben Reglern, Rauschen, Matcap und Palette liegen in der Datei.
   - Regler in Blender ändern nur das Bild dort. Ins Spiel kommen Werte über das Material in Unity.
@@ -1274,18 +1309,17 @@ bei 8.
   > All Transforms vorher kommen Drehung, Größe und Position des Objekts mit. Per Skript geht
   es mit `blender.exe -b --factory-startup --python …` und `bpy.ops.export_scene.fbx`
   (`use_selection`, `object_types={"MESH"}`, `bake_space_transform=True`, `bake_anim=False`).
-  `Aristocrat.blend` ist seit ihrem Export um 180° gedreht.
+  Die alte `Aristocrat.blend` ist seit ihrem Export um 180° gedreht.
 - **Stil neuer 3D-Objekte: „SpaceEscaper Midpoly“** (Moritz, 24.12.2026: „Ich finde die
   Midpoly richtung sehr gut“). Die Originale werden verbessert und nur minimal geändert:
   Umriss, Teile und Farben bleiben, Schiffe sehen im Prinzip genauso aus, jeder Asteroid
   behält seine eigene Form. Harte Kanten sind schmal gebrochen (siehe unten), Rundes hat 16
   bis 24 Ecken, Fugen, Lüfter und Fenster sind echte Flächen, Felsen haben kleine Facetten (die
   großen Hindernisse größere) und runde Dellen, die Farben kommen aus der PixPal-Palette. Vorlage
-  ist der Midpoly-ARISTOCRAT, Bilder davon liegen in `Space-Escaper/Recordings/ArtStyle/`
-  („8-Midpoly“), den Ordner ignoriert Git. Im Spiel sind so bisher die Münze, ihr Staub, die Explosion,
-  alle Asteroiden und der Hangar (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe „Shop“). Alle außer den
-  Flammen sind dazu halb realistisch gezeichnet, auch die Asteroiden (Moritz, 25.12.2026, zum ersten:
-  „finde asteroid001 den neuen gut“). Ob das auch für die Schiffe gilt, ist offen.
+  ist der ARISTOCRAT. Im Spiel sind so bisher die Münze, ihr Staub, die Explosion,
+  alle Asteroiden, der Hangar und der ARISTOCRAT (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe „Shop“). Alle
+  außer den Flammen sind dazu halb realistisch gezeichnet, auch die Asteroiden (Moritz, 25.12.2026, zum ersten:
+  „finde asteroid001 den neuen gut“).
 - **Schmal gebrochene Kanten überstehen den Export** (geprüft in v1.7.0 in Blender, hinaus und
   wieder herein, und in Unity an der Münze: Ihre eigenen Normalen, die Vertexfarbe und die zweite
   UV-Map kamen an): Shade Smooth und ein Bevel-Modifier mit 1 Segment und
@@ -1321,8 +1355,8 @@ bei 8.
   das Sheet der Pause, Plattform, Ständer und Kamera des Hangars, den Pfeil, das gezeigte Schiff,
   den Schalter „Classic Mode“ und den Knopf eines Schalters, seit v1.6.0 für die Buttons der Sprachen und
   ihre Platten, seit v1.7.0 für den Wisch-Hinweis, `GameMenuScreen.ResetStaticState`, `PlayerMotor.ChangeLane`, den
-  Regler der Effekte, `AudioSystem.NewSounds` und `EffectPlayed`, `EngineFlame.Fire`, den Schalter der Vibration und
-  `Vibration.Vibrated`. Seit v1.5.1 öffnet sie auch den
+  Regler der Effekte, `AudioSystem.NewSounds` und `EffectPlayed`, `EngineFlame.Fire`, den Schalter der Vibration,
+  `Vibration.Vibrated` und die Beine samt Schatten (`LandingGear`). Seit v1.5.1 öffnet sie auch den
   EditMode-Tests `internal`, für `SafeArea.Fit`, seit v1.5.3 für `DeathMenuScreen.ShowUnlocked` und
   `GameMenuScreen.ShowAchievement`, seit v1.5.5 für `Easing.CubicBezier`, `SwayEffect.GetOffset`,
   `ScreenManager.GetAlphaBelow` und `DragThreshold.GetPixels`, seit v1.6.0 für `LanguageManager.Show` und `Reload`,
@@ -1826,19 +1860,22 @@ Prefab.
   hellgrau unter den anderen (Wunsch Moritz, 18.11.2026, `ShipButton.ShowState`). Der
   `ShopScreen` setzt das für alle neun Buttons, auch die der ausgeschalteten Familien, bei
   jedem gezeigten Schiff, jedem Kauf und jeder Wahl.
-- **Modelle sind Prefabs** in `Prefabs/Ships/` (`AristocratSkin1.prefab` …), mit
+- **Modelle sind Prefabs** in `Prefabs/Ships/` (`FreeterSkin1.prefab` …), die neuen seit v1.7.0 in
+  `Prefabs/Ships/2026/` (ARISTOCRAT), mit
   ihrem Platz auf dem Schiff: Versatz und Skalierung stecken in der Wurzel. Der
   `PlayerShip` setzt das Modell des geflogenen Schiffs unter `Playership/Ship/Body` ein, der
   `Hangar` das des gezeigten unter `Environment/ShopShips`, dort in der Mitte und auf
-  `ShipData.HangarScale`, beim ersten Öffnen des Hangars. Beim Tod schaltet der
-  `PlayerShip` das Modell aus, beim Revive wieder an.
+  `ShipData.HangarScale` (1 bei Modellen in echter Größe), beim ersten Öffnen des Hangars. Beim Tod schaltet der
+  `PlayerShip` das Modell aus, beim Revive wieder an. Hat es Beine (`LandingGear` an der Wurzel), fährt er sie beim
+  Start des Runs ein, draußen sind sie erst nach dem Neuladen der Szene wieder.
   Die VAGOR-Skins haben eine etwas andere Skalierung als ihre Familie (Skin 1 2,6 ×
   3,2 × 3,2, Skin 2 und 3 2,7 × 3 × 3), so übernommen aus dem Stand vor v1.4.8.
 - **IDs:** Jedes `ShipData` hat eine ID (`AristocratSkin1` …), unter der der
   Spielstand das Schiff speichert. Eine geänderte ID verliert das Schiff in
   bestehenden Spielständen. Das Startschiff legt `ShipCatalog.StarterShip` fest, die
   Reihenfolge im Katalog ist nur die des Hangars.
-- **Ein neues Schiff:** Modell-Prefab in `Prefabs/Ships/` anlegen, ein `ShipData` in
+- **Ein neues Schiff:** Modell-Prefab im Ordner seines Jahres in `Prefabs/Ships/` anlegen, mit dem Material `Ship.mat`, das bei
+  allen dasselbe ist, und mit Beinen, deren Füße 0,394 unter dem Drehpunkt enden (siehe „ARISTOCRAT“ unter „Aufbau der Szene“), ein `ShipData` in
   `Data/Ships/` mit ID, Familie, Preis, Modell, Hangar-Größe, Flamme, Lack und abgerissenem Flügel, das `ShipData`
   in den `ShipCatalog` eintragen und einen Skin-Button mit
   `ShipButton` und dem `ShipData` in die Gruppe der Familie legen, am einfachsten einen
@@ -1854,7 +1891,7 @@ Prefab.
 erstmal so wie im look 8 machen, aber wird sich dann ändern wenn wir dann die schiffe gemacht haben“):
 heller Kern, orange Flamme, weicher Schein und ein dünner Schweif. Sie liegen in `Prefabs/Ships/2026/`:
 `EngineFlame` ist die Flamme einer Düse, `FlameAristocrat`, `FlameFreeter` und `FlameVagor` setzen sie an
-die Düsen ihrer Familie, VAGOR hat zwei. Jedes `ShipData` verweist auf die seiner Familie, die Skins
+die Düsen ihrer Familie, VAGOR hat zwei, der ARISTOCRAT dazu eine `EngineBar`, das Lichtband hinter seiner Brücke. Jedes `ShipData` verweist auf die seiner Familie, die Skins
 teilen sie sich. Der `PlayerShip` setzt sie neben das Modell unter `Playership/Ship/Body` und schaltet sie für
 jedes Schiff gleich, nur über das GameObject: aus im Menü und im Hangar, an vom Start des Runs bis zum
 Crash und wieder nach einem Revive. Weil sie erst zur Laufzeit entsteht, kann die Szene sie nicht
@@ -1867,7 +1904,8 @@ der Szene ließ den FREETER von v1.4.0 bis v1.4.2 ohne sichtbaren Antrieb fliege
   Eckpunkte). `ANIMO/EngineFlame` erkennt den Teil an der Vertexfarbe, lässt Streifen und Wülste nach
   hinten laufen, zerreißt die Spitze und dreht den Schein zur Kamera. Farben und Tempo stehen am Material.
 - **Beim Einschalten** wächst das Feuer in 0,35 s aus der Düse (`EngineFlame.cs`), so lange braucht das
-  Triebwerk im Startsound bis zur vollen Kraft.
+  Triebwerk im Startsound bis zur vollen Kraft. Genauso hell wird dabei die Glut an den neuen Schiffen: `EngineFlame` setzt
+  dafür den globalen Shader-Wert `_EngineLight`, aus ist er 0.
 - **Der Schweif** ist ein `TrailRenderer`, der 0,32 s des geflogenen Wegs zeigt. Einen Spurwechsel beginnt
   das Schiff sofort mit vollem Tempo, das gäbe eine harte Ecke. `EngineFlame` zieht deshalb in jedem Frame
   jeden Punkt zur Mitte seiner Nachbarn, so wird daraus eine Kurve (4 µs pro Schweif im Editor).
@@ -2603,8 +2641,9 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     9-Slice mit 2 Pixeln pro Einheit. Nur die Münze und das Schiff der Credits sind kein
     HTML: Die Münze ist seit v1.7.0 ein Bild der neuen aus dem Spiel, bis dahin war sie die
     rostige Mutter von 2020, beide so zugeschnitten, dass sie ihr Rechteck füllen (siehe
-    „Texturen“). Das Schiff (`CreditsShip`, seit v1.5.2) ist das
-    Bild von Aristocrat Skin 1 aus `2021/Shop/` ohne seine Platte, 122 × 124 Pixel.
+    „Texturen“). Das Schiff (`CreditsShip`, seit v1.5.2) und die Bilder
+    des ARISTOCRAT an seinen Skin-Buttons sind seit v1.7.0 das neue Schiff, wie es im Hangar steht. Das der Credits hat
+    122 × 124 Pixel und keine Platte.
 - **Ein Canvas pro Screen,** damit eine Änderung nur ihren eigenen Screen neu baut. Im
   Run baut der Canvas nur noch neu, wenn sich Score oder Münzen ändern (gemessen in 2
   von 30 Frames, vor Schritt 3b) und seit v1.5.1, wenn eine Einblendung kommt oder geht,
@@ -3153,10 +3192,10 @@ Build die Dateien erneut, etwa nach Änderungen an Qualitätsstufen oder Rendere
 neuen Stand in einem eigenen Commit aufnehmen, nicht vermischt mit inhaltlichen
 Änderungen.
 
-Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, seit v1.7.0 29 für Münze, Münzstaub, Explosion, Flammen,
-Asteroiden und Hangar (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`, je 2 auf `ANIMO/ExplosionWreck` und
-`ANIMO/Coin`, je 1 auf `ANIMO/ExplosionFire`, `ANIMO/EngineFlame`, `ANIMO/Dust`, `ANIMO/CoinGlow`, `ANIMO/Hangar`
-und `ANIMO/SoftShadow`), 13 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
+Shader-Verteilung: 34 Materialien auf `ANIMO/BendWorld`, seit v1.7.0 32 für Münze, Münzstaub, Explosion, Flammen,
+Asteroiden, Hangar und Schiffe (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`, je 2 auf `ANIMO/ExplosionWreck`,
+`ANIMO/Coin`, `ANIMO/EngineFlame` und `ANIMO/SoftShadow`, je 1 auf `ANIMO/ExplosionFire`, `ANIMO/Dust`,
+`ANIMO/CoinGlow`, `ANIMO/Hangar` und `ANIMO/Ship`), 13 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
 jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
 `Materials/Skybox/Background.mat`).
 
@@ -3261,9 +3300,10 @@ der vier Eckpixel an, also des schwarzen Rands. Bei kleinen Texturen mischt sich
 das angrenzende Feld hinein. Ohne Transparenz brauchen Paletten keinen Alphakanal
 (Alpha Source „None“), `ANIMO/BendWorld` liest ihn nicht.
 
-**PixPal** (seit v1.7.0 im Hangar) hat pro Farbe nur einen Pixel: 128 × 128, Filter „Point“, ohne Kompression und
-Mipmaps, sonst verlaufen die Felder ineinander. Die zweite Textur daneben (`Emission`) hat das Leuchten auf denselben
-Feldern. Beide sind CC0 und müssen nicht in die Credits.
+**PixPal** (seit v1.7.0 im Hangar und an den neuen Schiffen) hat pro Farbe nur einen Pixel: 128 × 128, Filter „Point“,
+ohne Kompression und Mipmaps, sonst verlaufen die Felder ineinander. Zwei Texturen daneben haben auf denselben Feldern
+das Leuchten (`Emission`) und den Glanz (`Attributes`, Rot Metall, Grün Glätte, ohne sRGB importiert, denn es sind Zahlen).
+Alle sind CC0 und müssen nicht in die Credits.
 
 **Android-Format ist ETC2** (Player Settings), nicht ASTC: mit Alphakanal 1 Byte pro
 Pixel, ohne 0,5. In den Player Settings steht als Format für Android zwar nur „ETC“

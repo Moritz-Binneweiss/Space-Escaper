@@ -15,7 +15,11 @@ namespace SpaceEscaper
         // How fast the corners of the streak round off, per second.
         private const float k_StreakSmoothing = 30f;
 
+        // How far the fire burns, from 0 to 1. With it the shader of the ships lights their tail.
+        private const string k_EngineLight = "_EngineLight";
+
         [SerializeField] private Transform m_fire;
+        [Tooltip("The bar of the ARISTOCRAT has none.")]
         [SerializeField] private TrailRenderer m_streak;
 
         // For tests.
@@ -24,25 +28,44 @@ namespace SpaceEscaper
 
         private void OnEnable()
         {
-            // A streak keeps its points while it is switched off, and the world may have moved back since the crash.
-            m_streak.Clear();
+            if (m_streak != null)
+            {
+                // A streak keeps its points while it is switched off, and the world may have moved back since the
+                // crash.
+                m_streak.Clear();
+            }
+
             StartCoroutine(Grow());
+        }
+
+        private void OnDisable()
+        {
+            Shader.SetGlobalFloat(k_EngineLight, 0f);
         }
 
         private void LateUpdate()
         {
-            SmoothStreak();
+            if (m_streak != null)
+            {
+                SmoothStreak();
+            }
         }
 
         private IEnumerator Grow()
         {
             for (float time = 0f; time < k_GrowDuration; time += Time.deltaTime)
             {
-                m_fire.localScale = Vector3.one * Easing.EaseOut(time / k_GrowDuration);
+                SetFireSize(Easing.EaseOut(time / k_GrowDuration));
                 yield return null;
             }
 
-            m_fire.localScale = Vector3.one;
+            SetFireSize(1f);
+        }
+
+        private void SetFireSize(float size)
+        {
+            m_fire.localScale = Vector3.one * size;
+            Shader.SetGlobalFloat(k_EngineLight, size);
         }
 
         // The ship starts a lane change at full speed, which leaves a sharp corner in the streak. Every point moves

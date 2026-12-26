@@ -34,6 +34,8 @@ Shader "ANIMO/EngineFlame"
         _GlowPlace ("Distance behind the Nozzle", Float) = 1.25
         _GlowWidth ("Half Width", Float) = 0.72
         _GlowLength ("Half Length", Float) = 1.5
+        _GlowAhead ("Ahead of the Ship", Range(0, 0.3)) = 0.15
+        _GlowStraight ("Straight Part of a Band", Range(0, 0.9)) = 0
 
         [Header(World)]
         _Curvature ("Curvature", Float) = 0.001
@@ -83,6 +85,8 @@ Shader "ANIMO/EngineFlame"
                 float _GlowPlace;
                 float _GlowWidth;
                 float _GlowLength;
+                float _GlowAhead;
+                float _GlowStraight;
                 float _Curvature;
             CBUFFER_END
 
@@ -110,9 +114,14 @@ Shader "ANIMO/EngineFlame"
             {
                 float3 middle = TransformObjectToWorld(float3(0.0, 0.0, _GlowPlace));
                 float3 view   = SafeNormalize(_WorldSpaceCameraPos - middle);
-                float3 side   = SafeNormalize(cross(TransformObjectToWorldDir(float3(0.0, 0.0, 1.0)), view));
+
+                // A single flame looks the same from all sides, a band leans with the ship.
+                bool   isBand = _GlowStraight > 0.0;
+                float3 band   = TransformObjectToWorldDir(float3(1.0, 0.0, 0.0));
+                float3 side   = SafeNormalize(isBand ? band - view * dot(band, view)
+                                                     : cross(TransformObjectToWorldDir(float3(0.0, 0.0, 1.0)), view));
                 float3 along  = cross(view, side);
-                float3 size   = float3(_GlowWidth, _GlowWidth, _GlowLength);
+                float3 size   = float3(_GlowWidth, isBand ? _GlowLength : _GlowWidth, _GlowLength);
                 float3x3 toWorld = (float3x3)GetObjectToWorldMatrix();
                 return middle + side * (corner.x * length(mul(side, toWorld) * size))
                               + along * (corner.y * length(mul(along, toWorld) * size));
@@ -142,7 +151,7 @@ Shader "ANIMO/EngineFlame"
 
                 // The glow lies in front of the ship like light in the lens, it would cut into the hull. It keeps its
                 // place on the screen, as every corner moves straight to the camera.
-                positionWS   += isGlow ? output.viewWS * 0.15 : 0.0;
+                positionWS   += isGlow ? output.viewWS * _GlowAhead : 0.0;
 
                 half3 tint        = input.color.r * _OuterColor.rgb + input.color.g * _MiddleColor.rgb
                                   + input.color.b * _CoreColor.rgb;
@@ -170,7 +179,9 @@ Shader "ANIMO/EngineFlame"
                 half  opacity = middle * middle * (3.0 - 2.0 * middle) * torn * saturate(along * 6.0 + 0.2);
 
                 // The glow does too as it gets weaker, a dim orange would look brown.
-                half  near = saturate(1.0 - dot(input.place, input.place));
+                half2 reach = half2(max(abs(input.place.x) - _GlowStraight, 0.0) / (1.0 - _GlowStraight),
+                                    input.place.y);
+                half  near = saturate(1.0 - dot(reach, reach));
                 half  dim  = pow(near, _GlowFalloff);
                 half3 glow = input.color.rgb * lerp(input.color.rgb, 1.0, dim) * dim;
 

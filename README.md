@@ -133,6 +133,10 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [x] Update to Unity 6.7 LTS and the latest packages
 - [ ] Remaster all game objects
 - [ ] Remaster all spaceships
+  - [x] ARISTOCRAT, all 3 skins
+  - [ ] FREETER, all 3 skins
+  - [ ] VAGOR, all 3 skins
+- [x] ARISTOCRAT: a glowing engine bar, and landing legs that retract at takeoff
 - [x] Ship tilts into lane changes
 - [x] Ship rolls on two quick swipes to the same side
 - [x] Camera shakes on a crash

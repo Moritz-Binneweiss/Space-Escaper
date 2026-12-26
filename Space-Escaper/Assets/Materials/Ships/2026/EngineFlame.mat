@@ -32,9 +32,11 @@ Material:
     - _Curvature: 0.001
     - _Facets: 0.25
     - _Flicker: 0.1
+    - _GlowAhead: 0.15
     - _GlowFalloff: 7
     - _GlowLength: 1.6
     - _GlowPlace: 0.6
+    - _GlowStraight: 0
     - _GlowStrength: 0.65
     - _GlowWidth: 1.05
     - _Outline: 0.35

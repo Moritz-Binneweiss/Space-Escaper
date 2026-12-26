@@ -15,8 +15,8 @@ MonoBehaviour:
   m_id: AristocratSkin2
   m_family: 0
   m_price: 250
-  m_model: {fileID: 1180238748516851733, guid: 2633cd8ccf714a440b55d56d0dcb1e8c, type: 3}
-  m_hangarScale: {x: 0.085, y: 0.085, z: 0.085}
+  m_model: {fileID: 7553280893057909334, guid: b541c3b73c703044cb49961ec0c76e6b, type: 3}
+  m_hangarScale: {x: 1, y: 1, z: 1}
   m_engineFlame: {fileID: 5603654383117085310, guid: e5fb813b69b070345bba4d12b7acca55, type: 3}
   m_hullColor: {r: 0.25882354, g: 0.25882354, b: 0.25882354, a: 1}
   m_stripeColor: {r: 0.18039216, g: 0.49019608, b: 0.19607843, a: 1}

@@ -5,6 +5,8 @@ Shader "ANIMO/SoftShadow"
     Properties
     {
         _Color ("In the Shadow", Color) = (0.1, 0.12, 0.18, 1)
+        // The same as that of the ground below it, the hangar has none.
+        _Curvature ("Curvature", Float) = 0
     }
 
     SubShader
@@ -31,6 +33,7 @@ Shader "ANIMO/SoftShadow"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
+                float _Curvature;
             CBUFFER_END
 
             struct Attributes
@@ -48,7 +51,11 @@ Shader "ANIMO/SoftShadow"
             Varyings Vertex(Attributes input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS);
+                float3 position = TransformObjectToWorld(input.positionOS);
+                float  depth    = position.z - _WorldSpaceCameraPos.z;
+                position.y     -= depth * depth * _Curvature;
+
+                output.positionCS = TransformWorldToHClip(position);
                 output.shadow     = input.color.r;
                 return output;
             }
