@@ -47,6 +47,8 @@ namespace SpaceEscaper
 
         internal Button ColorwayButton => m_colorwayButton;
 
+        internal Button CreditsButton => m_creditsButton;
+
         internal TMP_Text ColorwayText => m_colorwayText;
         internal IReadOnlyList<LanguageButton> LanguageButtons => m_languageButtons;
 

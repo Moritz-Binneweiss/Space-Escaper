@@ -4,6 +4,7 @@ using System.IO;
 using System.Threading;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.LowLevel;
 using UnityEngine.PlayerLoop;
@@ -106,6 +107,10 @@ namespace SpaceEscaper.Tests
         private const float k_FullTurn = 360f;
         private const int k_RollFrameRate = 60;
         private const float k_OuterLane = 3.5f;
+
+        // A phone of 9:20, and how long the camera takes from the menu to its place behind the ship, in seconds.
+        private const float k_NarrowAspect = 0.45f;
+        private const float k_SwingTime = 7f;
         private const float k_LaneTolerance = 0.1f;
 
         // How far the view turns from one frame to the next, in degrees: up to about one while the crash shakes it.
@@ -726,6 +731,62 @@ namespace SpaceEscaper.Tests
 
             yield return Swipe(ship, straightParts, k_QuickSwipes, 1, -1);
             AssertRolled(ship, 0f, -k_OuterLane, "Two swipes to different sides roll the ship");
+        }
+
+        // On a narrow phone, a quick change over two lanes used to carry a wing past the edge of the view.
+        [UnityTest]
+        public IEnumerator TheShipStaysInViewAcrossTwoLanes()
+        {
+            Random.InitState(k_RandomSeed);
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            yield return Tap(FindScreen<MainMenuScreen>().StartButton);
+
+            Time.captureFramerate = k_RollFrameRate;
+#if UNITY_EDITOR || UNITY_ENABLE_CHECKS
+            PlayerMotor.IsInvincible = true;
+#endif
+            PlayerMotor ship = Object.FindAnyObjectByType<PlayerMotor>();
+            Renderer model = ship.GetComponentInChildren<LandingGear>().GetComponent<Renderer>();
+            Camera view = Camera.main;
+            view.aspect = k_NarrowAspect;
+            ship.ChangeLane(-1);
+            yield return Fly(k_SwingTime);
+
+            // Where the frame shows them, after ship and camera have both moved.
+            float reach = 0f;
+            UnityAction measure = () => reach = Mathf.Max(reach, GetReach(model, view));
+            Application.onBeforeRender += measure;
+            ship.ChangeLane(1);
+            ship.ChangeLane(1);
+            yield return Fly(k_LeanTime);
+            Application.onBeforeRender -= measure;
+
+            Assert.That(ship.transform.position.x, Is.EqualTo(k_OuterLane).Within(k_LaneTolerance), "The wrong lane");
+            Assert.That(reach, Is.InRange(0.5f, 0.95f), "The ship leaves the view, or the camera sticks to it");
+        }
+
+        // The credits roll for longer without a touch than many phones keep their screen on.
+        [UnityTest]
+        public IEnumerator TheCreditsKeepTheScreenOn()
+        {
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+
+            // In the editor it stays on anyway.
+            int sleepTimeout = Screen.sleepTimeout;
+            Screen.sleepTimeout = SleepTimeout.SystemSetting;
+            yield return Tap(FindScreen<MainMenuScreen>().SettingsButton);
+            yield return Tap(FindScreen<SettingsScreen>().CreditsButton);
+            yield return WaitForScreens();
+            int inCredits = Screen.sleepTimeout;
+            yield return Tap(FindScreen<CreditsScreen>().BackButton);
+            yield return WaitForScreens();
+            int afterwards = Screen.sleepTimeout;
+            Screen.sleepTimeout = sleepTimeout;
+            Assert.That(inCredits, Is.EqualTo(SleepTimeout.NeverSleep), "The screen may go dark in the credits");
+            Assert.That(afterwards, Is.EqualTo(SleepTimeout.SystemSetting), "It stays on after the credits");
         }
 
         // Moritz, 25.12.2026: crashes and coins vibrate from the start, until the switch in the settings turns it off.
@@ -1520,6 +1581,25 @@ namespace SpaceEscaper.Tests
                     Assert.That(ship.transform.rotation, Is.EqualTo(shipRotation), "The collider rolls with the ship");
                 }
             }
+        }
+
+        private IEnumerator Fly(float seconds)
+        {
+            float startTime = Time.time;
+            while (Time.time - startTime < seconds)
+            {
+                yield return NextFrame();
+            }
+        }
+
+        // How far the wings of the ship reach from the middle of the view to the side, 1 is the edge.
+        private static float GetReach(Renderer model, Camera view)
+        {
+            Bounds bounds = model.localBounds;
+            Vector3 wing = Vector3.right * bounds.extents.x;
+            float left = view.WorldToViewportPoint(model.transform.TransformPoint(bounds.center - wing)).x;
+            float right = view.WorldToViewportPoint(model.transform.TransformPoint(bounds.center + wing)).x;
+            return Mathf.Max(Mathf.Abs(2f * left - 1f), Mathf.Abs(2f * right - 1f));
         }
 
         private void AssertRolled(PlayerMotor ship, float angle, float laneX, string message)

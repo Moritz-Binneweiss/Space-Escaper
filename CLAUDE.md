@@ -343,6 +343,8 @@ fahren sie nach und nach ein, der Schatten der Füße ist sofort weg. Ein vierun
 (`TheSkyIsPaintedOnceAndLooksTheSame`, seit v1.7.1) vergleicht das Bild vom Himmel in Menü und Hangar Pixel für Pixel mit dem
 gerechneten und prüft, dass es beim Schwenk am Start fehlt, danach kommt und im Crash bleibt. Ein fünfundzwanzigster
 (`SlowPhonesDrawFewerPixelsIfThatHelps`) bremst die Frames: Die Auflösung sinkt, und hilft das nicht, kommt sie zurück.
+Ein sechsundzwanzigster (`TheShipStaysInViewAcrossTwoLanes`) wechselt auf 9:20 über zwei Spuren und prüft, dass die Flügel im
+Bild bleiben, ein siebenundzwanzigster (`TheCreditsKeepTheScreenOn`), dass das Display nur in den Credits wach bleibt.
 Ebenfalls seit v1.5.5 prüft `EasingTests` die Kurven der Bewegungen gegen Werte, die ein
 Browser für dieselben Kurven zeigt (unabhängig in Python mit exakten Brüchen gerechnet),
 `SwayEffectTests` das Pendeln des Wisch-Hinweises gegen die Keyframes des Mockups,
@@ -366,7 +368,7 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
   aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s, in v1.7.1 363 in rund 95 s). Mit dem Wechsel
-  in den Play Mode dauern die fünfundzwanzig PlayMode-Tests rund 90 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
+  in den Play Mode dauern die siebenundzwanzig PlayMode-Tests rund 100 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
   Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
   Flamme, Beinen, Münzstaub, Neigung, Rolle, Kamera-Shake, Vibration, Himmel und Auflösung. Meldet ein asynchroner
   PlayMode-Lauf 0/0, ist der alte Fehler des Test Frameworks zurück (siehe „Play Mode
@@ -1073,8 +1075,8 @@ behalten dadurch ihre Weltposition.
     in Weltkoordinaten. Wer den Hangar verschiebt, ändert sie mit.
   - **Den Schatten der Plattform auf dem Boden** zeichnet `ANIMO/SoftShadow`, ihr zweites Material. Er ragt 1 Einheit über
     ihren Rand und zählt bei der Fahrt mit (siehe „Shop“).
-  - **Auf 16:9 und Tablets** fährt die Plattform durch die zwei Kisten vorn links, wie schon in v1.5.5. Auf schmaleren
-    Displays sind sie nicht im Bild.
+  - **Vorn stehen keine Kisten mehr** (seit v1.7.1, Moritz, 27.12.2026): Durch die zwei vorn links fuhr die Plattform auf 16:9
+    und Tablets hindurch. Der Platz zwischen ihr und der Kamera bleibt deshalb frei.
   - **Gemessen** im Editor, im Wechsel mit dem alten: 9 statt 8 Draw Calls und mit dem ARISTOCRAT 37.000 statt 20.000
     Dreiecke. Pro Pixel 114 statt 92 Anweisungen, zwei Texturen wie bisher. Auf dem Handy ist noch nichts gemessen.
   - **Die beiden alten** bleiben für den Classic Mode (v1.9.1): `Prefabs/Hangar/Hangar.prefab` vom Januar 2021, den das Spiel
@@ -1553,7 +1555,7 @@ bei 8.
     die Built-in Pipeline geschrieben sind. Im UI laufen sie auch in URP.
   - **Meldet er, ist aber Absicht:** OpenGL ES statt Vulkan, Auto Sync Transforms, SFX mit „Preload Audio Data“ und
     „Decompress on Load“, `CoinGlow` ohne SRP Batcher und PixPal ohne Mipmaps.
-  - **Noch nicht entschieden:** Managed Code Stripping steht auf „Low“, „Optimize Mesh Data“ und „Mipmap Stripping“ sind aus,
+  - **Verschoben auf v2.0** (Moritz, 27.12.2026): Managed Code Stripping steht auf „Low“, „Optimize Mesh Data“ und „Mipmap Stripping“ sind aus,
     der UI-Atlas ist zu 52 % leer (1 MB), und alle SFX sind in Stereo importiert.
 - **Unity aktualisieren:** ab v1.7.0 immer mal wieder zwischendurch (Entscheidung
   24.12.2026), auf die Version, die Unity empfiehlt (derzeit die LTS), mit allen Paketen
@@ -1704,6 +1706,12 @@ bei 8.
   Abstand der beiden Offsets pro Sekunde und fährt so mit ihrem Flugtempo los. Nach
   2 s steht sie, bei jedem Tempo. Bis v1.4.8 flog sie nach dem Tod weiter auf ihren
   Platz im Run zu und stand nach langen Runs über oder vor dem Wrack.
+- **Kamera beim Spurwechsel** (seit v1.7.1, Moritz, 27.12.2026): Seitlich folgt sie so ruhig wie nach vorn. Beim schnellen
+  Wechsel über zwei Spuren ragte das Schiff deshalb auf schmalen Handys aus dem Bild, der VAGOR auf 9:20 bis zu 0,75 s lang.
+  Jetzt geht sie umso mehr mit, je weiter es ihr seitlich voraus ist (`GetSideStep` in `CameraMotor`). Wie viel Platz neben ihm
+  bleibt, rechnet sie aus Sichtfeld und Seitenverhältnis, auf Tablets ändert sich fast nichts. `k_SpaceForShip` hält 2,2 Einheiten
+  für Flügel, Neigung und etwas Luft frei, ein breiteres Schiff als der VAGOR (3,2) braucht mehr. Gerechnet mit VAGOR und
+  ARISTOCRAT bei Tempo 13 bis 37, vom Tablet bis zum Außendisplay eines Klapphandys: höchstens 92 % bis zum Rand.
 - **Kamera-Shake beim Crash** (seit v1.7.0, Moritz, 25.12.2026: „Ja genau so fürs erste“): Die
   Sicht wackelt 0,5 s und klingt dabei aus, zuerst um 1,2° (`m_crashShake` an der Kamera, 0 schaltet
   es ab). Sie steht wieder, bevor der Todesbildschirm kommt. Es dreht sich nur die Sicht, der Platz
@@ -2356,6 +2364,8 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     wurden sie aus genau diesen Dateien. Von der Lizenz von Lucide gilt nur der ISC-Teil, die
     angehängte MIT-Lizenz betrifft die Symbole, die Lucide von Feather übernommen hat,
     Pokal und Blatt sind nicht darunter.
+  - **Das Display bleibt an** (seit v1.7.1): Der `CreditsScreen` stellt `Screen.sleepTimeout` auf `NeverSleep` und beim Verlassen
+    zurück auf den Wert davor. Auf dem Handy ist das noch nicht geprüft.
   - **Gemessen** im Editor: Draw Calls nur des UI 4 bis 5, je nach Stelle der Rolle. Der
     Canvas baut beim Rollen in jedem Frame neu, im Mittel 0,006 ms.
 - **Achievements** (der Screen seit v1.5.2, die Achievements selbst seit v1.5.3, Vorlage
@@ -3692,7 +3702,7 @@ Messbuild gemessen:
 - **Spielen per adb:** `adb shell input tap x y` auf Punkte, die man pro Handy und
   Auflösung aus einem Screenshot abliest (`adb exec-out screencap -p`). Für Runs über
   Minuten den Haken „Invincible“ setzen und in den Entwickleroptionen „Wach bleiben“
-  an, das Spiel setzt kein `Screen.sleepTimeout`. Eine Benachrichtigung oben fängt
+  an, das Spiel hält das Display nur in den Credits wach. Eine Benachrichtigung oben fängt
   Taps ab, vorher `adb shell cmd statusbar collapse`. Ob ein Tap ankam, per Screenshot
   prüfen: In v1.5.0 ging einmal auch ohne Benachrichtigung einer verloren.
 - **Vergleichen:** Varianten erst messen, wenn das Handy wieder auf Ruhetemperatur ist
