@@ -133,6 +133,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 <small>
 
 - [ ] Graphics settings, first of all anti-aliasing
+- [x] Unity Recorder for the trailer, rules for the Project Auditor
 
 </small>
 

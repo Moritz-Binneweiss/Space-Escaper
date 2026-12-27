@@ -1492,6 +1492,21 @@ bei 8.
   gemeinten, sonst antwortet der, in dessen Projekt das Terminal steht. Ein einzelnes
   Paket ändert `unity command package add --name <Paket>@<Version> --confirm true`. Kam
   `--wait true` dazu, blieb es bei einer Probe ohne Änderung (gesehen mit der CLI 1.4.0).
+- **Recorder** (`com.unity.recorder` 5.1.8, seit v1.7.1, für den Trailer): nimmt den Play Mode als Film auf, mit
+  gleichmäßiger Bildrate, auch wenn der Editor stockt, auf Wunsch mit Ton. Von Hand: Window > General > Recorder >
+  Recorder Window. Die Qualität auf „Custom“ mit 40 Mbit/s stellen: „High“ gab in 1080 × 1920 nur 9, Felsen und Sterne
+  verschmierten, sobald die Kamera schwenkte. Per Skript nimmt `Recordings/Ships/Scripts/flight_film.cs` einen kurzen Flug
+  auf, ohne Ton und mit eigenem Spielstand. In einen Build kommen vom Paket 12 KB.
+- **Project Auditor** (in Unity eingebaut, seine Regeln kommen seit Unity 6.7 aus dem Paket
+  `com.unity.project-auditor-rules`, seit v1.7.1 im Projekt, nie im Build): `unity command diagnostics run_audit
+  --output-path <Datei>.csv` startet ihn, `diagnostics audit_status` meldet nach wenigen Sekunden `completed`. Von Hand:
+  Window > Analysis > Project Auditor.
+  - **Stand 26.12.2026:** 339 Meldungen, keine ernste. Die 17 mit „Major“ gelten den Shadern von TextMesh Pro, die noch für
+    die Built-in Pipeline geschrieben sind. Im UI laufen sie auch in URP.
+  - **Meldet er, ist aber Absicht:** OpenGL ES statt Vulkan, Auto Sync Transforms, SFX mit „Preload Audio Data“ und
+    „Decompress on Load“, `CoinGlow` ohne SRP Batcher und PixPal ohne Mipmaps.
+  - **Noch nicht entschieden:** Managed Code Stripping steht auf „Low“, „Optimize Mesh Data“ und „Mipmap Stripping“ sind aus,
+    der UI-Atlas ist zu 52 % leer (1 MB), und alle SFX sind in Stereo importiert.
 - **Unity aktualisieren:** ab v1.7.0 immer mal wieder zwischendurch (Entscheidung
   24.12.2026), auf die Version, die Unity empfiehlt (derzeit die LTS), mit allen Paketen
   in einem eigenen Commit. Zuletzt in v1.7.0 von 6000.6.0f1 auf 6000.7.1f1.
@@ -3553,6 +3568,11 @@ Messbuild gemessen:
   Garbage enthalten Scene View und Fenster. Brauchbar ist dort nur die Arbeit des Spiels,
   PlayerLoop minus `WaitForTargetFPS`. Vor dem Remaster (24.12.2026) waren das im Menü 1,3 ms
   und im Run 1,6 ms pro Frame.
+- **Memory Profiler** (`com.unity.memoryprofiler` 1.2.2, am 26.12.2026 einmal benutzt und wieder entfernt, denn ein Teil des
+  Pakets käme in jeden Build): In Menü, Hangar und Run liegen dieselben 74 Meshes, 58 Texturen und 23 Sounds im Speicher, im
+  Run kommen nur Felsen, Münzen und Texte dazu, und nichts bleibt liegen. Auf Android belegen sie gerechnet 14,6 MB (die Modelle
+  von 2020 waren 31,6), 7,6 und 1,7 MB. Auf dem Handy ist das nicht gemessen. Aufnehmen geht auch ohne das Paket, mit
+  `unity command diagnostics memory_snapshot`, zum Auswerten braucht es das.
 - **Android misst selbst,** auch in Release-Builds: `dumpsys SurfaceFlinger --timestats`
   (wann jedes Bild am Display ankam), `dumpsys meminfo com.ANIMOGames.SpaceEscaper`
   (Speicher als PSS) und `dumpsys thermalservice` (Temperaturen, Drosselung).
