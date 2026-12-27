@@ -18,6 +18,8 @@ namespace SpaceEscaper.Tests
         private const string k_AchievementCatalogPath = "Assets/Data/Achievements/AchievementCatalog.asset";
         private const string k_ColorwayCatalogPath = "Assets/Data/Colorways/ColorwayCatalog.asset";
         private const string k_LanguageCatalogPath = "Assets/Data/Languages/LanguageCatalog.asset";
+        private const string k_ShipCatalogPath = "Assets/Data/Ships/ShipCatalog.asset";
+        private const string k_SkinPictureEnding = "Button";
 
         // Colors in the scene are floats, and the roles of the elements were worked out from their 8-bit values.
         private const float k_ColorTolerance = 2f / 255f;
@@ -336,6 +338,40 @@ namespace SpaceEscaper.Tests
             }
 
             Assert.That(shown, Is.EquivalentTo(catalog.Achievements), "Not one entry per achievement");
+            Assert.That(problems, Is.Empty);
+        }
+
+        // The hangar switches the group of buttons on that has the number of the shown family. With one missing
+        // or in the wrong place it would offer the skins of another family.
+        [Test]
+        public void EveryFamilyHasItsSkinButtonsInTheHangar()
+        {
+            ShipCatalog catalog = AssetDatabase.LoadAssetAtPath<ShipCatalog>(k_ShipCatalogPath);
+            List<ShopScreen> screens = GetComponentsInScene<ShopScreen>();
+            Assert.That(screens, Has.Count.EqualTo(1), "Not one hangar screen");
+            SerializedObject screen = new SerializedObject(screens[0]);
+            Transform container = (Transform)screen.FindProperty("m_skinButtonContainer").objectReferenceValue;
+
+            List<ShipData> shown = new List<ShipData>();
+            List<string> problems = new List<string>();
+            foreach (ShipButton button in container.GetComponentsInChildren<ShipButton>(true))
+            {
+                ShipData ship = button.Ship;
+                shown.Add(ship);
+                Transform group = button.transform.parent;
+                if (group.parent != container || group.GetSiblingIndex() != (int)ship.Family)
+                {
+                    problems.Add(GetPath(button.transform) + " is not with the buttons of " + ship.Family);
+                }
+
+                string picture = button.GetComponent<Image>().sprite.name;
+                if (picture != ship.name + k_SkinPictureEnding)
+                {
+                    problems.Add(GetPath(button.transform) + " shows " + picture + " for " + ship.name);
+                }
+            }
+
+            Assert.That(shown, Is.EqualTo(catalog.Ships), "Not one button per ship in the order of the catalog");
             Assert.That(problems, Is.Empty);
         }
 

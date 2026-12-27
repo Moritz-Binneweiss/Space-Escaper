@@ -133,6 +133,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 <small>
 
 - [ ] Graphics settings, first of all anti-aliasing
+- [x] New ship family: the FTR 500 with 3 skins for 1,000 coins each, after the first sketches of the FREETER
 - [x] Unity Recorder for the trailer, rules for the Project Auditor
 
 </small>

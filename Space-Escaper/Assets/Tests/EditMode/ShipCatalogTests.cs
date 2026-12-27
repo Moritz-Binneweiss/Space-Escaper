@@ -176,5 +176,15 @@ namespace SpaceEscaper.Tests
                 Assert.That(firstShip.Family, Is.EqualTo(family));
             }
         }
+
+        // The sign in the hangar. The save and the files know the ships under other names, so only this shows a typo.
+        [TestCase(ShipFamily.Aristocrat, "ARISTOCRAT")]
+        [TestCase(ShipFamily.Freeter, "FREETER")]
+        [TestCase(ShipFamily.Vagor, "VAGOR")]
+        [TestCase(ShipFamily.Ftr500, "FTR 500")]
+        public void EveryFamilyHasItsNameInTheHangar(ShipFamily family, string displayName)
+        {
+            Assert.That(family.GetDisplayName(), Is.EqualTo(displayName));
+        }
     }
 }
