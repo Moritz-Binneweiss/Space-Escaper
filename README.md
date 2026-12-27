@@ -132,7 +132,8 @@ The full license texts roll at the end of the credits in the game and lie next t
 
 <small>
 
-- [ ] Graphics settings, first of all anti-aliasing
+- [x] Smooth edges with 4x anti-aliasing
+- [x] Graphics tuned for 60 FPS on every phone: the sky is computed only once, the 3D world adapts its resolution, and the game asks 90 Hz displays for 60 Hz
 - [x] New ship family: the FTR 500 with 3 skins for 1,000 coins each, after the first sketches of the FREETER
 - [x] Unity Recorder for the trailer, rules for the Project Auditor
 

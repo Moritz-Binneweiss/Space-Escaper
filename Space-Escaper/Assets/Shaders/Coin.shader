@@ -95,14 +95,15 @@ Shader "ANIMO/Coin"
                 half4  color      : COLOR;
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                float2 metal      : TEXCOORD0;
-                half3  side       : TEXCOORD1; // where on its side, how much light gets there
-                half3  mirror     : TEXCOORD2; // where it looks, seen from the camera: its place in the matcap
-                half3  normalWS   : TEXCOORD3;
-                half4  haze       : TEXCOORD4;
+                float4 positionCS       : SV_POSITION;
+                float2 metal            : TEXCOORD0;
+                centroid half3 side     : TEXCOORD1; // where on its side, how much light gets there
+                centroid half3 mirror   : TEXCOORD2; // where it looks, seen from the camera: its place in the matcap
+                centroid half3 normalWS : TEXCOORD3;
+                centroid half4 haze     : TEXCOORD4;
             };
 
             Varyings Vertex(Attributes input)

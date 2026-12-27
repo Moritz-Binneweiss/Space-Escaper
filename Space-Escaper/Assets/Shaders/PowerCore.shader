@@ -65,13 +65,14 @@ Shader "ANIMO/PowerCore"
                 float3 normalOS   : NORMAL;
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                float3 place      : TEXCOORD0;
-                float3 view       : TEXCOORD1; // to the camera
-                half3  normalWS   : TEXCOORD2;
-                half   breath     : TEXCOORD3;
+                float4 positionCS       : SV_POSITION;
+                float3 place            : TEXCOORD0;
+                float3 view             : TEXCOORD1; // to the camera
+                centroid half3 normalWS : TEXCOORD2;
+                half   breath           : TEXCOORD3;
             };
 
             Varyings Vertex(Attributes input)
@@ -93,6 +94,7 @@ Shader "ANIMO/PowerCore"
 
                 // The flat side of the triangle, always turned to the camera (see Asteroid.shader).
                 half3 flat   = normalize(cross(ddx(input.view), ddy(input.view)));
+                flat         = IsFinite(dot(flat, flat)) ? flat : normal;
                 flat        *= dot(flat, view) < 0.0 ? -1.0 : 1.0;
                 half  facing = lerp(saturate(dot(normal, view)), saturate(dot(flat, view)), _Facets);
 

@@ -105,16 +105,17 @@ Shader "ANIMO/Spaceport"
                 half4  color      : COLOR;
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                float3 view       : TEXCOORD0; // to the camera
-                half3  normalWS   : TEXCOORD1;
-                float2 place      : TEXCOORD2; // where on the metal
-                half4  light      : TEXCOORD3; // how open, light of the energy, broken edge or border of a lamp, sun
-                half3  paint      : TEXCOORD4;
-                half4  glow       : TEXCOORD5; // the color of the lamp, and how strong its pulses are
-                float  flow       : TEXCOORD6; // how many pulses are on the way to this point
+                float4 positionCS       : SV_POSITION;
+                float3 view             : TEXCOORD0; // to the camera
+                centroid half3 normalWS : TEXCOORD1;
+                float2 place            : TEXCOORD2; // where on the metal
+                centroid half4 light    : TEXCOORD3; // how open, energy, broken edge or border of a lamp, sun
+                centroid half3 paint    : TEXCOORD4;
+                centroid half4 glow     : TEXCOORD5; // the color of the lamp, and how strong its pulses are
+                centroid float flow     : TEXCOORD6; // how many pulses are on the way to this point
             };
 
             Varyings Vertex(Attributes input)

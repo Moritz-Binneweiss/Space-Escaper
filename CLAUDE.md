@@ -9,7 +9,7 @@ Arbeit passiert in unregelmäßigen Sessions.
 
 Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 
-- `Space-Escaper/Assets/Scripts/` - 80 Skripte, ~8200 Zeilen, alle im Namespace
+- `Space-Escaper/Assets/Scripts/` - 83 Skripte, ~8800 Zeilen, alle im Namespace
   `SpaceEscaper` (Stil siehe „Code-Stil“), in Ordnern nach Bereich (siehe
   „Ordnerstruktur“). Einstiegspunkte: `Game/GameManager.cs` (Spielzustand),
   `Game/RunScore.cs` (Score und Münzen eines Runs), `Ship/PlayerMotor.cs` und
@@ -237,7 +237,10 @@ ist klein importiert (Decompress on Load, höchstens 22050 Hz, Vorbis bis 0,6), 
 Abspielen, und die Musik wird gestreamt (siehe „Import-Einstellungen“ unter „Audio-System“).
 `SceneTests` prüft seitdem auch, dass beide Kameras den neuen Himmel zeigen und der Fog der Szene an ist (siehe „Himmel, Licht
 und Dunst“). Seit v1.7.1 hat jedes Schiff genau einen Skin-Button, in der Reihenfolge des Katalogs, in der Gruppe seiner
-Familie und mit seinem Bild.
+Familie und mit seinem Bild. Ebenso seit v1.7.1 hat jede Kamera ihr Bild vom Himmel (`SkyPicture`), und es gibt genau eine
+`AdaptiveResolution`. `FrameRateTests` prüft, welche Bildrate das Spiel auf welchem Display anstrebt und worum es Android
+bittet. `ResolutionControlTests` lässt simulierte Handys zeichnen, `RenderPipelineTests` prüft 4x und die volle Auflösung im
+URP-Asset (siehe „Die Auflösung regelt sich selbst“ unter „Render Pipeline: URP“).
 Ebenso seit v1.7.0 prüft `EffectTests`, dass kein sichtbares Material des Spiels und der Effekte von 2020 Soft
 Particles nutzt, solange die Kamera keine Tiefentextur macht, und dass Feuer und Staub von 2020 leuchten (siehe
 „Effekte von 2020“ unter „Render Pipeline: URP“). `ChunkTests` prüft, dass jede Münze ihren Staub hat und sich dreht,
@@ -336,7 +339,10 @@ Rand auf der Stelle. Das Schiff rollt jedes Mal genau einmal ganz herum, zur ric
 auch bei einem dritten Wischer. Zwei langsame und zwei zu verschiedenen Seiten rollen es nicht. Der Test läuft mit fester
 Bildrate, denn in einem langen Frame käme das Schiff mehr als halb herum. Ein dreiundzwanzigster
 (`TheShipFoldsItsLegsAsItTakesOff`) prüft die Beine: Im Hangar und auf dem Landeplatz sind sie draußen, beim Start
-fahren sie nach und nach ein, der Schatten der Füße ist sofort weg.
+fahren sie nach und nach ein, der Schatten der Füße ist sofort weg. Ein vierundzwanzigster
+(`TheSkyIsPaintedOnceAndLooksTheSame`, seit v1.7.1) vergleicht das Bild vom Himmel in Menü und Hangar Pixel für Pixel mit dem
+gerechneten und prüft, dass es beim Schwenk am Start fehlt, danach kommt und im Crash bleibt. Ein fünfundzwanzigster
+(`SlowPhonesDrawFewerPixelsIfThatHelps`) bremst die Frames: Die Auflösung sinkt, und hilft das nicht, kommt sie zurück.
 Ebenfalls seit v1.5.5 prüft `EasingTests` die Kurven der Bewegungen gegen Werte, die ein
 Browser für dieselben Kurven zeigt (unabhängig in Python mit exakten Brüchen gerechnet),
 `SwayEffectTests` das Pendeln des Wisch-Hinweises gegen die Keyframes des Mockups,
@@ -359,10 +365,10 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s). Mit dem Wechsel
-  in den Play Mode dauern die dreiundzwanzig PlayMode-Tests rund 80 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s, in v1.7.1 363 in rund 95 s). Mit dem Wechsel
+  in den Play Mode dauern die fünfundzwanzig PlayMode-Tests rund 90 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
   Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
-  Flamme, Beinen, Münzstaub, Neigung, Rolle, Kamera-Shake und Vibration. Meldet ein asynchroner
+  Flamme, Beinen, Münzstaub, Neigung, Rolle, Kamera-Shake, Vibration, Himmel und Auflösung. Meldet ein asynchroner
   PlayMode-Lauf 0/0, ist der alte Fehler des Test Frameworks zurück (siehe „Play Mode
   ohne Domain Reload“ unter „Unity-Besonderheiten“). Die CLI legt eine
   `TestResults.xml` neben den Spielstand, die darf weg. Ist die offene Szene
@@ -636,7 +642,9 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   Event ohne Zurücksetzen. Für die Beine fanden sie ein Schiff ohne Beine, eins ohne Schatten oder mit den Beinen im Rumpf, Beine, die
   niemand einzieht, die sofort weg sind, draußen bleiben, sich nicht bewegen oder nach unten fahren, und eine Flamme
   ohne Schweif. In v1.7.1 fand `SceneTests` eine neue Familie ohne Buttons und eine, deren Buttons am falschen Platz lagen,
-  `ShipCatalogTests` eine Familie ohne Schiffe und ein „FTR500“ ohne Leerzeichen.
+  `ShipCatalogTests` eine Familie ohne Schiffe und ein „FTR500“ ohne Leerzeichen. Für Bildrate, Auflösung und Himmel fanden
+  die Tests 33 eingebaute Fehler, darunter 45 FPS auf 90 Hz, eine Auflösung, die unten bleibt, obwohl das nichts bringt, oder
+  im Asset stehen bleibt, und ein Himmelsbild, das verschoben ist, schon beim Schwenk oder im Crash nicht mehr zu sehen ist.
 - Die Tests brauchen eigene Assemblies, siehe „Assembly Definitions“ unter
   „Unity-Besonderheiten“.
 
@@ -659,7 +667,7 @@ nur Ordner.
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
 | `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile, Build Profiles |
-| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
+| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, seit v1.7.1 `SkyPicture.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
 | `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe „UI“) |
@@ -688,10 +696,10 @@ nur Ordner.
   2026): `Achievements/` (Daten, Regeln und Zählen der Achievements, seit v1.5.3),
   `Audio/` (`AudioSystem`, `AudioBank`), `Colorways/` (Daten, Rollen und Wahl der
   Farbschemata, seit v1.5.4), `Languages/` (Sprachen und ihre Texte, seit v1.6.0), `Game/`
-  (Spielzustand, Score, Bildrate, Vibration,
+  (Spielzustand, Score, Bildrate, Auflösung, Vibration,
   Test-Panel), `Save/` (Spielstand), `Ship/` (das Schiff, seine Eingabe, seine Neigung, sein
   Wrack und die Schiffsdaten), `UI/` (die Screens und ihre Bausteine) und `World/` (Strecke,
-  Floating Origin, Drehen, Münze, Raumhafen, Hangar, Kamera). Ein neues Skript kommt in
+  Floating Origin, Drehen, Münze, Raumhafen, Hangar, Kamera, Himmel). Ein neues Skript kommt in
   den Ordner seines Bereichs, die Assembly `SpaceEscaper.asmdef` im Root gilt für alle
   Ordner darunter. Verschieben nur über Unity, siehe „Benennung von Dateien und
   Objekten“. Ordner, die zwischen `AssetDatabase.StartAssetEditing` und
@@ -736,7 +744,7 @@ behalten dadurch ihre Weltposition.
 
 | Root-Objekt | Inhalt |
 |---|---|
-| `Systems` | `GameManager`, `RunScore`, `AchievementTracker`, `Hangar`, `TileManager`, `FieldManager`, `SpinManager`, `FloatingOrigin`, `EventSystem`, `ColorwayManager`, `LanguageManager` |
+| `Systems` | `GameManager`, `RunScore`, `AchievementTracker`, `Hangar`, `TileManager`, `FieldManager`, `SpinManager`, `FloatingOrigin`, `EventSystem`, `ColorwayManager`, `LanguageManager`, `AdaptiveResolution` |
 | `AudioSystem` | bleibt im Root, `DontDestroyOnLoad` wirkt nur auf Root-Objekte |
 | `Playership` | bleibt im Root, eine leere Gruppe wie die anderen. Das Schiff selbst ist ihr Kind `Ship` (`CharacterController`, `PlayerMotor`, `PlayerShip`) und bewegt sich jeden Frame. Darin hält `Body` (`ShipTilt`, seit v1.7.0) Modell und Flamme, nur er neigt sich |
 | `Cameras` | `MainCamera`, `ShopCamera` |
@@ -1032,9 +1040,22 @@ behalten dadurch ihre Weltposition.
     erkennt man Hintergrund und Hindernis, ohne eigene Materialien.
   - **Licht:** Sonne `#FFFAF4` mit 1,05, ihre Richtung ist die alte. Umgebungslicht als Gradient (`#6C7C9C`, `#5C698C`,
     `#3F4565`), bis dahin kam es aus Unitys Standard-Himmel. `BendWorld` hat dazu einen schwachen hellen Rand (`_RimLight`).
-  - **Kosten:** Draw Calls wie vorher (im Editor gezählt). Pro Pixel rechnet der Himmel jetzt höchstens 192 Anweisungen und
-    drei Texturen, so viel nur am Planeten, sonst geschätzt gut die Hälfte. Das alte Bild war eine einzige Textur. Er
-    füllt oft den größten Teil des Bilds, auf dem Handy ist das noch nicht gemessen.
+  - **Nur einmal gerechnet** (seit v1.7.1, Moritz, 27.12.2026: „Ja hört sich gut an. Mache das“): Pro Pixel kostet der
+    Himmel 109 Anweisungen, an Sternen und Planet bis zu 72 mehr, und im Run sind im Mittel 83 % der Pixel Himmel. Nach dem
+    Schwenk am Start steht die Kamera aber fast still. `SkyPicture` an beiden Kameras malt ihn deshalb in ein Bild und zeigt
+    danach nur noch das (`ANIMO/SkyPicture`, eine Textur). Was das spart, steht unter „Render Pipeline: URP“.
+    - **Das Bild** zeigt die Richtung, in der die Kamera zur Ruhe kommt (`CameraMotor.RestingRotation`), in der vollen
+      Auflösung des Bildschirms und an jedem Rand 4 % weiter, so reicht es auch im Kamera-Shake. Es entsteht in 16 Streifen,
+      einer pro Frame, und belegt bei 1080 × 2400 12,6 MiB. Es gibt immer nur eins.
+    - **Schaut die Kamera weiter weg,** also in den ersten 4 s eines Runs, rechnet sie den Himmel wie bisher.
+    - **Neu gemalt** wird, wenn sich Ruhelage, Sichtfeld, Auflösung, Fog-Farbe oder Sonne ändern und wenn die App aus dem
+      Hintergrund kommt, im Editor auch nach jeder Änderung am Material. Liest `Sky.shader` noch etwas anderes, gehört es in
+      `SkyPicture.View`.
+    - **Eigene Werte im Shader** (`_PicturePixel`, `_PictureSun`): URP schreibt seine globalen (`_ScreenParams`,
+      `_MainLightPosition`) nur, wenn es glaubt, sie hätten sich geändert. Überschriebe das Bild sie, bliebe das für die ganze
+      Welt stehen.
+    - **Verglichen** im selben Frame (`sky_compare.cs`): in Ruhe höchstens 3 von 255 Stufen anders, das ist die Körnung.
+      Solange sich die Kamera noch leicht dreht, weichen 0,2 % der Pixel ab, alles Sterne, auch vergrößert kaum zu sehen.
   - **Der von 2020** (`Background.mat`, `Textures/Skybox/Background.png`) bleibt für den Classic Mode (v1.9.1).
   - **Bilder und Skripte** liegen in `Space-Escaper/Recordings/Sky/`, den Ordner ignoriert Git.
 - **Hangar und Plattform** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „So wie du gemacht hast
@@ -1112,7 +1133,8 @@ behalten dadurch ihre Weltposition.
     Hangar (`Environment/ShopShips`) steht seitdem so, dass sie die Plattform berühren: von der Kamera aus an derselben Stelle wie
     vorher, nur weiter weg und 1,26-mal so groß. Er ist um 1,5° gekippt und 0,17 zu hoch, denn Schiffe krümmen sich mit der
     Welt, der Hangar nicht.
-  - **Linien schmaler als 0,018** zerfallen im Run in Striche, das Spiel hat keine Kantenglättung.
+  - **Linien schmaler als 0,018** zerfielen im Run in Striche. Seit v1.7.1 hält die Kantenglättung sie zusammen, dünner sollten
+    sie trotzdem nicht werden: Ein schwaches Handy zeichnet die Welt nur mit 70 % der Auflösung.
   - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 3 Draw Calls und 5.200 Dreiecke mehr, samt Leiste. Pro Pixel 99
     statt 40 Anweisungen und zwei Texturen statt einer, das Schiff füllt aber nur wenige Prozent des Bilds. Auf dem Handy ist noch
     nichts gemessen.
@@ -1463,17 +1485,19 @@ bei 8.
   den Schalter „Classic Mode“ und den Knopf eines Schalters, seit v1.6.0 für die Buttons der Sprachen und
   ihre Platten, seit v1.7.0 für den Wisch-Hinweis, `GameMenuScreen.ResetStaticState`, `PlayerMotor.ChangeLane`, den
   Regler der Effekte, `AudioSystem.NewSounds` und `EffectPlayed`, `EngineFlame.Fire`, den Schalter der Vibration,
-  `Vibration.Vibrated` und die Beine samt Schatten (`LandingGear`). Seit v1.5.1 öffnet sie auch den
+  `Vibration.Vibrated` und die Beine samt Schatten (`LandingGear`), seit v1.7.1 für `SkyPicture.IsShown` und
+  `AdaptiveResolution.Scale`. Seit v1.5.1 öffnet sie auch den
   EditMode-Tests `internal`, für `SafeArea.Fit`, seit v1.5.3 für `DeathMenuScreen.ShowUnlocked` und
   `GameMenuScreen.ShowAchievement`, seit v1.5.5 für `Easing.CubicBezier`, `SwayEffect.GetOffset`,
   `ScreenManager.GetAlphaBelow` und `DragThreshold.GetPixels`, seit v1.6.0 für `LanguageManager.Show` und `Reload`,
-  seit v1.7.0 für `EngineFlame.Fire` und `Streak`, und `SceneTests` liest dort das
+  seit v1.7.0 für `EngineFlame.Fire` und `Streak`, seit v1.7.1 für `FrameRate.GetTarget` und `GetWish`, und `SceneTests` liest dort das
   Sheet der Pause (`ScreenManager.PauseSheet`). Test-Assemblies kommen an
   `Assembly-CSharp` nicht heran. Neue Skripte in `Scripts/` landen von selbst in
   `SpaceEscaper`. **Nutzt ein Skript ein weiteres Paket**, gehört dessen Assembly in
   die References der `SpaceEscaper.asmdef`, sonst findet der Compiler es nicht.
   Derzeit stehen dort `Unity.InputSystem`, `Unity.RenderPipelines.Core.Runtime` (für
-  `TestPanel`), `Unity.TextMeshPro` (seit v1.5.1, für die Texte der Screens) und
+  `TestPanel`), `Unity.RenderPipelines.Universal.Runtime` (seit v1.7.1, für
+  `AdaptiveResolution`), `Unity.TextMeshPro` (seit v1.5.1, für die Texte der Screens) und
   `UnityEngine.UI`. Szene
   und Prefabs finden ihre Skripte über deren GUID, der Umzug
   hat nichts gebrochen (geprüft: kein fehlendes Skript, alle 34 OnClick-Aufrufe
@@ -1607,13 +1631,20 @@ bei 8.
   Schriftgröße 10 matschig. Größer heißt trotzdem Schriftgröße und Rect-Größe,
   Skalierung 1 lassen, sonst passen Rechteck und sichtbarer Text nicht zusammen.
 - **Bildrate: 60 FPS** seit v1.4.5. `FrameRate.cs` setzt
-  `Application.targetFrameRate = 60` einmal beim Start, vor der ersten Szene
+  `Application.targetFrameRate` einmal beim Start, vor der ersten Szene
   (`RuntimeInitializeOnLoadMethod`). Ohne Ziel rendert Android fest mit 30 FPS,
-  vSync ignoriert es dort. Passt 60 nicht glatt in die Bildwiederholrate des
-  Displays, rundet Unity laut Doku ab, auf die nächste Rate, die glatt hineinpasst:
-  90 Hz ergibt 45 FPS, 144 Hz 48 FPS. Gemessen ist bisher nur ein Display mit 60 und
-  120 Hz, da passt 60 glatt (siehe „Messen auf dem Handy“). „Optimized Frame Pacing“
-  bleibt aus, siehe dort. Im Editor gilt das Ziel nur fürs Game-Fenster.
+  vSync ignoriert es dort. „Optimized Frame Pacing“ bleibt aus, siehe „Messen auf dem
+  Handy“. Im Editor gilt das Ziel nur fürs Game-Fenster.
+  - **Displays mit 90 oder 144 Hz** (seit v1.7.1): Passt das Ziel nicht glatt in die
+    Bildwiederholrate, rundet Unity laut Doku ab, aus 60 würden bei 90 Hz 45 FPS. Im
+    Unity-Forum melden das mehrere. Kann ein Display so eine Rate, bittet das Spiel
+    Android deshalb um 60 Hz (`preferredRefreshRate` am Fenster, vor Android 14 muss es
+    genau eine Rate des Displays sein) und strebt selbst 90 an: Das ergibt 60 bei 60 und
+    120 Hz, 90 bei 90 und 72 bei 144, also nie weniger als 60, auch wenn Android den Wunsch
+    nicht erfüllt. Handys mit nur 60 und 120 Hz bleiben bei 60 und bitten um nichts.
+  - **Geprüft** sind die Regeln (`FrameRateTests`) und die Java-Aufrufe gegen das
+    Android-SDK. Auf einem Handy mit 90 Hz ist es noch nie gelaufen.
+    `Screen.SetResolution` ändert die Bildwiederholrate laut Doku nur unter Windows.
 - **Garbage Collection inkrementell** seit v1.4.12 (Player Settings > Other
   Settings > „Use incremental GC“, Unitys Standard für neue Projekte, hier war es
   aus). Der GC räumt dann in kleinen Schritten über mehrere Frames auf, statt das
@@ -2129,6 +2160,7 @@ hinter dem Todesbildschirm weiter, bis ein Revive ihn zurücksetzte.
 | `PlayerShip` | `RunStarted` | Flamme an |
 | | `ShipCrashed`, `ShipRevived` | Modell und Flamme aus und wieder an |
 | `CameraMotor` | `ShipCrashed` | wackelt 0,5 s (seit v1.7.0, siehe „Kamera-Shake beim Crash“ unter „Unity-Besonderheiten“) |
+| `AdaptiveResolution` | `ShipCrashed` | zählt 1,5 s lang keine Frames (seit v1.7.1, siehe „Die Auflösung regelt sich selbst“ unter „Render Pipeline: URP“) |
 | `Spaceport` | `RunStarted` | schaltet sich 3 s später aus |
 | `Hangar` | `HangarOpened`, `HangarClosed` | Hangar mit Hangar-Kamera oder Hauptkamera (bis v1.4.13 `CameraSwitch`, das Gebäude schaltete der `GameManager`) |
 | `TileManager` | `ShipRevived` | neue Abschnitte, nur mit `m_respawnsOnRevive` (die Strecke) |
@@ -3285,6 +3317,24 @@ dazu, siehe „Texturen“.
 - **Mehr Stufen erst mit Grund,** etwa wenn nach dem Remaster schwache Handys ruckeln:
   dann je Stufe ein eigenes URP-Asset, und das Spiel wählt die Stufe beim Start nach
   dem Gerät. Ein Grafikmenü im Spiel ist nicht geplant (Entscheidung Oktober 2026).
+- **Ziel** (Moritz, 27.12.2026): „min 60FPS performance auf jedem gerät“. Was man kaum sieht, darf dafür
+  wegbleiben. Statt „Low/Mid/High“ gibt es deshalb ein Optimum für alle.
+
+**Die Auflösung regelt sich selbst** (seit v1.7.1): Schafft ein Handy keine 60 FPS, zeichnet es die 3D-Welt mit 90, 80 oder
+70 % der Auflösung (`renderScale` im URP-Asset). Die UI bleibt immer scharf.
+
+- **Die Regeln** stehen in der einfachen Klasse `ResolutionControl`. Es zählt der Schnitt jeder halben Sekunde ohne ihren
+  längsten Frame. Liegt er zweimal hintereinander unter 57 FPS oder einmal unter 45, geht es herunter, gleich auf die Stufe,
+  die danach reichen müsste. Spart das keine 10 %, bremst der Prozessor, dann geht es wieder hoch. Nach 5 s ohne Ruckeln
+  versucht sie eine Stufe mehr. Jede Wartezeit verdoppelt sich, bis 5 Minuten, so wechselt das Bild nicht ständig.
+- **`AdaptiveResolution`** unter `Systems` gibt ihr die Frames, außer denen in der ersten Sekunde einer Szene und 1,5 s nach
+  einem Crash. Was das Handy schafft, bleibt über das Neuladen der Szene bekannt. Im Editor ist sie aus: Er ruckelt aus
+  eigenen Gründen, und das Asset behielte den Wert nach dem Play Mode. Beim Laden der Szene stellt sie ihn dort auf 1, ein
+  Skript, das ihn ändern will, tut das danach.
+- **Simuliert** an 28 Handys mit je 6,6 Minuten Spiel, auf einem echten noch nicht gemessen: Reicht der Grafikchip bei voller
+  Auflösung nur für 28 FPS, werden es im Mittel 52, einem noch viel langsameren hilft es nicht immer. Bremst der Prozessor,
+  bleibt die volle Auflösung.
+- Unitys Dynamic Resolution ginge auf Android nur mit Vulkan.
 
 **HDR ist aus** (seit v1.4.12, `m_SupportsHDR` im URP-Asset, das die
 Qualitätsstufe nutzt). Ohne Post-Processing brauchte nichts den größeren
@@ -3314,6 +3364,35 @@ Asset, seit v1.5.0 im Repo: Builds lassen die Shader-Varianten für Schatten und
 zusätzliche Lichter jetzt weg (siehe unten). Kommen im Remaster (v1.7.0) Schatten
 oder weitere Lichter dazu, beides hier wieder einschalten, sonst bleiben sie
 unsichtbar.
+
+**Kantenglättung: MSAA 4x** (seit v1.7.1, `m_MSAA: 4` im URP-Asset und dieselbe Zahl in der Qualitätsstufe, sonst stellt Unity
+beim Start um). Dabei färbt ein Dreieck auch Pixel, deren Mitte neben ihm liegt. Was es von seinen Ecken bekommt (Licht, Lack, Dunst,
+Normalen), läuft dort über die Ecken hinaus, und an den Kanten stehen zu helle und zu dunkle Punkte. Mit HDR und Bloom
+wurden daraus weiße Lichtbälle an den Asteroiden.
+
+- **`centroid`** hält solche Werte im Dreieck, ein neuer Shader braucht es auch. Ohne bleiben die Position, aus der ein
+  Shader Ableitungen rechnet, und der Platz im Rauschen. `BendWorld` hat es noch nicht, den nutzen nur die Modelle von
+  2020 (Classic Mode, v1.9.1).
+- **Facetten aus Ableitungen** (`Asteroid`, `ExplosionFire`, `PowerCore`) haben genau von der Seite gesehen keine
+  Richtung, heraus kommt NaN. Das fängt `IsFinite` ab. Ein Vergleich wie `dot(n, n) > 0.5` reicht dafür nicht, den darf
+  der Compiler umdrehen.
+- **Gezählt** an 102 Momenten mit Fließkommawerten, mit 2x und 4x zusammen: vorher 188 Pixel NaN und rund 30 pro Bild
+  unter null, nachher keiner. Ohne Kantenglättung blieb das Bild gleich, alte und neue Shader im selben Moment verglichen.
+- **Bloom** bringt fast nichts, der Schein ist überall schon gezeichnet (verglichen in Menü, Hangar, Run und Explosion).
+- **Was das Handy pro Bild rechnet,** gezählt an 19 Momenten als Pixel mal Anweisungen ihres Shaders, v1.7.0 ist 100:
+
+  | | Run, erste 4 s | Run danach | Tunnel | Hangar | Menü | Explosion |
+  |---|---|---|---|---|---|---|
+  | nur das Bild vom Himmel | 100 | 32 | 100 | 82 | 61 | 69 |
+  | dazu 4x, so ist es jetzt | 110 | 43 | 104 | 95 | 76 | 79 |
+  | auf einem schwachen Handy (70 %) | 58 | 25 | 53 | 52 | 43 | 44 |
+
+  4x allein kostet 4 bis 15 % mehr. Meta misst auf der Quest (Adreno) damit rund 10 bis 15 % mehr GPU-Zeit, das passt.
+- **Am teuersten** ist kurz die Explosion (gut fünfmal so viel wie der Run), dann Hangar, Tunnel und Menü (2 bis 3-mal).
+- **So wird gezählt:** `cost.cs` gibt jedem Shader eine Kopie, die ihre Pixel in einen Puffer zählt. In seinen eigenen
+  Durchgängen lässt URP das nicht zu, das Skript zeichnet die Szene deshalb selbst (im Run auf 0,00 % der Pixel gleich).
+- Bilder, Film und Skripte liegen in `Space-Escaper/Recordings/Graphics/`, den Ordner ignoriert Git, die Schritte stehen
+  dort in `Scripts/Anleitung.md`.
 
 **Bilder vorher und nachher** nimmt im Play Mode `unity command capture game_view` auf
 (`--source screen` ist der Standard), über den Bildschirm wie auf dem Handy. Die Aufnahme rendert
@@ -3345,7 +3424,7 @@ Münze, Münzstaub, Explosion, Flammen, Asteroiden, Hangar, Raumhafen und Schiff
 3 auf `ANIMO/EngineFlame`, je 2 auf `ANIMO/ExplosionWreck`, `ANIMO/Coin`, `ANIMO/SoftShadow` und `ANIMO/Spaceport`, je 1 auf
 `ANIMO/ExplosionFire`, `ANIMO/Dust`, `ANIMO/CoinGlow`, `ANIMO/Hangar`, `ANIMO/PowerCore`, `ANIMO/PowerGlow` und
 `ANIMO/Ship`), 4 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
-jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
+jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel, das Material für sein Bild entsteht erst zur Laufzeit), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
 `Materials/Skybox/Background.mat`).
 
 **Always Included Shaders** (Project Settings > Graphics) kommen in jeden Build, auch
@@ -3552,9 +3631,9 @@ Messbuild gemessen:
 | Frame Timing Stats | an | brauchen der Rendering Debugger („Display Stats“) und die Messung, vor v2.0 entscheiden |
 
 - Frame Pacing, Multithreaded Rendering und Vulkan kommen mit den Tests auf mehr Handys
-  vor v2.0 wieder auf den Tisch, am ehesten zusammen. Für Displays mit 90 Hz spricht
-  eher etwas für Frame Pacing: Laut einem Unity-Mitarbeiter (2021) schaltet es
-  Displays, die das können, auf 60 Hz um. Multithreaded Rendering war für Android
+  vor v2.0 wieder auf den Tisch, am ehesten zusammen. Auf Displays mit 90 Hz braucht es
+  Frame Pacing nicht, dort bittet das Spiel seit v1.7.1 selbst um 60 Hz (siehe
+  „Bildrate“). Multithreaded Rendering war für Android
   schon im ersten Stand des Repos aus (`mobileMTRendering` nennt nur iPhone und tvOS),
   Unity hat es in neuen Projekten an.
 - **„Run In Background“** steht in den Player Settings für alle Plattformen, auch für

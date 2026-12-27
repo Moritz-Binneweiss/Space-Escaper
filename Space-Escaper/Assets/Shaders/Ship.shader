@@ -99,15 +99,16 @@ Shader "ANIMO/Ship"
                 half4  color      : COLOR;
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                float3 view       : TEXCOORD0; // to the camera
-                half3  normalWS   : TEXCOORD1;
-                float2 place      : TEXCOORD2; // where on the metal
-                half4  light      : TEXCOORD3; // daylight, light of the engine, broken edge, shine
-                half3  paint      : TEXCOORD4;
-                half3  glow       : TEXCOORD5;
+                float4 positionCS       : SV_POSITION;
+                float3 view             : TEXCOORD0; // to the camera
+                centroid half3 normalWS : TEXCOORD1;
+                float2 place            : TEXCOORD2; // where on the metal
+                centroid half4 light    : TEXCOORD3; // daylight, light of the engine, broken edge, shine
+                centroid half3 paint    : TEXCOORD4;
+                centroid half3 glow     : TEXCOORD5;
             };
 
             Varyings Vertex(Attributes input)

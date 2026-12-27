@@ -276,8 +276,16 @@ namespace SpaceEscaper.Tests
             Assert.That(GetComponentsInScene<FloatingOrigin>(), Has.Count.EqualTo(1));
         }
 
-        // The glow of the sky and the haze on the world are the fog of the scene. Without it the sky ahead is black, and the
-        // rocks beside the track look like obstacles.
+        // Without it a phone that is too slow stays too slow, and nothing shows in the editor.
+        [Test]
+        public void SceneHasOneAdaptiveResolution()
+        {
+            Assert.That(GetComponentsInScene<AdaptiveResolution>(), Has.Count.EqualTo(1));
+        }
+
+        // The glow of the sky and the haze on the world are the fog of the scene. Without it the sky ahead is black,
+        // and the rocks beside the track look like obstacles. Without its picture the sky costs more than the rest of
+        // the world.
         [Test]
         public void EveryCameraShowsTheSkyThatTheWorldSinksInto()
         {
@@ -286,6 +294,7 @@ namespace SpaceEscaper.Tests
                 Skybox skybox = camera.GetComponent<Skybox>();
                 Assert.That(skybox, Is.Not.Null, camera.name);
                 Assert.That(skybox.material.shader.name, Is.EqualTo("ANIMO/Sky"), camera.name);
+                Assert.That(camera.GetComponent<SkyPicture>(), Is.Not.Null, camera.name);
             }
 
             Scene activeScene = SceneManager.GetActiveScene();

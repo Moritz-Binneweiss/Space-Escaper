@@ -102,14 +102,15 @@ Shader "ANIMO/ExplosionWreck"
                 float4 flight     : TEXCOORD1; // velocity, random number
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                float3 positionWS : TEXCOORD0;
-                half3  normalWS   : TEXCOORD1;
-                half4  color      : TEXCOORD2;
-                float3 place      : TEXCOORD3; // where on the metal, how much of it is paint
-                half4  outwards   : TEXCOORD4; // away from the fire, heat
+                float4 positionCS       : SV_POSITION;
+                float3 positionWS       : TEXCOORD0;
+                centroid half3 normalWS : TEXCOORD1;
+                centroid half4 color    : TEXCOORD2;
+                float3 place            : TEXCOORD3; // where on the metal, how much of it is paint
+                centroid half4 outwards : TEXCOORD4; // away from the fire, heat
             };
 
             Varyings Vertex(Attributes input)

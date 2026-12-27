@@ -35,6 +35,19 @@ namespace SpaceEscaper
         private Quaternion m_steadyRotation;
         private float m_shakeTime = k_ShakeDuration;
 
+        /// <summary>
+        /// Where the view comes to rest: behind the ship once it flies, before that where the scene puts it.
+        /// </summary>
+        public Quaternion RestingRotation
+        {
+            get
+            {
+                GameState state = GameManager.Instance.State;
+                bool isWaiting = state == GameState.Menu || state == GameState.Hangar;
+                return isWaiting ? m_steadyRotation : Quaternion.Euler(m_rotation);
+            }
+        }
+
         private void Awake()
         {
             m_ship = m_target.GetComponent<PlayerMotor>();

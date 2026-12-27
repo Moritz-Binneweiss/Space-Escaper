@@ -98,14 +98,15 @@ Shader "ANIMO/EngineFlame"
                 float2 uv         : TEXCOORD0;
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
                 float4 positionCS          : SV_POSITION;
                 float2 flow                : TEXCOORD0;
-                half2  place               : TEXCOORD1; // along the flame, on the glow its corners
-                half3  normalWS            : TEXCOORD2;
-                half3  viewWS              : TEXCOORD3;
-                half4  color               : TEXCOORD4; // the share of the flame in a, the rest is glow
+                centroid half2 place       : TEXCOORD1; // along the flame, on the glow its corners
+                centroid half3 normalWS    : TEXCOORD2;
+                centroid half3 viewWS      : TEXCOORD3;
+                centroid half4 color       : TEXCOORD4; // the share of the flame in a, the rest is glow
                 nointerpolation half facet : TEXCOORD5;
             };
 

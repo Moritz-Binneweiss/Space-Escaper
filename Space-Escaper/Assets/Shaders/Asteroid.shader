@@ -93,15 +93,17 @@ Shader "ANIMO/Asteroid"
                 half4  color      : COLOR;
             };
 
+            // With anti-aliasing a triangle also colors pixels whose middle lies beside it. centroid keeps a value
+            // inside the triangle there. Otherwise it runs past the corners, and edges get too bright or dark dots.
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                float3 fromCamera : TEXCOORD0; // the position, small numbers even at the end of the world
-                half3  normalWS   : TEXCOORD1;
-                float2 place      : TEXCOORD2; // where on the rock
-                half3  rock       : TEXCOORD3; // light, dark, worn
+                float4 positionCS         : SV_POSITION;
+                float3 fromCamera         : TEXCOORD0; // the position, small numbers even at the end of the world
+                centroid half3 normalWS   : TEXCOORD1;
+                float2 place              : TEXCOORD2; // where on the rock
+                centroid half3 rock       : TEXCOORD3; // light, dark, worn
                 nointerpolation half tone : TEXCOORD4;
-                half4  haze       : TEXCOORD5;
+                centroid half4 haze       : TEXCOORD5;
             };
 
             Varyings Vertex(Attributes input)
@@ -134,6 +136,7 @@ Shader "ANIMO/Asteroid"
                 // to the camera. Far away the facets are only a few pixels large and would flicker, there the smooth
                 // rock stays.
                 half3  view       = SafeNormalize(-input.fromCamera);
+                half3  smoothRock = normalize(input.normalWS);
                 float3 across     = ddx(input.fromCamera);
                 float3 up         = ddy(input.fromCamera);
                 float  pixel      = length(across);
@@ -142,7 +145,7 @@ Shader "ANIMO/Asteroid"
                 half   near       = saturate(1.4 - 9.0 * pixel);
                 half3  flatNormal = normalize(cross(up, across));
                 flatNormal        = dot(flatNormal, view) < 0.0 ? -flatNormal : flatNormal;
-                half3  normal     = normalize(lerp(normalize(input.normalWS), flatNormal, _Facets * near));
+                half3  normal     = normalize(lerp(smoothRock, flatNormal, _Facets * near));
 
                 // Bumps out of the noise: how fast the height changes along the surface tilts the normal.
                 float  height = (noise.r + 0.35 * fine.r) * _Bumps / pixel;
@@ -151,6 +154,9 @@ Shader "ANIMO/Asteroid"
                 half   area   = dot(across, sideX);
                 half3  slope  = sign(area) * (ddx(height) * sideX + ddy(height) * sideY);
                 normal        = normalize(abs(area) * normal - slope);
+
+                // Seen exactly from the side a facet has no direction, and all this is not a number.
+                normal        = IsFinite(dot(normal, normal)) ? normal : smoothRock;
 
                 // Darker rock on the floor of the dents, with a crumbly border, lighter patches elsewhere, worn edges.
                 half  clouds = noise.a + 0.35 * (fine.a - 0.56);
