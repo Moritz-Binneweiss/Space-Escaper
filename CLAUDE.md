@@ -51,7 +51,7 @@ Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 - Keine destruktiven Git-/Dateioperationen ohne ausdrückliche Aufforderung.
 - **Tests auf dem Handy** ausführlich erst kurz vor v2.0 (Entscheidung Oktober 2026).
   Bis dahin reichen Tests im Editor und kurze Stichproben auf dem Handy. Test-APKs
-  nur bauen, wenn danach gefragt wird. Die letzte Stichprobe war v1.5.0, v1.5.1 bis v1.7.0
+  nur bauen, wenn danach gefragt wird. Die letzte Stichprobe war v1.5.0, v1.5.1 bis v1.7.1
   sind nur im Editor geprüft (Moritz, 24.12.2026: „erstmal nicht“).
 
 ## Code-Stil
@@ -367,7 +367,7 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s, in v1.7.1 363 in rund 95 s). Mit dem Wechsel
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s, in v1.7.1 365 in rund 95 s). Mit dem Wechsel
   in den Play Mode dauern die siebenundzwanzig PlayMode-Tests rund 100 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
   Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
   Flamme, Beinen, Münzstaub, Neigung, Rolle, Kamera-Shake, Vibration, Himmel und Auflösung. Meldet ein asynchroner

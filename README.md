@@ -18,7 +18,7 @@ a re-release.
 >
 > This project is still actively being developed and may change frequently.
 
-**Version:** 1.7.0 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
+**Version:** 1.7.1 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
 
 ---
 
@@ -128,19 +128,15 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] 2 collectible plants
 - [ ] The four achievements of the collectibles, and Space Achiever with them
 
-#### **v1.7.1** | Graphics _(------- --, 2027)_
+### **v1.7.1** | Graphics _(December 27, 2026)_
 
-<small>
-
-- [x] Smooth edges with 4x anti-aliasing
-- [x] Graphics tuned for 60 FPS on every phone: the sky is computed only once, the 3D world adapts its resolution, and the game asks 90 Hz displays for 60 Hz
-- [x] New ship family: the FTR 500 with 3 skins for 1,000 coins each, after the first sketches of the FREETER
-- [x] Unity Recorder for the trailer, rules for the Project Auditor
-- [x] The ship stays in view on quick changes over two lanes, also on narrow phones
-- [x] The platform in the hangar no longer slides through two crates on tablets and 16:9 phones
-- [x] The screen stays on while the credits roll
-
-</small>
+- ✨ Smooth edges with 4x anti-aliasing
+- ⚡ Graphics tuned for 60 FPS on every phone: the sky is computed only once, the 3D world adapts its resolution, and the game asks 90 Hz displays for 60 Hz
+- 🚀 New ship family: the FTR 500 with 3 skins for 1,000 coins each, after the first sketches of the FREETER
+- 🎥 The ship stays in view on quick changes over two lanes, also on narrow phones
+- 🛰️ The platform in the hangar no longer slides through two crates on tablets and 16:9 phones
+- 📱 The screen stays on while the credits roll
+- 🛠️ Unity Recorder for the trailer, rules for the Project Auditor
 
 ### **v1.7.0** | Art, Visuals & Sound _(December 26, 2026)_
 
