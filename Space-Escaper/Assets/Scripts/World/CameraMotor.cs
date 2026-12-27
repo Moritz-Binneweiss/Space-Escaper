@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace SpaceEscaper
@@ -10,6 +11,10 @@ namespace SpaceEscaper
         // How quickly the camera closes in on its place, per second. At 1 it has
         // settled behind the ship about 3 s after the run starts.
         private const float k_FollowSharpness = 1f;
+
+        // What the view keeps free for the ship between its middle and its edge, in units: half of the widest one, the
+        // way it leans and turns, and some air.
+        private const float k_SpaceForShip = 2.2f;
 
         // The shake is over before the death screen comes. The view sways up and down this many times per second, and a
         // little slower to the sides and around its own axis, so the three never fall into step.
@@ -30,14 +35,35 @@ namespace SpaceEscaper
         [SerializeField] private float m_crashShake = 1.2f;
 
         private PlayerMotor m_ship;
+        private Camera m_camera;
+
+        // A point that follows the ship to the side as calmly as the camera, and how much further than that the camera
+        // goes, so the ship stays in view.
+        private float m_followingX;
+        private float m_sideStep;
 
         // Where the camera turns without the shake.
         private Quaternion m_steadyRotation;
         private float m_shakeTime = k_ShakeDuration;
 
+        /// <summary>
+        /// Where the view comes to rest: behind the ship once it flies, before that where the scene puts it.
+        /// </summary>
+        public Quaternion RestingRotation
+        {
+            get
+            {
+                GameState state = GameManager.Instance.State;
+                bool isWaiting = state == GameState.Menu || state == GameState.Hangar;
+                return isWaiting ? m_steadyRotation : Quaternion.Euler(m_rotation);
+            }
+        }
+
         private void Awake()
         {
             m_ship = m_target.GetComponent<PlayerMotor>();
+            m_camera = GetComponent<Camera>();
+            m_followingX = m_target.position.x;
             m_steadyRotation = transform.rotation;
         }
 
@@ -109,9 +135,30 @@ namespace SpaceEscaper
 
         private void MoveTowards(Vector3 desiredPosition, float blend)
         {
-            transform.position = Vector3.Lerp(transform.position, desiredPosition, blend);
+            Vector3 calmPosition = transform.position - Vector3.right * m_sideStep;
+            m_sideStep = GetSideStep(blend);
+            transform.position = Vector3.Lerp(calmPosition, desiredPosition, blend) + Vector3.right * m_sideStep;
             m_steadyRotation = Quaternion.Lerp(m_steadyRotation, Quaternion.Euler(m_rotation), blend);
             transform.rotation = m_steadyRotation * GetShake();
+        }
+
+        // Followed calmly, a quick change over two lanes would carry the ship past the edge of a narrow view. The
+        // further it gets ahead to the side, the more of its way the camera goes along, so it stays within the room.
+        private float GetSideStep(float blend)
+        {
+            float shipX = m_target.position.x;
+            m_followingX = Mathf.Lerp(m_followingX, shipX, blend);
+            float ahead = shipX - m_followingX;
+            float room = GetRoomBesideShip();
+            return ahead - room * (float)Math.Tanh(ahead / room);
+        }
+
+        // Half as wide as the view is where the ship flies, without the ship itself.
+        private float GetRoomBesideShip()
+        {
+            float distance = Vector3.Dot(-m_offset, Quaternion.Euler(m_rotation) * Vector3.forward);
+            float halfHeight = distance * Mathf.Tan(0.5f * m_camera.fieldOfView * Mathf.Deg2Rad);
+            return Mathf.Max(1f, halfHeight * m_camera.aspect - k_SpaceForShip);
         }
 
         // The blast kicks the view up, then it sways and dies away. Only the view turns: the world bends around the

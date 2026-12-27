@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f2f5664d3015ec48af69f3bd8cc0718, type: 3}
+  m_Name: Ftr500Skin3
+  m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.ShipData
+  m_id: Ftr500Skin3
+  m_family: 3
+  m_price: 1000
+  m_model: {fileID: 3298615907494148669, guid: d25a1f5c2010e33428466d78408fcc22, type: 3}
+  m_hangarScale: {x: 1, y: 1, z: 1}
+  m_engineFlame: {fileID: 7226528671138560710, guid: e88f3b2a41522c743af37989024f5957, type: 3}
+  m_hullColor: {r: 0.28235295, g: 0.32941177, b: 0.3764706, a: 1}
+  m_stripeColor: {r: 0.2509804, g: 0.7490196, b: 1, a: 1}
+  m_tornWing: {fileID: 6907544159871126871, guid: 38a079fa6cccfb84c9f63865024bdb04, type: 3}

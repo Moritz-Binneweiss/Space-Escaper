@@ -140,7 +140,7 @@ namespace SpaceEscaper
         {
             m_shownShip = ship;
             m_hangar.ShowShip(ship);
-            m_familyNameText.SetText(ship.Family.ToString().ToUpperInvariant());
+            m_familyNameText.SetText(ship.Family.GetDisplayName());
             ShowSelectOrBuy(ship);
             ShowShipButtons();
         }

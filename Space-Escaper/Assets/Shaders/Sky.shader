@@ -1,5 +1,6 @@
 // Space around the game: a deep blue glow where the track vanishes, faint clouds, stars and a planet. For the Skybox of
 // the cameras. The color of the glow is the fog color of the scene, see Space.hlsl.
+// It takes over a hundred instructions per pixel, so SkyPicture.cs paints it only once wherever the camera rests.
 // The noise has billows in r, scratches in b and slow clouds in a.
 Shader "ANIMO/Sky"
 {
@@ -69,6 +70,11 @@ Shader "ANIMO/Sky"
                 half   _PlanetHaze;
             CBUFFER_END
 
+            // Only set while SkyPicture.cs paints, where the values of a camera are missing: how large a pixel is on the
+            // flat pictures below, and where the sun is. Both are 0 when a camera draws the sky.
+            float  _PicturePixel;
+            float3 _PictureSun;
+
             // Stars and clouds lie on two flat pictures: one as the camera sees it in the run, one as in the main menu.
             // So they are round and spread evenly in both.
             static const float3 k_RunView   = float3(0.0, -0.342, 0.940);
@@ -95,6 +101,7 @@ Shader "ANIMO/Sky"
                 float3 inMenu               : TEXCOORD2;
                 float3 planet               : TEXCOORD3; // the same for the planet, its radius is 1
                 nointerpolation half3 toSun : TEXCOORD4; // seen from the planet, z looks to the camera
+                nointerpolation float pixel : TEXCOORD5; // how large a pixel is on the flat pictures
             };
 
             Varyings Vertex(Attributes input)
@@ -117,8 +124,11 @@ Shader "ANIMO/Sky"
                 float3 right  = side * c.w + top * s.w;
                 float3 up     = top * c.w - side * s.w;
                 output.planet = float3(dot(direction, right), dot(direction, up), dot(direction, ahead) * s.z / c.z);
-                float3 sun    = _MainLightPosition.xyz;
-                output.toSun  = half3(dot(sun, right), dot(sun, up), -dot(sun, ahead));
+
+                bool   isPicture = _PicturePixel > 0.0;
+                float3 sun       = isPicture ? _PictureSun : _MainLightPosition.xyz;
+                output.toSun     = half3(dot(sun, right), dot(sun, up), -dot(sun, ahead));
+                output.pixel     = isPicture ? _PicturePixel : 2.0 / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
                 return output;
             }
 
@@ -179,8 +189,7 @@ Shader "ANIMO/Sky"
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                // How large a pixel is on the flat pictures.
-                float  pixel  = 2.0 / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
+                float  pixel  = input.pixel;
                 bool   isRun  = abs(input.inRun.z) > abs(input.inMenu.z);
                 float2 place  = isRun ? input.inRun.xy / input.inRun.z : input.inMenu.xy / input.inMenu.z + 7.3;
 

@@ -52,11 +52,12 @@ Shader "ANIMO/Glow"
                 float2 uv         : TEXCOORD0;
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                half4  color      : COLOR;
-                half2  disc       : TEXCOORD0;
+                float4 positionCS   : SV_POSITION;
+                half4  color        : COLOR;
+                centroid half2 disc : TEXCOORD0;
             };
 
             Varyings Vertex(Attributes input)

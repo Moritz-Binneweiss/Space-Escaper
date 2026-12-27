@@ -42,10 +42,11 @@ Shader "ANIMO/SoftShadow"
                 half4  color      : COLOR;
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                half   shadow     : TEXCOORD0;
+                float4 positionCS    : SV_POSITION;
+                centroid half shadow : TEXCOORD0;
             };
 
             Varyings Vertex(Attributes input)

@@ -38,6 +38,9 @@ SpriteAtlasAsset:
     - {fileID: 2800000, guid: 7a17be097ff84451b2a79d36e7f39f85, type: 3}
     - {fileID: 2800000, guid: 54c9551b55db4995afed40ea56a6f55e, type: 3}
     - {fileID: 2800000, guid: 5425b9948b4346eaa4ed61590cac500e, type: 3}
+    - {fileID: 2800000, guid: dea81f62f1a8a8b41ba1807bb8e6beb9, type: 3}
+    - {fileID: 2800000, guid: dbfd5054b02bcbb4cb1476ca3dee4f25, type: 3}
+    - {fileID: 2800000, guid: 658015fc58521ef42b64f5c03e6b9c7f, type: 3}
     - {fileID: 2800000, guid: e5114d676afc7aa4b8643b78d972dc34, type: 3}
     - {fileID: 2800000, guid: edd418c222d95ad42a432b1ee0e0435f, type: 3}
     - {fileID: 2800000, guid: 66f150bdce5c2424fb85485f3598d7a7, type: 3}

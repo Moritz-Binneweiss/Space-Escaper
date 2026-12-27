@@ -9,7 +9,7 @@ Arbeit passiert in unregelmäßigen Sessions.
 
 Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 
-- `Space-Escaper/Assets/Scripts/` - 79 Skripte, ~8100 Zeilen, alle im Namespace
+- `Space-Escaper/Assets/Scripts/` - 83 Skripte, ~8800 Zeilen, alle im Namespace
   `SpaceEscaper` (Stil siehe „Code-Stil“), in Ordnern nach Bereich (siehe
   „Ordnerstruktur“). Einstiegspunkte: `Game/GameManager.cs` (Spielzustand),
   `Game/RunScore.cs` (Score und Münzen eines Runs), `Ship/PlayerMotor.cs` und
@@ -51,7 +51,7 @@ Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 - Keine destruktiven Git-/Dateioperationen ohne ausdrückliche Aufforderung.
 - **Tests auf dem Handy** ausführlich erst kurz vor v2.0 (Entscheidung Oktober 2026).
   Bis dahin reichen Tests im Editor und kurze Stichproben auf dem Handy. Test-APKs
-  nur bauen, wenn danach gefragt wird. Die letzte Stichprobe war v1.5.0, v1.5.1 bis v1.7.0
+  nur bauen, wenn danach gefragt wird. Die letzte Stichprobe war v1.5.0, v1.5.1 bis v1.7.1
   sind nur im Editor geprüft (Moritz, 24.12.2026: „erstmal nicht“).
 
 ## Code-Stil
@@ -150,7 +150,8 @@ und Versionsnummer. Seit v1.4.8 prüfen sie auch die Schiffsdaten
 darin und gratis, alle anderen mit Preis, jedes mit eindeutiger ID,
 Modell, Hangar-Größe und Antriebsflamme, jede Familie mit Schiffen. Seit v1.7.0 hat dort
 auch jedes seinen eigenen Lack und jede Familie ihren eigenen Flügel für das Wrack nach dem
-Crash, und jedes steht auf Beinen, die auf derselben Höhe enden. `ShipWreckTests` prüft dazu die Explosion: Jedes Teil mit Lack bekommt den des
+Crash, und jedes steht auf Beinen, die auf derselben Höhe enden. Seit v1.7.1 prüfen sie auch, wie jede
+Familie im Hangar heißt. `ShipWreckTests` prüft dazu die Explosion: Jedes Teil mit Lack bekommt den des
 Schiffs, und genau ein Partikelsystem zeigt seinen Flügel. Seit v1.4.9
 prüfen sie die Streckenabschnitte (`ChunkTests`): Jeder feste Collider in einem
 Chunk trägt `Obstacle`, jeder Trigger ist eine Münze (Tag `Coin` und Komponente
@@ -235,7 +236,11 @@ mindestens zwei verschiedene, jeder Effekt beider Banks
 ist klein importiert (Decompress on Load, höchstens 22050 Hz, Vorbis bis 0,6), die neuen laden vor dem ersten
 Abspielen, und die Musik wird gestreamt (siehe „Import-Einstellungen“ unter „Audio-System“).
 `SceneTests` prüft seitdem auch, dass beide Kameras den neuen Himmel zeigen und der Fog der Szene an ist (siehe „Himmel, Licht
-und Dunst“).
+und Dunst“). Seit v1.7.1 hat jedes Schiff genau einen Skin-Button, in der Reihenfolge des Katalogs, in der Gruppe seiner
+Familie und mit seinem Bild. Ebenso seit v1.7.1 hat jede Kamera ihr Bild vom Himmel (`SkyPicture`), und es gibt genau eine
+`AdaptiveResolution`. `FrameRateTests` prüft, welche Bildrate das Spiel auf welchem Display anstrebt und worum es Android
+bittet. `ResolutionControlTests` lässt simulierte Handys zeichnen, `RenderPipelineTests` prüft 4x und die volle Auflösung im
+URP-Asset (siehe „Die Auflösung regelt sich selbst“ unter „Render Pipeline: URP“).
 Ebenso seit v1.7.0 prüft `EffectTests`, dass kein sichtbares Material des Spiels und der Effekte von 2020 Soft
 Particles nutzt, solange die Kamera keine Tiefentextur macht, und dass Feuer und Staub von 2020 leuchten (siehe
 „Effekte von 2020“ unter „Render Pipeline: URP“). `ChunkTests` prüft, dass jede Münze ihren Staub hat und sich dreht,
@@ -334,7 +339,12 @@ Rand auf der Stelle. Das Schiff rollt jedes Mal genau einmal ganz herum, zur ric
 auch bei einem dritten Wischer. Zwei langsame und zwei zu verschiedenen Seiten rollen es nicht. Der Test läuft mit fester
 Bildrate, denn in einem langen Frame käme das Schiff mehr als halb herum. Ein dreiundzwanzigster
 (`TheShipFoldsItsLegsAsItTakesOff`) prüft die Beine: Im Hangar und auf dem Landeplatz sind sie draußen, beim Start
-fahren sie nach und nach ein, der Schatten der Füße ist sofort weg.
+fahren sie nach und nach ein, der Schatten der Füße ist sofort weg. Ein vierundzwanzigster
+(`TheSkyIsPaintedOnceAndLooksTheSame`, seit v1.7.1) vergleicht das Bild vom Himmel in Menü und Hangar Pixel für Pixel mit dem
+gerechneten und prüft, dass es beim Schwenk am Start fehlt, danach kommt und im Crash bleibt. Ein fünfundzwanzigster
+(`SlowPhonesDrawFewerPixelsIfThatHelps`) bremst die Frames: Die Auflösung sinkt, und hilft das nicht, kommt sie zurück.
+Ein sechsundzwanzigster (`TheShipStaysInViewAcrossTwoLanes`) wechselt auf 9:20 über zwei Spuren und prüft, dass die Flügel im
+Bild bleiben, ein siebenundzwanzigster (`TheCreditsKeepTheScreenOn`), dass das Display nur in den Credits wach bleibt.
 Ebenfalls seit v1.5.5 prüft `EasingTests` die Kurven der Bewegungen gegen Werte, die ein
 Browser für dieselben Kurven zeigt (unabhängig in Python mit exakten Brüchen gerechnet),
 `SwayEffectTests` das Pendeln des Wisch-Hinweises gegen die Keyframes des Mockups,
@@ -357,10 +367,10 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s). Mit dem Wechsel
-  in den Play Mode dauern die dreiundzwanzig PlayMode-Tests rund 80 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s, in v1.7.1 365 in rund 95 s). Mit dem Wechsel
+  in den Play Mode dauern die siebenundzwanzig PlayMode-Tests rund 100 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
   Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
-  Flamme, Beinen, Münzstaub, Neigung, Rolle, Kamera-Shake und Vibration. Meldet ein asynchroner
+  Flamme, Beinen, Münzstaub, Neigung, Rolle, Kamera-Shake, Vibration, Himmel und Auflösung. Meldet ein asynchroner
   PlayMode-Lauf 0/0, ist der alte Fehler des Test Frameworks zurück (siehe „Play Mode
   ohne Domain Reload“ unter „Unity-Besonderheiten“). Die CLI legt eine
   `TestResults.xml` neben den Spielstand, die darf weg. Ist die offene Szene
@@ -633,7 +643,10 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `SaveDataTests` fand eine Vibration, die am Anfang aus ist oder nicht im Spielstand steht, `StaticFieldTests` das neue
   Event ohne Zurücksetzen. Für die Beine fanden sie ein Schiff ohne Beine, eins ohne Schatten oder mit den Beinen im Rumpf, Beine, die
   niemand einzieht, die sofort weg sind, draußen bleiben, sich nicht bewegen oder nach unten fahren, und eine Flamme
-  ohne Schweif.
+  ohne Schweif. In v1.7.1 fand `SceneTests` eine neue Familie ohne Buttons und eine, deren Buttons am falschen Platz lagen,
+  `ShipCatalogTests` eine Familie ohne Schiffe und ein „FTR500“ ohne Leerzeichen. Für Bildrate, Auflösung und Himmel fanden
+  die Tests 33 eingebaute Fehler, darunter 45 FPS auf 90 Hz, eine Auflösung, die unten bleibt, obwohl das nichts bringt, oder
+  im Asset stehen bleibt, und ein Himmelsbild, das verschoben ist, schon beim Schwenk oder im Crash nicht mehr zu sehen ist.
 - Die Tests brauchen eigene Assemblies, siehe „Assembly Definitions“ unter
   „Unity-Besonderheiten“.
 
@@ -656,7 +669,7 @@ nur Ordner.
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
 | `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile, Build Profiles |
-| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
+| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, seit v1.7.1 `SkyPicture.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
 | `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe „UI“) |
@@ -685,10 +698,10 @@ nur Ordner.
   2026): `Achievements/` (Daten, Regeln und Zählen der Achievements, seit v1.5.3),
   `Audio/` (`AudioSystem`, `AudioBank`), `Colorways/` (Daten, Rollen und Wahl der
   Farbschemata, seit v1.5.4), `Languages/` (Sprachen und ihre Texte, seit v1.6.0), `Game/`
-  (Spielzustand, Score, Bildrate, Vibration,
+  (Spielzustand, Score, Bildrate, Auflösung, Vibration,
   Test-Panel), `Save/` (Spielstand), `Ship/` (das Schiff, seine Eingabe, seine Neigung, sein
   Wrack und die Schiffsdaten), `UI/` (die Screens und ihre Bausteine) und `World/` (Strecke,
-  Floating Origin, Drehen, Münze, Raumhafen, Hangar, Kamera). Ein neues Skript kommt in
+  Floating Origin, Drehen, Münze, Raumhafen, Hangar, Kamera, Himmel). Ein neues Skript kommt in
   den Ordner seines Bereichs, die Assembly `SpaceEscaper.asmdef` im Root gilt für alle
   Ordner darunter. Verschieben nur über Unity, siehe „Benennung von Dateien und
   Objekten“. Ordner, die zwischen `AssetDatabase.StartAssetEditing` und
@@ -700,7 +713,7 @@ nur Ordner.
   VAGOR in `2021/Shop/`. `2026/` hat die 27 Symbole, Platten, Rahmen, Leuchten, das
   Logo und die Münze aus v1.5.1, die Preisschilder aus v1.4.1 sind seit Schritt 4 weg. Seit
   v1.5.2 liegen dort auch das Schiff am Ende der Credits (`CreditsShip`, seit v1.7.0 das neue,
-  wie die neun Skin-Bilder) und die Lizenztexte der Symbole,
+  wie die zwölf Skin-Bilder) und die Lizenztexte der Symbole,
   `FeatherMIT.txt` und `LucideISC.txt`, wie die OFL-Texte neben den Schriften, und für die
   Achievements ihre Symbole (`NutIcon`, `ZapIcon`, `FlagIcon`, `BookOpenIcon`,
   `NavigationIcon`, `ShoppingBagIcon` aus den Beispielen von v1.5.2, seit v1.5.3 dazu
@@ -714,7 +727,7 @@ nur Ordner.
   `PlateGlowCream`, siehe „Farbschemata“ unter „UI“). Die
   Münze zeigt seit v1.7.0 die neue aus dem Spiel, von vorn gerendert, bis dahin war es die aus
   `2020/`, auf die Mutter zugeschnitten (siehe „Nicht größer importieren als gezeigt“ unter
-  „Texturen“). Das Spiel nutzt die 57 aus `2026/`. Die übrigen 41 bleiben für einen Classic Mode (v1.9.1,
+  „Texturen“). Das Spiel nutzt die 60 aus `2026/`. Die übrigen 41 bleiben für einen Classic Mode (v1.9.1,
   siehe „Bekannte Altlasten“). Die drei aus `2021/Shop/` sind die einzigen vom alten VAGOR, ARISTOCRAT und
   FREETER hatten 2020 schlichte Farbfelder an ihren Skin-Buttons (`Skin1Button`, `FreeterSkin1` …). Neue Bilder kommen in den Ordner ihres Jahres.
 - **Woher die Zuordnung stammt** (die Namen verraten es nicht): Die Bilder von 2020
@@ -733,7 +746,7 @@ behalten dadurch ihre Weltposition.
 
 | Root-Objekt | Inhalt |
 |---|---|
-| `Systems` | `GameManager`, `RunScore`, `AchievementTracker`, `Hangar`, `TileManager`, `FieldManager`, `SpinManager`, `FloatingOrigin`, `EventSystem`, `ColorwayManager`, `LanguageManager` |
+| `Systems` | `GameManager`, `RunScore`, `AchievementTracker`, `Hangar`, `TileManager`, `FieldManager`, `SpinManager`, `FloatingOrigin`, `EventSystem`, `ColorwayManager`, `LanguageManager`, `AdaptiveResolution` |
 | `AudioSystem` | bleibt im Root, `DontDestroyOnLoad` wirkt nur auf Root-Objekte |
 | `Playership` | bleibt im Root, eine leere Gruppe wie die anderen. Das Schiff selbst ist ihr Kind `Ship` (`CharacterController`, `PlayerMotor`, `PlayerShip`) und bewegt sich jeden Frame. Darin hält `Body` (`ShipTilt`, seit v1.7.0) Modell und Flamme, nur er neigt sich |
 | `Cameras` | `MainCamera`, `ShopCamera` |
@@ -878,7 +891,7 @@ behalten dadurch ihre Weltposition.
 - **Explosion beim Crash** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut):
   `Prefabs/Explosion/2026/Explosion.prefab`, eingetragen am `PlayerMotor`. Ihre Formen sind
   Midpoly, gezeichnet ist sie halb realistisch (Moritz, 24.12.2026: „Midpoly aber semi
-  realistisches aussehn“, „nciht nur stylised“). 15 Partikelsysteme zeigen 21 eigene Meshes
+  realistisches aussehn“, „nciht nur stylised“). 15 Partikelsysteme zeigen 22 eigene Meshes
   (`Models/Explosion/2026/Explosion.fbx` samt `.blend`): Feuer und Rauch, Wrackteile (Rumpf,
   Flügel, Gitterträger, Triebwerk, Tank, Splitter) und Brocken des Asteroiden, dazu Blitz,
   Schein, Funken und Glut. Eine Druckwelle hat sie nicht, im Weltraum fehlt ihr die Luft.
@@ -1029,9 +1042,22 @@ behalten dadurch ihre Weltposition.
     erkennt man Hintergrund und Hindernis, ohne eigene Materialien.
   - **Licht:** Sonne `#FFFAF4` mit 1,05, ihre Richtung ist die alte. Umgebungslicht als Gradient (`#6C7C9C`, `#5C698C`,
     `#3F4565`), bis dahin kam es aus Unitys Standard-Himmel. `BendWorld` hat dazu einen schwachen hellen Rand (`_RimLight`).
-  - **Kosten:** Draw Calls wie vorher (im Editor gezählt). Pro Pixel rechnet der Himmel jetzt höchstens 192 Anweisungen und
-    drei Texturen, so viel nur am Planeten, sonst geschätzt gut die Hälfte. Das alte Bild war eine einzige Textur. Er
-    füllt oft den größten Teil des Bilds, auf dem Handy ist das noch nicht gemessen.
+  - **Nur einmal gerechnet** (seit v1.7.1, Moritz, 27.12.2026: „Ja hört sich gut an. Mache das“): Pro Pixel kostet der
+    Himmel 109 Anweisungen, an Sternen und Planet bis zu 72 mehr, und im Run sind im Mittel 83 % der Pixel Himmel. Nach dem
+    Schwenk am Start steht die Kamera aber fast still. `SkyPicture` an beiden Kameras malt ihn deshalb in ein Bild und zeigt
+    danach nur noch das (`ANIMO/SkyPicture`, eine Textur). Was das spart, steht unter „Render Pipeline: URP“.
+    - **Das Bild** zeigt die Richtung, in der die Kamera zur Ruhe kommt (`CameraMotor.RestingRotation`), in der vollen
+      Auflösung des Bildschirms und an jedem Rand 4 % weiter, so reicht es auch im Kamera-Shake. Es entsteht in 16 Streifen,
+      einer pro Frame, und belegt bei 1080 × 2400 12,6 MiB. Es gibt immer nur eins.
+    - **Schaut die Kamera weiter weg,** also in den ersten 4 s eines Runs, rechnet sie den Himmel wie bisher.
+    - **Neu gemalt** wird, wenn sich Ruhelage, Sichtfeld, Auflösung, Fog-Farbe oder Sonne ändern und wenn die App aus dem
+      Hintergrund kommt, im Editor auch nach jeder Änderung am Material. Liest `Sky.shader` noch etwas anderes, gehört es in
+      `SkyPicture.View`.
+    - **Eigene Werte im Shader** (`_PicturePixel`, `_PictureSun`): URP schreibt seine globalen (`_ScreenParams`,
+      `_MainLightPosition`) nur, wenn es glaubt, sie hätten sich geändert. Überschriebe das Bild sie, bliebe das für die ganze
+      Welt stehen.
+    - **Verglichen** im selben Frame (`sky_compare.cs`): in Ruhe höchstens 3 von 255 Stufen anders, das ist die Körnung.
+      Solange sich die Kamera noch leicht dreht, weichen 0,2 % der Pixel ab, alles Sterne, auch vergrößert kaum zu sehen.
   - **Der von 2020** (`Background.mat`, `Textures/Skybox/Background.png`) bleibt für den Classic Mode (v1.9.1).
   - **Bilder und Skripte** liegen in `Space-Escaper/Recordings/Sky/`, den Ordner ignoriert Git.
 - **Hangar und Plattform** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „So wie du gemacht hast
@@ -1049,8 +1075,8 @@ behalten dadurch ihre Weltposition.
     in Weltkoordinaten. Wer den Hangar verschiebt, ändert sie mit.
   - **Den Schatten der Plattform auf dem Boden** zeichnet `ANIMO/SoftShadow`, ihr zweites Material. Er ragt 1 Einheit über
     ihren Rand und zählt bei der Fahrt mit (siehe „Shop“).
-  - **Auf 16:9 und Tablets** fährt die Plattform durch die zwei Kisten vorn links, wie schon in v1.5.5. Auf schmaleren
-    Displays sind sie nicht im Bild.
+  - **Vorn stehen keine Kisten mehr** (seit v1.7.1, Moritz, 27.12.2026): Durch die zwei vorn links fuhr die Plattform auf 16:9
+    und Tablets hindurch. Der Platz zwischen ihr und der Kamera bleibt deshalb frei.
   - **Gemessen** im Editor, im Wechsel mit dem alten: 9 statt 8 Draw Calls und mit dem ARISTOCRAT 37.000 statt 20.000
     Dreiecke. Pro Pixel 114 statt 92 Anweisungen, zwei Texturen wie bisher. Auf dem Handy ist noch nichts gemessen.
   - **Die beiden alten** bleiben für den Classic Mode (v1.9.1): `Prefabs/Hangar/Hangar.prefab` vom Januar 2021, den das Spiel
@@ -1109,7 +1135,8 @@ behalten dadurch ihre Weltposition.
     Hangar (`Environment/ShopShips`) steht seitdem so, dass sie die Plattform berühren: von der Kamera aus an derselben Stelle wie
     vorher, nur weiter weg und 1,26-mal so groß. Er ist um 1,5° gekippt und 0,17 zu hoch, denn Schiffe krümmen sich mit der
     Welt, der Hangar nicht.
-  - **Linien schmaler als 0,018** zerfallen im Run in Striche, das Spiel hat keine Kantenglättung.
+  - **Linien schmaler als 0,018** zerfielen im Run in Striche. Seit v1.7.1 hält die Kantenglättung sie zusammen, dünner sollten
+    sie trotzdem nicht werden: Ein schwaches Handy zeichnet die Welt nur mit 70 % der Auflösung.
   - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 3 Draw Calls und 5.200 Dreiecke mehr, samt Leiste. Pro Pixel 99
     statt 40 Anweisungen und zwei Texturen statt einer, das Schiff füllt aber nur wenige Prozent des Bilds. Auf dem Handy ist noch
     nichts gemessen.
@@ -1117,7 +1144,7 @@ behalten dadurch ihre Weltposition.
     Mode (v1.9.1).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Ships/`, den Ordner ignoriert Git, die
     Schritte stehen dort in `Scripts/Anleitung.md`. `hull.py` hat die Bausteine für alle Schiffe, `aristocrat_mesh.py`,
-    `freeter_mesh.py` und `vagor_mesh.py` die Maße und Teile je eines.
+    `freeter_mesh.py`, `ftr500_mesh.py` und `vagor_mesh.py` die Maße und Teile je eines.
 - **VAGOR** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut wie der ARISTOCRAT, 26.12.2026: „Ja du kannst
   VAGOR als nächstes machen“): dasselbe Schiff wie 2020, am Original vermessen. `Models/Ships/2026/Vagor.fbx` (samt `.blend`) hat
   die drei Skins in derselben Form (10.058 Dreiecke), Beine und Schatten. Shader, Material, Glut und Beine sind die des ARISTOCRAT.
@@ -1152,6 +1179,25 @@ behalten dadurch ihre Weltposition.
     Handy ist noch nichts gemessen.
   - **Der von 2020** (`Prefabs/Ships/FreeterSkin1.prefab` usw. mit Modell, Materialien und Paletten) bleibt für den Classic Mode
     (v1.9.1).
+- **FTR 500** (neu in v1.7.1, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „wie eine andere variante des freeters“): die
+  vierte und letzte Familie im Hangar, nach den ersten beiden Skizzen des FREETER, eine von oben, eine von unten. So heißt er überall
+  (Moritz: „Ich würde ihn einfach als "FTR 500" nennen“), auch auf seinen Armen. `Models/Ships/2026/Ftr500.fbx` (samt `.blend`) hat
+  die drei Skins in derselben Form (6.118 Dreiecke), Beine und Schatten. Shader, Material und Glut sind die des ARISTOCRAT.
+  - **Aus den Skizzen** kommen der Umriss und jede Linie: die beiden Arme mit „FTR“ und „500“, die doppelten Streifen, das V mit den
+    zwei kleinen Düsen, die halbe Kuppel am Heck und unten das Kreuz mit den runden Luken. Neu sind Höhen und Farben und was die Teile
+    sind: Das runde Viereck hinter der Kanzel ist der Deckel des Reaktors, hinter seinem Gitter glüht es.
+  - **Die Schrift** ist die der Skizze (Moritz: „könnten noch mehr angepasst sein an so wie es in meiner skizze damals war“): breite
+    Buchstaben aus dünnen Strichen, der obere Balken des F schwebt, dem R fehlt der linke Strich, und die Nullen sind bauchig.
+  - **2,70 breit und 0,86 hoch:** Der erste Entwurf war 3,00 breit wie in der Skizze und nur 0,59 hoch, der flachste von allen, und
+    wirkte dadurch auch zu breit (Moritz: „relativ flach“, „nicht etwas zu breit?“). Jetzt laufen die Arme als dicke Balken bis zum
+    Heck, dazwischen steht das Deck höher und davor die Kanzel, und er ist 10 % schmaler (`WIDE` in `ftr500_mesh.py`).
+  - **Aus der Kanzel sieht man nach vorn** (Moritz: „das sollte schon gegeben sein“): eine einzige Scheibe vom Dach bis ganz nach
+    vorn, darunter nur ein flaches Kinn.
+  - **Drei Beine,** vorn eins unter der Kanzel, hinten zwei aus den runden Luken. Das vordere steht so weit vorn, dass man im Hangar
+    seinen Fuß sieht.
+  - **Eine große Flamme und zwei kleine,** die an den kleinen Düsen ohne Schweif (siehe „Antriebsflammen“ unter „Shop“).
+  - **Gemessen** im Editor, im Run im Wechsel mit dem FREETER: 2,5 Draw Calls und rund 300 Dreiecke mehr. Auf dem Handy ist noch
+    nichts gemessen.
 - **Drehen ohne Animator** (seit v1.4.12): Asteroiden und Münzen tragen einen
   `Spinner` mit Grad pro Sekunde um die x-, y- und z-Achse ihres Parents, und
   `Systems/SpinManager` dreht alle in einem einzigen `Update`. Mehrere Achsen lassen
@@ -1229,7 +1275,7 @@ geliefert wurden.
 
 - **Nummern in Serien dreistellig** (`Asteroid001`, `Chunk000`,
   `AsteroidField007`), Varianten einstellig (`AristocratSkin2`). Schiffsfamilien
-  ausgeschrieben, keine Kürzel wie ACT, FTR oder VGR. Eine Kopie im Project-Fenster
+  ausgeschrieben, keine Kürzel wie ACT oder VGR. Nur der FTR 500 (`Ftr500`) heißt wirklich so. Eine Kopie im Project-Fenster
   bekommt seit v1.4.12 die nächste freie Nummer ohne Leerzeichen (Project Settings >
   Editor, „Space Before Number in Asset Names“ aus): aus `Asteroid001.prefab` wird
   `Asteroid026.prefab`, aus `Coin.prefab` `Coin1.prefab`. Bis dahin hieß sie
@@ -1351,7 +1397,7 @@ bei 8.
   Asteroiden-Clips nachgemessen, auf 0,4° genau).
 - **Die `.blend` der neuen Modelle zeigen den Look des Spiels** (seit v1.7.0, Wunsch Moritz,
   25.12.2026): `Coin`, `Explosion`, `EngineFlame`, `EngineBar`, `EngineBand`, `Hangar`, `Platform`, `Spaceport`,
-  `Aristocrat`, `Freeter`, `Vagor` und die 25 Asteroiden in ihren
+  `Aristocrat`, `Freeter`, `Ftr500`, `Vagor` und die 25 Asteroiden in ihren
   `2026/`-Ordnern öffnen sich in Material Preview und sehen dort fast aus wie im Spiel. Jedes Material ist der
   Shader des Spiels als ein Node mit denselben Reglern, Rauschen, Matcap und Palette liegen in der Datei.
   - Regler in Blender ändern nur das Bild dort. Ins Spiel kommen Werte über das Material in Unity.
@@ -1380,9 +1426,11 @@ bei 8.
   bis 24 Ecken, Fugen, Lüfter und Fenster sind echte Flächen, Felsen haben kleine Facetten (die
   großen Hindernisse größere) und runde Dellen, die Farben kommen aus der PixPal-Palette. Vorlage
   ist der ARISTOCRAT. Lieber wenige große Formen als viele kleine: ein großes Fenster statt mehrerer, und kein Netz aus dunklen
-  Linien (Moritz am FREETER, 26.12.2026). Fugen sitzen nur dort, wo große Teile aneinanderstoßen, und sind schwarz, am
-  VAGOR in einem dunklen Ton des Lacks. So sind im Spiel die Münze, ihr Staub, die Explosion,
-  alle Asteroiden, der Hangar, der Raumhafen, alle drei Schiffe (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe
+  Linien (Moritz am FREETER, 26.12.2026). Ein Schiff braucht eine klar erkennbare Kanzel, aus der man nach vorn sieht, und drei
+  Farbschemata, neue passen im Look zu den anderen, sind nicht zu flach und halten sich auch bei der Schrift an die Skizze (Moritz am
+  FTR 500, 26. und 27.12.2026). Fugen sitzen nur dort, wo große
+  Teile aneinanderstoßen, und sind schwarz, am VAGOR in einem dunklen Ton des Lacks. So sind im Spiel die Münze, ihr Staub, die Explosion,
+  alle Asteroiden, der Hangar, der Raumhafen, alle vier Schiffe (siehe „Aufbau der Szene“) und die Antriebsflammen (siehe
   „Shop“). Alle außer den Flammen sind dazu halb realistisch gezeichnet, auch die Asteroiden (Moritz, 25.12.2026, zum ersten:
   „finde asteroid001 den neuen gut“).
 - **Schmal gebrochene Kanten überstehen den Export** (geprüft in v1.7.0 in Blender, hinaus und
@@ -1400,7 +1448,7 @@ bei 8.
   verdoppelt jede Fläche: Ohne ihn und aufgeräumt hätten sie 24.154 statt 51.416 und 41.851
   statt 171.846 Dreiecke.
 - **Maße für neue Modelle** (aus dem Plan von v1.7.0, 1 m in Blender ist 1 Einheit):
-  - **Schiff:** Nase nach +Y, rund 3 breit und 1 hoch, bis 10.000 Dreiecke. Der Drehpunkt sitzt in der
+  - **Schiff:** Nase nach +Y, rund 3 breit und 0,7 bis 1 hoch, bis 10.000 Dreiecke. Der Drehpunkt sitzt in der
     Mitte, auch in der Höhe, denn um ihn rollt es: Nase 1,7 bis 2,4 davor, Heck höchstens 2,9 dahinter,
     Unterseite höchstens 0,39 darunter, dort liegt der Landeplatz. Die Unterseite gehört dazu, bei der
     Rolle sieht man sie. Skins sind dieselbe Form mit anderen Feldern der Palette (`AristocratSkin1` bis
@@ -1439,17 +1487,19 @@ bei 8.
   den Schalter „Classic Mode“ und den Knopf eines Schalters, seit v1.6.0 für die Buttons der Sprachen und
   ihre Platten, seit v1.7.0 für den Wisch-Hinweis, `GameMenuScreen.ResetStaticState`, `PlayerMotor.ChangeLane`, den
   Regler der Effekte, `AudioSystem.NewSounds` und `EffectPlayed`, `EngineFlame.Fire`, den Schalter der Vibration,
-  `Vibration.Vibrated` und die Beine samt Schatten (`LandingGear`). Seit v1.5.1 öffnet sie auch den
+  `Vibration.Vibrated` und die Beine samt Schatten (`LandingGear`), seit v1.7.1 für `SkyPicture.IsShown` und
+  `AdaptiveResolution.Scale`. Seit v1.5.1 öffnet sie auch den
   EditMode-Tests `internal`, für `SafeArea.Fit`, seit v1.5.3 für `DeathMenuScreen.ShowUnlocked` und
   `GameMenuScreen.ShowAchievement`, seit v1.5.5 für `Easing.CubicBezier`, `SwayEffect.GetOffset`,
   `ScreenManager.GetAlphaBelow` und `DragThreshold.GetPixels`, seit v1.6.0 für `LanguageManager.Show` und `Reload`,
-  seit v1.7.0 für `EngineFlame.Fire` und `Streak`, und `SceneTests` liest dort das
+  seit v1.7.0 für `EngineFlame.Fire` und `Streak`, seit v1.7.1 für `FrameRate.GetTarget` und `GetWish`, und `SceneTests` liest dort das
   Sheet der Pause (`ScreenManager.PauseSheet`). Test-Assemblies kommen an
   `Assembly-CSharp` nicht heran. Neue Skripte in `Scripts/` landen von selbst in
   `SpaceEscaper`. **Nutzt ein Skript ein weiteres Paket**, gehört dessen Assembly in
   die References der `SpaceEscaper.asmdef`, sonst findet der Compiler es nicht.
   Derzeit stehen dort `Unity.InputSystem`, `Unity.RenderPipelines.Core.Runtime` (für
-  `TestPanel`), `Unity.TextMeshPro` (seit v1.5.1, für die Texte der Screens) und
+  `TestPanel`), `Unity.RenderPipelines.Universal.Runtime` (seit v1.7.1, für
+  `AdaptiveResolution`), `Unity.TextMeshPro` (seit v1.5.1, für die Texte der Screens) und
   `UnityEngine.UI`. Szene
   und Prefabs finden ihre Skripte über deren GUID, der Umzug
   hat nichts gebrochen (geprüft: kein fehlendes Skript, alle 34 OnClick-Aufrufe
@@ -1492,6 +1542,21 @@ bei 8.
   gemeinten, sonst antwortet der, in dessen Projekt das Terminal steht. Ein einzelnes
   Paket ändert `unity command package add --name <Paket>@<Version> --confirm true`. Kam
   `--wait true` dazu, blieb es bei einer Probe ohne Änderung (gesehen mit der CLI 1.4.0).
+- **Recorder** (`com.unity.recorder` 5.1.8, seit v1.7.1, für den Trailer): nimmt den Play Mode als Film auf, mit
+  gleichmäßiger Bildrate, auch wenn der Editor stockt, auf Wunsch mit Ton. Von Hand: Window > General > Recorder >
+  Recorder Window. Die Qualität auf „Custom“ mit 40 Mbit/s stellen: „High“ gab in 1080 × 1920 nur 9, Felsen und Sterne
+  verschmierten, sobald die Kamera schwenkte. Per Skript nimmt `Recordings/Ships/Scripts/flight_film.cs` einen kurzen Flug
+  auf, ohne Ton und mit eigenem Spielstand. In einen Build kommen vom Paket 12 KB.
+- **Project Auditor** (in Unity eingebaut, seine Regeln kommen seit Unity 6.7 aus dem Paket
+  `com.unity.project-auditor-rules`, seit v1.7.1 im Projekt, nie im Build): `unity command diagnostics run_audit
+  --output-path <Datei>.csv` startet ihn, `diagnostics audit_status` meldet nach wenigen Sekunden `completed`. Von Hand:
+  Window > Analysis > Project Auditor.
+  - **Stand 26.12.2026:** 339 Meldungen, keine ernste. Die 17 mit „Major“ gelten den Shadern von TextMesh Pro, die noch für
+    die Built-in Pipeline geschrieben sind. Im UI laufen sie auch in URP.
+  - **Meldet er, ist aber Absicht:** OpenGL ES statt Vulkan, Auto Sync Transforms, SFX mit „Preload Audio Data“ und
+    „Decompress on Load“, `CoinGlow` ohne SRP Batcher und PixPal ohne Mipmaps.
+  - **Verschoben auf v2.0** (Moritz, 27.12.2026): Managed Code Stripping steht auf „Low“, „Optimize Mesh Data“ und „Mipmap Stripping“ sind aus,
+    der UI-Atlas ist zu 52 % leer (1 MB), und alle SFX sind in Stereo importiert.
 - **Unity aktualisieren:** ab v1.7.0 immer mal wieder zwischendurch (Entscheidung
   24.12.2026), auf die Version, die Unity empfiehlt (derzeit die LTS), mit allen Paketen
   in einem eigenen Commit. Zuletzt in v1.7.0 von 6000.6.0f1 auf 6000.7.1f1.
@@ -1568,13 +1633,20 @@ bei 8.
   Schriftgröße 10 matschig. Größer heißt trotzdem Schriftgröße und Rect-Größe,
   Skalierung 1 lassen, sonst passen Rechteck und sichtbarer Text nicht zusammen.
 - **Bildrate: 60 FPS** seit v1.4.5. `FrameRate.cs` setzt
-  `Application.targetFrameRate = 60` einmal beim Start, vor der ersten Szene
+  `Application.targetFrameRate` einmal beim Start, vor der ersten Szene
   (`RuntimeInitializeOnLoadMethod`). Ohne Ziel rendert Android fest mit 30 FPS,
-  vSync ignoriert es dort. Passt 60 nicht glatt in die Bildwiederholrate des
-  Displays, rundet Unity laut Doku ab, auf die nächste Rate, die glatt hineinpasst:
-  90 Hz ergibt 45 FPS, 144 Hz 48 FPS. Gemessen ist bisher nur ein Display mit 60 und
-  120 Hz, da passt 60 glatt (siehe „Messen auf dem Handy“). „Optimized Frame Pacing“
-  bleibt aus, siehe dort. Im Editor gilt das Ziel nur fürs Game-Fenster.
+  vSync ignoriert es dort. „Optimized Frame Pacing“ bleibt aus, siehe „Messen auf dem
+  Handy“. Im Editor gilt das Ziel nur fürs Game-Fenster.
+  - **Displays mit 90 oder 144 Hz** (seit v1.7.1): Passt das Ziel nicht glatt in die
+    Bildwiederholrate, rundet Unity laut Doku ab, aus 60 würden bei 90 Hz 45 FPS. Im
+    Unity-Forum melden das mehrere. Kann ein Display so eine Rate, bittet das Spiel
+    Android deshalb um 60 Hz (`preferredRefreshRate` am Fenster, vor Android 14 muss es
+    genau eine Rate des Displays sein) und strebt selbst 90 an: Das ergibt 60 bei 60 und
+    120 Hz, 90 bei 90 und 72 bei 144, also nie weniger als 60, auch wenn Android den Wunsch
+    nicht erfüllt. Handys mit nur 60 und 120 Hz bleiben bei 60 und bitten um nichts.
+  - **Geprüft** sind die Regeln (`FrameRateTests`) und die Java-Aufrufe gegen das
+    Android-SDK. Auf einem Handy mit 90 Hz ist es noch nie gelaufen.
+    `Screen.SetResolution` ändert die Bildwiederholrate laut Doku nur unter Windows.
 - **Garbage Collection inkrementell** seit v1.4.12 (Player Settings > Other
   Settings > „Use incremental GC“, Unitys Standard für neue Projekte, hier war es
   aus). Der GC räumt dann in kleinen Schritten über mehrere Frames auf, statt das
@@ -1634,6 +1706,12 @@ bei 8.
   Abstand der beiden Offsets pro Sekunde und fährt so mit ihrem Flugtempo los. Nach
   2 s steht sie, bei jedem Tempo. Bis v1.4.8 flog sie nach dem Tod weiter auf ihren
   Platz im Run zu und stand nach langen Runs über oder vor dem Wrack.
+- **Kamera beim Spurwechsel** (seit v1.7.1, Moritz, 27.12.2026): Seitlich folgt sie so ruhig wie nach vorn. Beim schnellen
+  Wechsel über zwei Spuren ragte das Schiff deshalb auf schmalen Handys aus dem Bild, der VAGOR auf 9:20 bis zu 0,75 s lang.
+  Jetzt geht sie umso mehr mit, je weiter es ihr seitlich voraus ist (`GetSideStep` in `CameraMotor`). Wie viel Platz neben ihm
+  bleibt, rechnet sie aus Sichtfeld und Seitenverhältnis, auf Tablets ändert sich fast nichts. `k_SpaceForShip` hält 2,2 Einheiten
+  für Flügel, Neigung und etwas Luft frei, ein breiteres Schiff als der VAGOR (3,2) braucht mehr. Gerechnet mit VAGOR und
+  ARISTOCRAT bei Tempo 13 bis 37, vom Tablet bis zum Außendisplay eines Klapphandys: höchstens 92 % bis zum Rand.
 - **Kamera-Shake beim Crash** (seit v1.7.0, Moritz, 25.12.2026: „Ja genau so fürs erste“): Die
   Sicht wackelt 0,5 s und klingt dabei aus, zuerst um 1,2° (`m_crashShake` an der Kamera, 0 schaltet
   es ab). Sie steht wieder, bevor der Todesbildschirm kommt. Es dreht sich nur die Sicht, der Platz
@@ -1675,8 +1753,8 @@ bei 8.
   - **Nur Optik:** Wie bei der Neigung dreht sich nur `Body`, an den Treffern ändert sich nichts. Sie klingt
     wie ein Spurwechsel, auch auf der Stelle.
   - **Für neue Schiffe:** Die Achse geht durch den Drehpunkt des Schiffs, das Modell muss also mittig um ihn
-    sitzen (heute sitzen alle drei 0,1 bis 0,2 darüber). Und seine Unterseite ist jetzt im Spiel
-    zu sehen. Die neun Schiffe von heute sind dort vollständig.
+    sitzen (heute sitzen alle vier 0,1 bis 0,2 darüber). Und seine Unterseite ist jetzt im Spiel
+    zu sehen. Die zwölf Schiffe von heute sind dort vollständig.
 - **Bewegung testen:** Am einfachsten mit „Space Escaper > Invincible“ (seit
   v1.4.11, siehe „Tests“): Das Schiff fliegt unten durch alle Hindernisse und
   sammelt Münzen, hängt an jedem aber einen Frame. Für genaue Messungen das Schiff
@@ -1879,11 +1957,11 @@ stecken die Regeln dahinter nicht mehr im `GameManager`, sondern in `SaveData` u
 - Münzen werden bei jedem Tod gutgeschrieben, nach einem Revive aber nur die seitdem
   gesammelten (`RunCoins.BankInto`).
 - **Schiffspreise** (Oktober 2026 neu balanciert, vorher Testwerte von 1 Münze):
-  ARISTOCRAT-Skins **250**, FREETER **750**, VAGOR **1.250** - ein Preis pro Familie
-  wie im Original. Grundlage: Ø 5,9 Münzen pro Abschnitt (60 Einheiten), Strecke
+  ARISTOCRAT-Skins **250**, FREETER **750**, FTR 500 **1.000** (seit v1.7.1), VAGOR **1.250** -
+  ein Preis pro Familie wie im Original. Grundlage: Ø 5,9 Münzen pro Abschnitt (60 Einheiten), Strecke
   nach T Sekunden = 11·T + 0,02·T², davon 60 % eingesammelt → ein Ø-Run von 60 s
   bringt ~40 Münzen. Ziel: erstes Skin in der ersten Session, erster FREETER nach
-  ~45 min, erster VAGOR nach ~2 h, alles nach ~3,3 h. Die Originalpreise von 2021
+  ~45 min, erster VAGOR nach ~2 h, alles nach ~4,8 h (bis v1.7.0 ohne FTR 500 ~3,3 h). Die Originalpreise von 2021
   (3.500 / 6.000 / 8.000) hätten über 20 h gebraucht. Der derzeit kostenlose
   Revive hebt das Einkommen pro Run grob um 50-70 % - nach dessen Umbau (v1.9.3)
   die Preise gegenprüfen. Seit v1.4.9 startet das Schiff mit 13 statt 11: Ein
@@ -1891,7 +1969,7 @@ stecken die Regeln dahinter nicht mehr im `GameManager`, sondern in `SaveData` u
   60 s also ~50 statt ~40. Ob Runs dadurch kürzer werden, zeigt das Spielen. Seit v1.5.3
   zahlen die Achievements dazu Belohnungen: bis v1.8.0 zusammen 1695 Münzen, davon 900 für
   den Besitz aller Schiffe, mit den vier der Collectibles und SPACE ACHIEVER 4695 (alle
-  Schiffe kosten 6500).
+  Schiffe kosten 9500, bis v1.7.0 6500).
 - **Merkposten: Der Spielstand ist unverschlüsselt** (früher ein TODO im
   `GameManager`, in v1.4.3 hierher verschoben). Die Datei ist lesbares JSON und
   lässt sich mit Zugriff auf den Datenordner der App ändern. Ohne Echtgeld-Käufe und
@@ -1920,7 +1998,7 @@ Familie, Preis, Modell und Antriebsflamme. Seit v1.7.0 stehen dort auch der Lack
 abgerissene Flügel für das Wrack nach dem Crash (siehe „Explosion beim Crash“ unter
 „Aufbau der Szene“). Die Assets liegen in
 `Data/Ships/`, der `ShipCatalog` daneben listet alle Schiffe in der Reihenfolge des
-Hangars: ARISTOCRAT, FREETER und VAGOR (`ShipFamily`) mit je drei Skins, das
+Hangars: ARISTOCRAT, FREETER, VAGOR und FTR 500 (`ShipFamily`) mit je drei Skins, das
 Startschiff vorn. Bis v1.4.7 hing der Shop an Kind-Indizes, mit 9 Kauf-Buttons, 11
 Bildern, einer Preisliste im `GameManager` und jedem Modell zweimal in Szene und
 Prefab.
@@ -1953,7 +2031,7 @@ Prefab.
   Familie über den Skins und an jedem Skin-Button Ecken, solange sein Schiff auf dem
   Ständer steht, und einen Haken, sobald es gekauft ist, grün unter dem geflogenen Schiff,
   hellgrau unter den anderen (Wunsch Moritz, 18.11.2026, `ShipButton.ShowState`). Der
-  `ShopScreen` setzt das für alle neun Buttons, auch die der ausgeschalteten Familien, bei
+  `ShopScreen` setzt das für alle zwölf Buttons, auch die der ausgeschalteten Familien, bei
   jedem gezeigten Schiff, jedem Kauf und jeder Wahl.
 - **Modelle sind Prefabs** in `Prefabs/Ships/2026/` (`FreeterSkin1.prefab` …, die von 2020 liegen daneben in
   `Prefabs/Ships/`), mit
@@ -1976,6 +2054,12 @@ Prefab.
   von selbst. Die `ShipCatalogTests` prüfen danach die Daten.
 - `m_skinButtonContainer` hat ein Kind pro Familie, in der Reihenfolge von
   `ShipFamily`.
+- **Eine neue Familie** (zuletzt der FTR 500 in v1.7.1): ihr Wert in `ShipFamily`, am einfachsten am Ende. Die `ShipData` speichern
+  die Familie als Nummer, weiter vorn müssten alle dahinter ihre ändern, Spielstände kennen nur die IDs der Schiffe. Der FTR 500
+  steht hinter dem VAGOR, obwohl er weniger kostet (Moritz, 27.12.2026: „als letztes, also nach dem VAGOR“). Über den Skins steht
+  der Name des Werts, einen mit Leerzeichen gibt ihr `ShipFamilyNames`. Dazu braucht sie einen abgerissenen Flügel, ein
+  Flammen-Prefab und eine Gruppe mit drei Skin-Buttons. Daten und Buttons legen `new_family.cs` und `new_skin_buttons.cs` in
+  `Recordings/Ships/Scripts/` an, die Schritte stehen dort in `Anleitung.md`.
 - `PlayerShip.Ship` ist das *geflogene* Schiff, `m_shownShip` im `ShopScreen` das
   gerade im Hangar *angesehene*. Flammen und alles im Spiel gehören zum geflogenen -
   die Verwechslung zeigte früher eine falsche, neben dem Schiff schwebende Flamme.
@@ -1983,8 +2067,9 @@ Prefab.
 **Antriebsflammen** sind seit v1.7.0 neu, von Claude gebaut (Moritz, 25.12.2026: „flammen kannste
 erstmal so wie im look 8 machen, aber wird sich dann ändern wenn wir dann die schiffe gemacht haben“):
 heller Kern, orange Flamme, weicher Schein und ein dünner Schweif. Sie liegen in `Prefabs/Ships/2026/`:
-`EngineFlame` ist die Flamme einer Düse, `FlameAristocrat`, `FlameFreeter` und `FlameVagor` setzen sie an
-die Düsen ihrer Familie, VAGOR hat zwei, der ARISTOCRAT dazu eine `EngineBar`, das Lichtband hinter seiner Brücke, und der
+`EngineFlame` ist die Flamme einer Düse, `FlameAristocrat`, `FlameFreeter`, `FlameFtr500` und `FlameVagor` setzen sie an
+die Düsen ihrer Familie, VAGOR hat zwei, der FTR 500 neben der großen zwei kleine ohne Schweif
+(`EngineFlameSmall`), der ARISTOCRAT dazu eine `EngineBar`, das Lichtband hinter seiner Brücke, und der
 FREETER statt der runden Flamme ein `EngineBand`. Jedes `ShipData` verweist auf die seiner Familie, die Skins
 teilen sie sich. Der `PlayerShip` setzt sie neben das Modell unter `Playership/Ship/Body` und schaltet sie für
 jedes Schiff gleich, nur über das GameObject: aus im Menü und im Hangar, an vom Start des Runs bis zum
@@ -2083,6 +2168,7 @@ hinter dem Todesbildschirm weiter, bis ein Revive ihn zurücksetzte.
 | `PlayerShip` | `RunStarted` | Flamme an |
 | | `ShipCrashed`, `ShipRevived` | Modell und Flamme aus und wieder an |
 | `CameraMotor` | `ShipCrashed` | wackelt 0,5 s (seit v1.7.0, siehe „Kamera-Shake beim Crash“ unter „Unity-Besonderheiten“) |
+| `AdaptiveResolution` | `ShipCrashed` | zählt 1,5 s lang keine Frames (seit v1.7.1, siehe „Die Auflösung regelt sich selbst“ unter „Render Pipeline: URP“) |
 | `Spaceport` | `RunStarted` | schaltet sich 3 s später aus |
 | `Hangar` | `HangarOpened`, `HangarClosed` | Hangar mit Hangar-Kamera oder Hauptkamera (bis v1.4.13 `CameraSwitch`, das Gebäude schaltete der `GameManager`) |
 | `TileManager` | `ShipRevived` | neue Abschnitte, nur mit `m_respawnsOnRevive` (die Strecke) |
@@ -2278,6 +2364,8 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     wurden sie aus genau diesen Dateien. Von der Lizenz von Lucide gilt nur der ISC-Teil, die
     angehängte MIT-Lizenz betrifft die Symbole, die Lucide von Feather übernommen hat,
     Pokal und Blatt sind nicht darunter.
+  - **Das Display bleibt an** (seit v1.7.1): Der `CreditsScreen` stellt `Screen.sleepTimeout` auf `NeverSleep` und beim Verlassen
+    zurück auf den Wert davor. Auf dem Handy ist das noch nicht geprüft.
   - **Gemessen** im Editor: Draw Calls nur des UI 4 bis 5, je nach Stelle der Rolle. Der
     Canvas baut beim Rollen in jedem Frame neu, im Mittel 0,006 ms.
 - **Achievements** (der Screen seit v1.5.2, die Achievements selbst seit v1.5.3, Vorlage
@@ -2576,8 +2664,8 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     Seit Schritt 3a steht er als Multiplikator „×1.4“ in einem Chip neben dem Score,
     `LayoutTests` nimmt ihn nicht mehr aus.
 - **Bilder liegen im Sprite Atlas** `UI/UIAtlas.spriteatlasv2` (seit v1.5.1): alle
-  UI-Bilder, die die Szene nutzt, seit v1.5.4 57 auf einer Seite von 2048 × 1024 in
-  ETC2, 2,0 MiB (auch mit den acht Leuchten der Farbschemata, siehe dort). Beim Einführen waren es 36 alte Bilder auf 2048 × 2048, 4,0 MiB.
+  UI-Bilder, die die Szene nutzt, seit v1.7.1 60 auf einer Seite von 2048 × 1024 in
+  ETC2, 2,0 MiB (mit den acht Leuchten der Farbschemata, siehe dort, und zwölf Skin-Bildern). Beim Einführen waren es 36 alte Bilder auf 2048 × 2048, 4,0 MiB.
   Einzeln lagen 35 davon unkomprimiert im Speicher, zusammen 10,7 MiB (siehe
   „Texturen“). Die Bilder eines Screens kommen damit in einem Draw Call, gemessen im
   Editor nur fürs UI, beim Einführen: Menü 2 statt 7, Hangar 1 statt 7, Settings 6 statt
@@ -2602,7 +2690,7 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
   - **Qualität:** ETC2 ist verlustbehaftet, einzeln waren die Bilder verlustfrei.
     Gemessen an den Pixeln, die die GPU bekommt: im Schnitt 0,6 von 255 Stufen
     Abweichung, 0,5 % der Pixel weichen um mehr als 16 ab. Titel und Buttons sind
-    praktisch gleich. Sichtbar wird es nur an den neun Schiffsbildern im Hangar, und erst
+    praktisch gleich. Sichtbar wird es nur an den Schiffsbildern im Hangar, und erst
     vierfach vergrößert: leichte Treppen an weichen Kanten. „Best“ statt „Normal“ senkte
     die Abweichung nur von 0,77 auf 0,63 und kostet allein beim Packen Zeit.
   - **Packen:** Der Sprite Packer steht auf „Sprite Atlas V2 - Enabled“ (Project
@@ -2739,7 +2827,7 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
     HTML: Die Münze ist seit v1.7.0 ein Bild der neuen aus dem Spiel, bis dahin war sie die
     rostige Mutter von 2020, beide so zugeschnitten, dass sie ihr Rechteck füllen (siehe
     „Texturen“). Das Schiff (`CreditsShip`, seit v1.5.2) und die Bilder
-    von ARISTOCRAT und VAGOR an ihren Skin-Buttons sind seit v1.7.0 die neuen Schiffe, wie sie im Hangar stehen. Das der Credits hat
+    an den Skin-Buttons sind seit v1.7.0 die neuen Schiffe, wie sie im Hangar stehen. Das der Credits hat
     122 × 124 Pixel und keine Platte.
 - **Ein Canvas pro Screen,** damit eine Änderung nur ihren eigenen Screen neu baut. Im
   Run baut der Canvas nur noch neu, wenn sich Score oder Münzen ändern (gemessen in 2
@@ -3239,6 +3327,24 @@ dazu, siehe „Texturen“.
 - **Mehr Stufen erst mit Grund,** etwa wenn nach dem Remaster schwache Handys ruckeln:
   dann je Stufe ein eigenes URP-Asset, und das Spiel wählt die Stufe beim Start nach
   dem Gerät. Ein Grafikmenü im Spiel ist nicht geplant (Entscheidung Oktober 2026).
+- **Ziel** (Moritz, 27.12.2026): „min 60FPS performance auf jedem gerät“. Was man kaum sieht, darf dafür
+  wegbleiben. Statt „Low/Mid/High“ gibt es deshalb ein Optimum für alle.
+
+**Die Auflösung regelt sich selbst** (seit v1.7.1): Schafft ein Handy keine 60 FPS, zeichnet es die 3D-Welt mit 90, 80 oder
+70 % der Auflösung (`renderScale` im URP-Asset). Die UI bleibt immer scharf.
+
+- **Die Regeln** stehen in der einfachen Klasse `ResolutionControl`. Es zählt der Schnitt jeder halben Sekunde ohne ihren
+  längsten Frame. Liegt er zweimal hintereinander unter 57 FPS oder einmal unter 45, geht es herunter, gleich auf die Stufe,
+  die danach reichen müsste. Spart das keine 10 %, bremst der Prozessor, dann geht es wieder hoch. Nach 5 s ohne Ruckeln
+  versucht sie eine Stufe mehr. Jede Wartezeit verdoppelt sich, bis 5 Minuten, so wechselt das Bild nicht ständig.
+- **`AdaptiveResolution`** unter `Systems` gibt ihr die Frames, außer denen in der ersten Sekunde einer Szene und 1,5 s nach
+  einem Crash. Was das Handy schafft, bleibt über das Neuladen der Szene bekannt. Im Editor ist sie aus: Er ruckelt aus
+  eigenen Gründen, und das Asset behielte den Wert nach dem Play Mode. Beim Laden der Szene stellt sie ihn dort auf 1, ein
+  Skript, das ihn ändern will, tut das danach.
+- **Simuliert** an 28 Handys mit je 6,6 Minuten Spiel, auf einem echten noch nicht gemessen: Reicht der Grafikchip bei voller
+  Auflösung nur für 28 FPS, werden es im Mittel 52, einem noch viel langsameren hilft es nicht immer. Bremst der Prozessor,
+  bleibt die volle Auflösung.
+- Unitys Dynamic Resolution ginge auf Android nur mit Vulkan.
 
 **HDR ist aus** (seit v1.4.12, `m_SupportsHDR` im URP-Asset, das die
 Qualitätsstufe nutzt). Ohne Post-Processing brauchte nichts den größeren
@@ -3268,6 +3374,35 @@ Asset, seit v1.5.0 im Repo: Builds lassen die Shader-Varianten für Schatten und
 zusätzliche Lichter jetzt weg (siehe unten). Kommen im Remaster (v1.7.0) Schatten
 oder weitere Lichter dazu, beides hier wieder einschalten, sonst bleiben sie
 unsichtbar.
+
+**Kantenglättung: MSAA 4x** (seit v1.7.1, `m_MSAA: 4` im URP-Asset und dieselbe Zahl in der Qualitätsstufe, sonst stellt Unity
+beim Start um). Dabei färbt ein Dreieck auch Pixel, deren Mitte neben ihm liegt. Was es von seinen Ecken bekommt (Licht, Lack, Dunst,
+Normalen), läuft dort über die Ecken hinaus, und an den Kanten stehen zu helle und zu dunkle Punkte. Mit HDR und Bloom
+wurden daraus weiße Lichtbälle an den Asteroiden.
+
+- **`centroid`** hält solche Werte im Dreieck, ein neuer Shader braucht es auch. Ohne bleiben die Position, aus der ein
+  Shader Ableitungen rechnet, und der Platz im Rauschen. `BendWorld` hat es noch nicht, den nutzen nur die Modelle von
+  2020 (Classic Mode, v1.9.1).
+- **Facetten aus Ableitungen** (`Asteroid`, `ExplosionFire`, `PowerCore`) haben genau von der Seite gesehen keine
+  Richtung, heraus kommt NaN. Das fängt `IsFinite` ab. Ein Vergleich wie `dot(n, n) > 0.5` reicht dafür nicht, den darf
+  der Compiler umdrehen.
+- **Gezählt** an 102 Momenten mit Fließkommawerten, mit 2x und 4x zusammen: vorher 188 Pixel NaN und rund 30 pro Bild
+  unter null, nachher keiner. Ohne Kantenglättung blieb das Bild gleich, alte und neue Shader im selben Moment verglichen.
+- **Bloom** bringt fast nichts, der Schein ist überall schon gezeichnet (verglichen in Menü, Hangar, Run und Explosion).
+- **Was das Handy pro Bild rechnet,** gezählt an 19 Momenten als Pixel mal Anweisungen ihres Shaders, v1.7.0 ist 100:
+
+  | | Run, erste 4 s | Run danach | Tunnel | Hangar | Menü | Explosion |
+  |---|---|---|---|---|---|---|
+  | nur das Bild vom Himmel | 100 | 32 | 100 | 82 | 61 | 69 |
+  | dazu 4x, so ist es jetzt | 110 | 43 | 104 | 95 | 76 | 79 |
+  | auf einem schwachen Handy (70 %) | 58 | 25 | 53 | 52 | 43 | 44 |
+
+  4x allein kostet 4 bis 15 % mehr. Meta misst auf der Quest (Adreno) damit rund 10 bis 15 % mehr GPU-Zeit, das passt.
+- **Am teuersten** ist kurz die Explosion (gut fünfmal so viel wie der Run), dann Hangar, Tunnel und Menü (2 bis 3-mal).
+- **So wird gezählt:** `cost.cs` gibt jedem Shader eine Kopie, die ihre Pixel in einen Puffer zählt. In seinen eigenen
+  Durchgängen lässt URP das nicht zu, das Skript zeichnet die Szene deshalb selbst (im Run auf 0,00 % der Pixel gleich).
+- Bilder, Film und Skripte liegen in `Space-Escaper/Recordings/Graphics/`, den Ordner ignoriert Git, die Schritte stehen
+  dort in `Scripts/Anleitung.md`.
 
 **Bilder vorher und nachher** nimmt im Play Mode `unity command capture game_view` auf
 (`--source screen` ist der Standard), über den Bildschirm wie auf dem Handy. Die Aufnahme rendert
@@ -3299,7 +3434,7 @@ Münze, Münzstaub, Explosion, Flammen, Asteroiden, Hangar, Raumhafen und Schiff
 3 auf `ANIMO/EngineFlame`, je 2 auf `ANIMO/ExplosionWreck`, `ANIMO/Coin`, `ANIMO/SoftShadow` und `ANIMO/Spaceport`, je 1 auf
 `ANIMO/ExplosionFire`, `ANIMO/Dust`, `ANIMO/CoinGlow`, `ANIMO/Hangar`, `ANIMO/PowerCore`, `ANIMO/PowerGlow` und
 `ANIMO/Ship`), 4 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
-jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
+jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel, das Material für sein Bild entsteht erst zur Laufzeit), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
 `Materials/Skybox/Background.mat`).
 
 **Always Included Shaders** (Project Settings > Graphics) kommen in jeden Build, auch
@@ -3506,9 +3641,9 @@ Messbuild gemessen:
 | Frame Timing Stats | an | brauchen der Rendering Debugger („Display Stats“) und die Messung, vor v2.0 entscheiden |
 
 - Frame Pacing, Multithreaded Rendering und Vulkan kommen mit den Tests auf mehr Handys
-  vor v2.0 wieder auf den Tisch, am ehesten zusammen. Für Displays mit 90 Hz spricht
-  eher etwas für Frame Pacing: Laut einem Unity-Mitarbeiter (2021) schaltet es
-  Displays, die das können, auf 60 Hz um. Multithreaded Rendering war für Android
+  vor v2.0 wieder auf den Tisch, am ehesten zusammen. Auf Displays mit 90 Hz braucht es
+  Frame Pacing nicht, dort bittet das Spiel seit v1.7.1 selbst um 60 Hz (siehe
+  „Bildrate“). Multithreaded Rendering war für Android
   schon im ersten Stand des Repos aus (`mobileMTRendering` nennt nur iPhone und tvOS),
   Unity hat es in neuen Projekten an.
 - **„Run In Background“** steht in den Player Settings für alle Plattformen, auch für
@@ -3553,6 +3688,11 @@ Messbuild gemessen:
   Garbage enthalten Scene View und Fenster. Brauchbar ist dort nur die Arbeit des Spiels,
   PlayerLoop minus `WaitForTargetFPS`. Vor dem Remaster (24.12.2026) waren das im Menü 1,3 ms
   und im Run 1,6 ms pro Frame.
+- **Memory Profiler** (`com.unity.memoryprofiler` 1.2.2, am 26.12.2026 einmal benutzt und wieder entfernt, denn ein Teil des
+  Pakets käme in jeden Build): In Menü, Hangar und Run liegen dieselben 74 Meshes, 58 Texturen und 23 Sounds im Speicher, im
+  Run kommen nur Felsen, Münzen und Texte dazu, und nichts bleibt liegen. Auf Android belegen sie gerechnet 14,6 MB (die Modelle
+  von 2020 waren 31,6), 7,6 und 1,7 MB. Auf dem Handy ist das nicht gemessen. Aufnehmen geht auch ohne das Paket, mit
+  `unity command diagnostics memory_snapshot`, zum Auswerten braucht es das.
 - **Android misst selbst,** auch in Release-Builds: `dumpsys SurfaceFlinger --timestats`
   (wann jedes Bild am Display ankam), `dumpsys meminfo com.ANIMOGames.SpaceEscaper`
   (Speicher als PSS) und `dumpsys thermalservice` (Temperaturen, Drosselung).
@@ -3562,7 +3702,7 @@ Messbuild gemessen:
 - **Spielen per adb:** `adb shell input tap x y` auf Punkte, die man pro Handy und
   Auflösung aus einem Screenshot abliest (`adb exec-out screencap -p`). Für Runs über
   Minuten den Haken „Invincible“ setzen und in den Entwickleroptionen „Wach bleiben“
-  an, das Spiel setzt kein `Screen.sleepTimeout`. Eine Benachrichtigung oben fängt
+  an, das Spiel hält das Display nur in den Credits wach. Eine Benachrichtigung oben fängt
   Taps ab, vorher `adb shell cmd statusbar collapse`. Ob ein Tap ankam, per Screenshot
   prüfen: In v1.5.0 ging einmal auch ohne Benachrichtigung einer verloren.
 - **Vergleichen:** Varianten erst messen, wenn das Handy wieder auf Ruhetemperatur ist

@@ -115,17 +115,18 @@ Shader "ANIMO/ExplosionFire"
                 float3 center     : TEXCOORD2;
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
-                float4 positionCS            : SV_POSITION;
-                float3 positionWS            : TEXCOORD0;
-                half3  normalWS              : TEXCOORD1;
-                half4  lump                  : TEXCOORD2;
-                float3 place                 : TEXCOORD3;
-                half3  weights               : TEXCOORD4;
-                half3  outwards              : TEXCOORD5;
-                half   middle                : TEXCOORD6;
-                nointerpolation half facet   : TEXCOORD7;
+                float4 positionCS          : SV_POSITION;
+                float3 positionWS          : TEXCOORD0;
+                centroid half3 normalWS    : TEXCOORD1;
+                centroid half4 lump        : TEXCOORD2;
+                float3 place               : TEXCOORD3;
+                centroid half3 weights     : TEXCOORD4;
+                centroid half3 outwards    : TEXCOORD5;
+                centroid half middle       : TEXCOORD6;
+                nointerpolation half facet : TEXCOORD7;
             };
 
             Varyings Vertex(Attributes input)
@@ -170,6 +171,8 @@ Shader "ANIMO/ExplosionFire"
                 half3 view         = SafeNormalize(_WorldSpaceCameraPos - input.positionWS);
                 half3 smoothNormal = normalize(input.normalWS);
                 half3 flatNormal   = normalize(cross(ddy(input.positionWS), ddx(input.positionWS)));
+                // A facet seen exactly from the side has no direction (see Asteroid.shader).
+                flatNormal         = IsFinite(dot(flatNormal, flatNormal)) ? flatNormal : smoothNormal;
                 // Which way the derivatives point depends on the graphics API.
                 flatNormal         = dot(flatNormal, smoothNormal) < 0.0 ? -flatNormal : flatNormal;
                 half  facing       = saturate(dot(lerp(smoothNormal, flatNormal, _Facets * 0.35), view));
@@ -197,7 +200,8 @@ Shader "ANIMO/ExplosionFire"
 
                 // Sun and fire light the smoke, the fire from the side the lump comes from. Smoke has no facets.
                 Light mainLight = GetMainLight();
-                half3 normal    = normalize(lerp(smoothNormal, flatNormal, _Facets * saturate(heat * 2.0 + 0.6)));
+                half3 normal    = SafeNormalize(lerp(smoothNormal, flatNormal,
+                                                     _Facets * saturate(heat * 2.0 + 0.6)));
                 half  sun       = saturate(dot(normal, mainLight.direction) * 0.75 + 0.25);
                 half  fromFire  = saturate(0.35 - 0.65 * dot(normal, input.outwards)) * saturate(heat + 0.35);
                 half  shade     = lerp(1.0, 0.3, crease) * (0.35 + 0.65 * noise.r);
