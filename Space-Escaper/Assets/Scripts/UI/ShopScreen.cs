@@ -191,10 +191,17 @@ namespace SpaceEscaper
             }
         }
 
-        // Wraps around at both ends of the hangar.
+        // Wraps around at both ends of the hangar and passes the families the Classic Mode does not have.
         private ShipFamily GetAdjacentFamily(int step)
         {
-            return (ShipFamily)(((int)m_shownShip.Family + step + s_familyCount) % s_familyCount);
+            ShipFamily family = m_shownShip.Family;
+            do
+            {
+                family = (ShipFamily)(((int)family + step + s_familyCount) % s_familyCount);
+            }
+            while (!ClassicMode.HasShip(m_shipCatalog.GetFirstShipOfFamily(family)));
+
+            return family;
         }
 
         private static void ShowOnlyChild(Transform container, int index)

@@ -9,7 +9,7 @@ Arbeit passiert in unregelmäßigen Sessions.
 
 Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 
-- `Space-Escaper/Assets/Scripts/` - 83 Skripte, ~8800 Zeilen, alle im Namespace
+- `Space-Escaper/Assets/Scripts/` - 87 Skripte, ~9000 Zeilen, alle im Namespace
   `SpaceEscaper` (Stil siehe „Code-Stil“), in Ordnern nach Bereich (siehe
   „Ordnerstruktur“). Einstiegspunkte: `Game/GameManager.cs` (Spielzustand),
   `Game/RunScore.cs` (Score und Münzen eines Runs), `Ship/PlayerMotor.cs` und
@@ -21,7 +21,7 @@ Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
   `Achievements/AchievementProgress.cs` (Achievements, siehe „Achievements“ unter „UI“),
   `Colorways/ColorwayManager.cs` und `Colorways/ColorwayColor.cs` (Farbschemata, siehe
   „Farbschemata“ unter „UI“), `Languages/LanguageManager.cs` und `UI/LocalizedText.cs`
-  (Sprachen, siehe „Sprachen“ unter „UI“).
+  (Sprachen, siehe „Sprachen“ unter „UI“), `ClassicMode/ClassicMode.cs` (siehe „Classic Mode“).
 - `Space-Escaper/Assets/Tests/` - EditMode-Tests in `EditMode/`, die PlayMode-Tests in
   `PlayMode/`, siehe „Tests“.
 - `Space-Escaper/Assets/Editor/` - das Test-Menü im Editor, siehe „Tests“.
@@ -302,7 +302,7 @@ Grund zeigt. Ein neunter (`TheHangarSlidesToTheNextFamily`) tippt den Pfeil im H
 fährt auf dem Boden zum unteren Bildrand, die Familie wechselt erst, wenn Plattform und Schiff außer
 Sicht sind (kein Renderer im Sichtfeld der Hangar-Kamera), die nächste kommt von dort zurück, ein
 zweiter Tipp während der Fahrt ändert nichts, und am Ende stehen Plattform und Ständer wieder an
-ihrem Platz. Ein zehnter (`SwitchesSlideTheirKnob`) tippt den Schalter „Classic Mode“ und prüft,
+ihrem Platz. Ein zehnter (`SwitchesSlideTheirKnob`) tippt den Schalter der Vibration (bis v1.7.1 „Classic Mode“) und prüft,
 dass sein Knopf gleitet, und der Test des Popups im Run, dass es von oben hereinfällt und dabei
 sichtbar wird und nach seiner Zeit wieder hinaufsteigt und ausblendet, bevor das nächste kommt. Der
 erste Test prüft seit v1.5.5 auch, dass „NEW HIGHSCORE“ und die Karte der Achievements auf dem
@@ -333,7 +333,8 @@ Schiff mit seinem Collider aber nicht, und dass es nach einer Sekunde wieder ger
 (`CrashesAndCoinsVibrateUnlessSwitchedOff`) hört auf
 `Vibration.Vibrated`: Münze und Crash vibrieren, jedes auf seine Art, ausgeschaltet nichts, und beide Male steht der Schalter
 gleich im Spielstand. Der erste Test prüft beim Crash auch, dass die Kamera ein wenig wackelt und beim Todesbildschirm
-wieder ruhig ist. `SaveDataTests` prüft, dass die Vibration an ist, bis man sie ausschaltet. Ein zweiundzwanzigster
+wieder ruhig ist. `SaveDataTests` prüft, dass die Vibration an ist, bis man sie ausschaltet, und seit v1.7.2, dass der
+Classic Mode aus ist, bis man ihn einschaltet. Ein zweiundzwanzigster
 (`TwoQuickSwipesRollTheShip`) wischt zweimal schnell zur selben Seite, von der Mitte zum Rand, über zwei Spuren und am
 Rand auf der Stelle. Das Schiff rollt jedes Mal genau einmal ganz herum, zur richtigen Seite und ohne seinen Collider,
 auch bei einem dritten Wischer. Zwei langsame und zwei zu verschiedenen Seiten rollen es nicht. Der Test läuft mit fester
@@ -660,7 +661,7 @@ nur Ordner.
 |---|---|
 | `Audio/` | Clips in `Classic/` und `New/`, die beiden Banks, der Mixer, in `New/` das Ableton-Projekt der neuen SFX |
 | `Branding/` | App-Icon, Splash-Logos und Splash-Hintergrund (Player Settings), Banner, weitere Logos |
-| `Data/` | ScriptableObjects mit Spieldaten, nach Gruppe (`Ships/`: ein `ShipData` pro Schiff und der `ShipCatalog`, `Achievements/`: ein `AchievementData` pro Achievement und der `AchievementCatalog`, `Colorways/`: ein `ColorwayData` pro Farbschema und der `ColorwayCatalog`, `Languages/`: ein `LanguageData` pro Sprache, ihre Texte als JSON und der `LanguageCatalog`) |
+| `Data/` | ScriptableObjects mit Spieldaten, nach Gruppe (`Ships/`: ein `ShipData` pro Schiff und der `ShipCatalog`, `Achievements/`: ein `AchievementData` pro Achievement und der `AchievementCatalog`, `Colorways/`: ein `ColorwayData` pro Farbschema und der `ColorwayCatalog`, `Languages/`: ein `LanguageData` pro Sprache, ihre Texte als JSON und der `LanguageCatalog`, `ClassicMode/Resources/`: `ClassicLook` mit allem von 2020) |
 | `Editor/` | Werkzeuge für den Editor: das Test-Menü und seine Assembly Definition |
 | `Materials/` | Materialien, nach Gruppe |
 | `Models/` | `.fbx` und `.blend`-Quellen samt ihren Texturen, nach Gruppe |
@@ -675,7 +676,8 @@ nur Ordner.
 | `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe „UI“) |
 
 - **Gruppen heißen in allen Typ-Ordnern gleich:** `Asteroids`, `Coin`, `Explosion` (seit
-  v1.7.0), `Hangar`, `PixPal` (die gemeinsame Farbpalette, seit v1.7.0), `Ships`, `Spaceport` und `Skybox`. Was zum
+  v1.7.0), `Hangar`, `PixPal` (die gemeinsame Farbpalette, seit v1.7.0), `Ships`, `Spaceport`, `Skybox` und
+  `ClassicMode` (nur, was der Modus eigens braucht, seit v1.7.2). Was zum
   Schiff gehört, liegt also in `Models/Ships/`, `Materials/Ships/`,
   `Textures/Ships/` und `Prefabs/Ships/`. `Animations/` gibt es seit Schritt 4 von
   v1.5.1 nicht mehr, sein letzter Inhalt war der Animator von „Tap to Start“ (siehe
@@ -688,7 +690,7 @@ nur Ordner.
   erstmal überall dann so machen“): Neue Modelle, Materialien, Texturen, Prefabs und
   Effekte kommen in ihrer Gruppe in einen Unterordner ihres Jahres, etwa
   `Models/Ships/2026/` und `Textures/Ships/2026/`, wie die UI-Bilder. Das Alte bleibt, wo
-  es ist, der Classic Mode (v1.7.2) soll es zeigen. `Audio/` trennt dasselbe schon mit
+  es ist, der Classic Mode zeigt es (siehe dort). `Audio/` trennt dasselbe schon mit
   `Classic/` und `New/`.
 - **Modellordner nur als Ganzes verschieben:** Die `.blend`-Quellen verlinken ihre
   Texturen relativ im eigenen Ordner (siehe „Benennung von Dateien und
@@ -696,7 +698,7 @@ nur Ordner.
   `Models/` beieinander und nicht in `Textures/`.
 - **Skripte liegen nach Bereich** (seit v1.5.0, bis dahin flach, Entscheidung Oktober
   2026): `Achievements/` (Daten, Regeln und Zählen der Achievements, seit v1.5.3),
-  `Audio/` (`AudioSystem`, `AudioBank`), `Colorways/` (Daten, Rollen und Wahl der
+  `Audio/` (`AudioSystem`, `AudioBank`), `ClassicMode/` (seit v1.7.2), `Colorways/` (Daten, Rollen und Wahl der
   Farbschemata, seit v1.5.4), `Languages/` (Sprachen und ihre Texte, seit v1.6.0), `Game/`
   (Spielzustand, Score, Bildrate, Auflösung, Vibration,
   Test-Panel), `Save/` (Spielstand), `Ship/` (das Schiff, seine Eingabe, seine Neigung, sein
@@ -746,7 +748,7 @@ behalten dadurch ihre Weltposition.
 
 | Root-Objekt | Inhalt |
 |---|---|
-| `Systems` | `GameManager`, `RunScore`, `AchievementTracker`, `Hangar`, `TileManager`, `FieldManager`, `SpinManager`, `FloatingOrigin`, `EventSystem`, `ColorwayManager`, `LanguageManager`, `AdaptiveResolution` |
+| `Systems` | `GameManager`, `RunScore`, `AchievementTracker`, `Hangar`, `TileManager`, `FieldManager`, `SpinManager`, `FloatingOrigin`, `EventSystem`, `ColorwayManager`, `LanguageManager`, `AdaptiveResolution`, `ClassicMode` |
 | `AudioSystem` | bleibt im Root, `DontDestroyOnLoad` wirkt nur auf Root-Objekte |
 | `Playership` | bleibt im Root, eine leere Gruppe wie die anderen. Das Schiff selbst ist ihr Kind `Ship` (`CharacterController`, `PlayerMotor`, `PlayerShip`) und bewegt sich jeden Frame. Darin hält `Body` (`ShipTilt`, seit v1.7.0) Modell und Flamme, nur er neigt sich |
 | `Cameras` | `MainCamera`, `ShopCamera` |
@@ -1036,12 +1038,12 @@ behalten dadurch ihre Weltposition.
   - **Der Schein und der Dunst haben dieselbe Farbe:** die Fog-Farbe der Szene (Window > Rendering > Lighting >
     Environment, Mode „Linear“, 40 bis 330 Einheiten). `Space.hlsl` rechnet daraus für jede Blickrichtung, wie blau es dort
     ist, so verschwindet Entferntes genau im Himmel dahinter. Ohne Fog wäre auch der Schein weg, das prüft `SceneTests`.
-    Die Shader der Welt (`Asteroid`, `BendWorld`, `Coin`, `CoinGlow`) nehmen `GetHaze` statt Unitys `MixFog`, pro Eckpunkt. Ein
+    Die Shader der Welt (`Asteroid`, `Coin`, `CoinGlow`) nehmen `GetHaze` statt Unitys `MixFog`, pro Eckpunkt. Ein
     neuer Shader für etwas Entferntes braucht es auch.
   - **Neben der Strecke** (ab 9 Einheiten) liegt der Dunst so tief, als wäre alles 110 Einheiten weiter weg. Daran
     erkennt man Hintergrund und Hindernis, ohne eigene Materialien.
   - **Licht:** Sonne `#FFFAF4` mit 1,05, ihre Richtung ist die alte. Umgebungslicht als Gradient (`#6C7C9C`, `#5C698C`,
-    `#3F4565`), bis dahin kam es aus Unitys Standard-Himmel. `BendWorld` hat dazu einen schwachen hellen Rand (`_RimLight`).
+    `#3F4565`), bis dahin kam es aus Unitys Standard-Himmel.
   - **Nur einmal gerechnet** (seit v1.7.1, Moritz, 27.12.2026: „Ja hört sich gut an. Mache das“): Pro Pixel kostet der
     Himmel 109 Anweisungen, an Sternen und Planet bis zu 72 mehr, und im Run sind im Mittel 83 % der Pixel Himmel. Nach dem
     Schwenk am Start steht die Kamera aber fast still. `SkyPicture` an beiden Kameras malt ihn deshalb in ein Bild und zeigt
@@ -1058,7 +1060,7 @@ behalten dadurch ihre Weltposition.
       Welt stehen.
     - **Verglichen** im selben Frame (`sky_compare.cs`): in Ruhe höchstens 3 von 255 Stufen anders, das ist die Körnung.
       Solange sich die Kamera noch leicht dreht, weichen 0,2 % der Pixel ab, alles Sterne, auch vergrößert kaum zu sehen.
-  - **Der von 2020** (`Background.mat`, `Textures/Skybox/Background.png`) bleibt für den Classic Mode (v1.7.2).
+  - **Der von 2020** (`Background.mat`, `Textures/Skybox/Background.png`) ist der des Classic Mode.
   - **Bilder und Skripte** liegen in `Space-Escaper/Recordings/Sky/`, den Ordner ignoriert Git.
 - **Hangar und Plattform** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „So wie du gemacht hast
   ist fein“): dieselben Maße und Teile wie 2020, nur mit gebrochenen Kanten, echten Fugen, Lüftungsgittern und Lampen.
@@ -1079,8 +1081,9 @@ behalten dadurch ihre Weltposition.
     und Tablets hindurch. Der Platz zwischen ihr und der Kamera bleibt deshalb frei.
   - **Gemessen** im Editor, im Wechsel mit dem alten: 9 statt 8 Draw Calls und mit dem ARISTOCRAT 37.000 statt 20.000
     Dreiecke. Pro Pixel 114 statt 92 Anweisungen, zwei Texturen wie bisher. Auf dem Handy ist noch nichts gemessen.
-  - **Die beiden alten** bleiben für den Classic Mode (v1.7.2): `Prefabs/Hangar/Hangar.prefab` vom Januar 2021, den das Spiel
-    bis v1.6.0 zeigte, und `HangarAlternative.prefab` vom September 2020 (siehe „Bekannte Altlasten“).
+  - **Alt gibt es zwei:** `Hangar2.fbx` mit `HangarAlternative.mat` vom September 2020 zeigt der Classic Mode.
+    `Prefabs/Hangar/Hangar.prefab` vom Januar 2021, den das Spiel bis v1.6.0 zeigte, braucht nichts mehr (siehe „Bekannte
+    Altlasten“).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Hangar/`, den Ordner ignoriert
     Git, die Schritte stehen dort in `Scripts/Anleitung.md`.
 - **Raumhafen** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 26.12.2026): dieselbe Station wie 2020, am Original
@@ -1108,8 +1111,8 @@ behalten dadurch ihre Weltposition.
   - **Gemessen** im Editor im Menü, im Wechsel mit dem alten: 12 statt 8 Draw Calls, im ganzen Bild 91.000 statt 184.000 Dreiecke
     und 125.000 statt 175.000 Eckpunkte. Pro Pixel 103 statt 92 Anweisungen und zwei Texturen statt einer. Auf dem Handy ist noch
     nichts gemessen.
-  - **Die beiden alten** bleiben für den Classic Mode (v1.7.2): `Prefabs/Spaceport/Spaceport.prefab` vom Januar 2021, den das
-    Spiel bis v1.6.0 zeigte, und `NerousSpaceportLowPoly.fbx` vom September 2020 (siehe „Bekannte Altlasten“).
+  - **Alt gibt es zwei:** `NerousSpaceportLowPoly.fbx` vom September 2020 zeigt der Classic Mode. `Prefabs/Spaceport/Spaceport.prefab`
+    vom Januar 2021, den das Spiel bis v1.6.0 zeigte, braucht nichts mehr (siehe „Bekannte Altlasten“).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Spaceport/`, den Ordner ignoriert Git,
     die Schritte stehen dort in `Scripts/Anleitung.md`.
 - **ARISTOCRAT** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „Ja dann leg los mit
@@ -1140,8 +1143,7 @@ behalten dadurch ihre Weltposition.
   - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 3 Draw Calls und 5.200 Dreiecke mehr, samt Leiste. Pro Pixel 99
     statt 40 Anweisungen und zwei Texturen statt einer, das Schiff füllt aber nur wenige Prozent des Bilds. Auf dem Handy ist noch
     nichts gemessen.
-  - **Das von 2020** (`Prefabs/Ships/AristocratSkin1.prefab` usw. mit Modellen, Materialien und Paletten) bleibt für den Classic
-    Mode (v1.7.2).
+  - **Das von 2020** (`Prefabs/Ships/AristocratSkin1.prefab` usw. mit Modellen, Materialien und Paletten) zeigt der Classic Mode.
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Ships/`, den Ordner ignoriert Git, die
     Schritte stehen dort in `Scripts/Anleitung.md`. `hull.py` hat die Bausteine für alle Schiffe, `aristocrat_mesh.py`,
     `freeter_mesh.py`, `ftr500_mesh.py` und `vagor_mesh.py` die Maße und Teile je eines.
@@ -1160,7 +1162,7 @@ behalten dadurch ihre Weltposition.
   - **Gemessen** im Editor, im Run im Wechsel mit dem alten: 1 Draw Call mehr, dafür 40.000 Dreiecke und 74.000 Eckpunkte weniger.
     Auf dem Handy ist noch nichts gemessen.
   - **Den alten** (`Prefabs/Ships/VagorSkin1.prefab` usw. mit Modell, Materialien und Paletten) braucht das Spiel nicht mehr,
-    auch der Classic Mode (v1.7.2) nicht: Er kam erst mit v1.3.0. Gelöscht wird er erst, wenn Moritz es sagt.
+    auch der Classic Mode nicht: Er kam erst mit v1.3.0. Gelöscht wird er erst, wenn Moritz es sagt.
 - **FREETER** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut wie die anderen beiden, 26.12.2026: „Dann
   mach mal den Freeter“): dasselbe Schiff wie 2020, am Original vermessen. `Models/Ships/2026/Freeter.fbx` (samt `.blend`) hat die
   drei Skins in derselben Form (7.119 Dreiecke), Beine und Schatten. Shader, Material und Glut sind die des ARISTOCRAT.
@@ -1177,8 +1179,7 @@ behalten dadurch ihre Weltposition.
     Streifen von Skin 3 im Hangar grau.
   - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 1 Draw Call, 3.000 Dreiecke und 2.000 Eckpunkte mehr. Auf dem
     Handy ist noch nichts gemessen.
-  - **Der von 2020** (`Prefabs/Ships/FreeterSkin1.prefab` usw. mit Modell, Materialien und Paletten) bleibt für den Classic Mode
-    (v1.7.2).
+  - **Der von 2020** (`Prefabs/Ships/FreeterSkin1.prefab` usw. mit Modell, Materialien und Paletten) zeigt der Classic Mode.
 - **FTR 500** (neu in v1.7.1, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „wie eine andere variante des freeters“): die
   vierte und letzte Familie im Hangar, nach den ersten beiden Skizzen des FREETER, eine von oben, eine von unten. So heißt er überall
   (Moritz: „Ich würde ihn einfach als "FTR 500" nennen“), auch auf seinen Armen. `Models/Ships/2026/Ftr500.fbx` (samt `.blend`) hat
@@ -1822,8 +1823,8 @@ bei 8.
 ## Bekannte Altlasten (bewusst, noch offen)
 
 - **Was zum Look von 2020 gehört, bleibt,** obwohl das Spiel es seit v1.7.0 nicht mehr nutzt
-  (Entscheidung 18.11.2026): Ein Classic Mode (v1.7.2) soll später das Original von 2020
-  zeigen, dessen UI, Sounds, Musik, Objekte und Schiffe, aber mit dem neuen Code und den
+  (Entscheidung 18.11.2026): Der Classic Mode (v1.7.2, siehe dort) zeigt das Original von 2020,
+  am Ende dessen UI, Sounds, Musik, Objekte und Schiffe, aber mit dem neuen Code und den
   heutigen Preisen. Das Remaster hat neue Modelle, Materialien, Texturen, Effekte und Sounds
   deshalb neben die alten gelegt, statt sie zu ersetzen. Die Texte im Spiel setzte 2020
   Neuropol X (`Branding/FontsUsed.txt`), deren kostenlose Lizenz keine Apps abdeckt. Sie ist
@@ -1832,8 +1833,8 @@ bei 8.
     Januar 2021 für v1.3.0, die zeigte das Spiel bis v1.6.0, und vom September 2020, kurz vor
     dem ersten Release. Die älteren sind also sehr wahrscheinlich die Originale von v1.0 bis
     v1.2: `HangarAlternative.prefab` mit orangen Streifen, ohne Plattform, und
-    `NerousSpaceportLowPoly.fbx` mit `SpaceportPalette.mat` in Weiß, Blau und Grün. Sie
-    kommen in den Classic Mode, gemeint ist der Stand von v1.2 (Moritz, 27.12.2026). Alle übrigen alten FBX sind von 2020,
+    `NerousSpaceportLowPoly.fbx` mit `SpaceportPalette.mat` in Weiß, Blau und Grün. Beide zeigt der
+    Classic Mode, gemeint ist der Stand von v1.2 (Moritz, 27.12.2026). Alle übrigen alten FBX sind von 2020,
     die des VAGOR erst vom Dezember, er kam mit v1.3.0. Im Classic Mode fehlt er deshalb, wie der FTR 500.
   - **Die Spielmusik von 2020,** „Cloud Nine“ von Hayden Folker, darf ins Spiel: Das hat der Creator damals selbst
     bestätigt (Moritz, 27.12.2026).
@@ -1887,7 +1888,7 @@ Szene, und schreibt ihn als `SaveData.json` nach `Application.persistentDataPath
 Alle Skripte lesen und ändern ihn über `SaveSystem.Data`, PlayerPrefs nutzt das
 Spiel nicht mehr.
 
-- **Gespeichert wird sofort** bei Tod, Kauf, Schiffswahl, den Schaltern für Ton und Vibration und der Wahl
+- **Gespeichert wird sofort** bei Tod, Kauf, Schiffswahl, den Schaltern für Ton, Vibration und Classic Mode und der Wahl
   eines Farbschemas oder einer Sprache, dazu beim Pausieren und Beenden der App, für die Regler von Musik und Effekten (siehe
   „Audio-System“). Bis dahin stehen Änderungen nur im Speicher.
 - **Gesamtlautstärke weg** (seit Schritt 3b von v1.5.1): Statt `m_masterVolume` stehen
@@ -1914,6 +1915,8 @@ Spiel nicht mehr.
   Handys, wenn es sie hat, sonst Englisch.
 - **Vibration** (seit v1.7.0, siehe „Vibration“): `m_isVibrationOn`, an, bis man sie ausschaltet, auch in
   einem Spielstand von davor.
+- **Classic Mode** (seit v1.7.2, siehe dort): `m_isClassicMode`, aus, bis man ihn einschaltet. Bis v1.7.1 stand dort
+  `m_useNewSounds`, wer damals die alten Sounds gewählt hatte, beginnt also mit dem heutigen Spiel.
 - **Versionsnummer:** Jede Datei trägt `m_version`, derzeit 2 (seit v1.4.8, Schiffe
   als ID statt als Nummer). Einen Stand mit anderer Version verwirft
   `SaveData.FromJson`, das Spiel fängt dann neu an (Entscheidung Oktober 2026, es
@@ -1987,7 +1990,7 @@ stecken die Regeln dahinter nicht mehr im `GameManager`, sondern in `SaveData` u
 - **Neuinstallation im Editor testen:** „Space Escaper > Reset Save (New Install)“
   (seit v1.4.11), oder von Hand: Play Mode beenden und `SaveData.json` samt einer
   eventuellen `SaveData.json.tmp` wegschieben. Der nächste Start beginnt mit 0
-  Münzen, Highscore 0, dem Startschiff, den neuen Sounds, Musik, SFX und Vibration an und beiden
+  Münzen, Highscore 0, dem Startschiff, ohne Classic Mode, Musik, SFX und Vibration an und beiden
   Reglern auf 100 %.
 - **Die alten PlayerPrefs** liegen in der Registry unter
   `HKCU\Software\Unity\UnityEditor\ANIMO Games\Space Escaper`, daneben noch der
@@ -2099,7 +2102,7 @@ der Szene ließ den FREETER von v1.4.0 bis v1.4.2 ohne sichtbaren Antrieb fliege
   echten Einheiten im Bau-Skript `flame_prefabs.cs`, es rechnet die Drehung und die Skalierung 0,085 von
   `Playership/Ship` ein. Es liegt mit dem fürs Mesh, Bildern und einem Video in
   `Space-Escaper/Recordings/Effects/`, den Ordner ignoriert Git.
-- **Die von 2020** aus Partikeln bleiben in `Prefabs/Ships/` für den Classic Mode (v1.7.2).
+- **Die von 2020** aus Partikeln (`Prefabs/Ships/FlameAristocrat.prefab` und `FlameFreeter.prefab`) zeigt der Classic Mode.
 
 **Der Preis ist Text** (seit v1.5.1): Der Shop zeigt `ShipData.Price`, ein neuer Preis
 im `ShipData` reicht. Bis dahin waren Preisschilder Bilder (`2026/PriceTag…`, davor die
@@ -2491,8 +2494,8 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
 - **Farbschemata** (seit v1.5.4, Moritz, 23.11.2026: ein eigener Screen, englische Namen,
   „Classic bleibt Classic“): sechs zur Wahl, TOXIC (bis dahin „Giftig“, das Schema einer
   Neuinstallation), CLASSIC (das Orange von 2020), MIDNIGHT, NEBULA, LAGOON und PASTEL (die
-  vier aus Version 5 der Mockups). CLASSIC gilt nur für die neue UI, der Classic Mode (v1.7.2)
-  zeigt die UI von 2020 selbst, beides ist getrennt (Moritz). Geöffnet über die Zeile COLORWAY
+  vier aus Version 5 der Mockups). CLASSIC gilt nur für die neue UI, der Classic Mode soll
+  die UI von 2020 selbst zeigen, beides ist getrennt (Moritz). Bis er sie hat, nimmt er CLASSIC. Geöffnet über die Zeile COLORWAY
   unter GAME in den Settings, sie zeigt den Namen des gewählten in seiner Leuchtfarbe. „Zurück“
   zeigt die Settings.
   - **Daten:** ein `ColorwayData` pro Schema in `Data/Colorways/` mit ID (der Schlüssel im
@@ -3174,8 +3177,7 @@ Vier Fallen, die hier schon einmal Bugs verursacht haben:
   - Die Bedienelemente für den Ton verbindet seit v1.5.0 der Screen, auf dem sie stehen,
     in `OnEnable`, und zeigt dabei den Stand des AudioSystem: unter `UI/Settings` der
     `SettingsScreen` die Regler `MusicSlider` und `SfxSlider` (seit v1.5.1, bis dahin
-    eine Gesamtlautstärke) und `ClassicModeToggle` (bis v1.5.0 „Use new Sound“, seit
-    v1.5.1 umgekehrt: an heißt die Sounds von 2020), unter `UI/PauseMenu` der
+    eine Gesamtlautstärke), bis v1.7.1 auch „Classic Mode“, der damals nur die Sounds wechselte, unter `UI/PauseMenu` der
     `PauseMenuScreen` die Schalter `MusicButton` und `SfxButton` (seit v1.5.1, bis dahin in
     den Settings). Ein neues Bedienelement für den Ton kommt in einen der beiden. Am `SfxSlider`
     selbst sitzt seit v1.7.0 ein `SliderReleaseSound`: Beim Loslassen klingt eine Münze in der neuen
@@ -3297,6 +3299,43 @@ Einschalten gleich einmal wie ein Crash.
 - **Auf dem Handy** ist noch nichts gespürt oder gemessen: wie sich beides anfühlt, ob viele Münzen hintereinander
   stören und was ein Aufruf kostet.
 
+## Classic Mode
+
+Seit v1.7.2 in Arbeit, erst einmal als Versuch auf dem Branch `test` (Moritz, 27.12.2026: „Ich will das mal jetzt versuchen
+einzubauen und dann schauen ob wir das behalten oder nicht.“). Ein Schalter in den Settings zeigt das Spiel wie das Original,
+gemeint ist v1.2 vom November 2020. Strecke, Treffer, Tempo, Kamera, Preise und Spielstand bleiben. Aus 2020 kommen bisher
+Himmel, Licht, Raumhafen, Hangar, Schiffe, Flammen und die Sounds, die es damals gab. Felsen, Münzen, Explosion und UI sind
+noch die heutigen.
+
+- **Alles Alte steht in einem Asset,** `Data/ClassicMode/Resources/ClassicLook.asset`: Himmel, Licht, Raumhafen, Hangar, das
+  Farbschema CLASSIC und zu jedem Schiff von 2020 Modell, Größe im Hangar und Flamme. Was die Szene oder ein `ShipData`
+  verlinkt, läge immer im Speicher. Aus dem `Resources`-Ordner lädt das Spiel es erst, wenn der Modus an ist, und danach
+  verschwindet es wieder (im Editor 14 MiB, übrig blieb nur die Textur des Himmels). In den Build kommt es immer.
+- **Entschieden wird einmal, wenn die Szene lädt:** `ClassicMode` unter `Systems` wacht vor allen anderen auf
+  (`DefaultExecutionOrder(-200)`), liest `SaveData.IsClassicMode` und tauscht Himmel, Licht, Raumhafen und Hangar. Was erst
+  später entsteht, fragt dort nach, wie es aussieht, bisher `PlayerShip` und `Hangar` (`GetModel`, `GetEngineFlame`,
+  `GetHangarScale`), das `AudioSystem` nach der Bank (`IsOn`). Neues, das 2020 anders aussah, macht es genauso.
+- **Der Schalter** speichert und lädt die Szene hinter der Blende neu. In der Pause ist er ausgegraut, denn das Neuladen
+  beendete den Run. Im Modus ist es die Zeile COLORWAY: Die UI zeigt CLASSIC, die eigene Wahl bleibt im Spielstand. Beide
+  Zeilen graut eine Canvas Group mit Alpha 0,16 aus, im linearen Licht so hell wie 40 % in den Mockups, und lässt Finger durch.
+- **VAGOR und FTR 500** gab es in v1.2 nicht, die Pfeile im Hangar überspringen sie (`HasShip`). Wer einen davon fliegt,
+  startet mit dem ARISTOCRAT. Im Spielstand bleibt sein Schiff stehen, bis er im alten Hangar ein anderes wählt. Flüge in
+  gekauften Schiffen zählt der `AchievementTracker` deshalb nach dem geflogenen Schiff, nicht nach dem im Spielstand.
+- **Licht gibt nur die Sonne,** weiß mit 1,0. Was sie nicht erreicht, ist schwarz, im Hangar auch der Fensterrahmen. So
+  zeigt es der Trailer von 2020, und die Szene von 2021 (`c49e85f`, Unity 2019.4) erklärt es: „Auto Generate“ war aus und das
+  Licht nie gebacken. Das blaue Umgebungslicht aus Unitys Standard-Himmel kam erst mit dem Update auf Unity 6. Am Flügel des
+  ARISTOCRAT gemessen: im Trailer (168, 182, 187), im Modus (167, 182, 191), mit dem Umgebungslicht (180, 202, 224). Heller
+  macht es `Ambient Color` im Asset.
+- **Der Dunst** beginnt im Modus erst in 10.000 Einheiten Entfernung. Den Fog auszuschalten reicht nicht, `Space.hlsl` liest
+  seine Grenzen trotzdem.
+- **Die Plattform steht still** wie 2020, eine andere Familie ist sofort da. Bei der Fahrt ginge sie auf 16:9 und Tablets durch
+  die Kisten vorn links. Ihre Farben stecken in der Palette des Hangars: grau mit blaugrauen Streifen.
+- **Der Raumhafen** hat `ANIMO/BendWorld` wie alles andere von 2020. Damals war es Unitys Standard-Shader, es fehlt nur ein
+  weicher Glanz auf Kugel und Ringen, dafür kommt kein weiterer Shader in die App.
+- **Neu bauen und ansehen:** `classic_assets.cs` baut Prefabs und Asset, `classic_scene.cs` das Objekt in der Szene,
+  `classic_shots.cs` spielt den Modus über seinen Schalter durch und macht Bilder. Sie liegen mit den Bildern in
+  `Space-Escaper/Recordings/ClassicMode/`, den Ordner ignoriert Git.
+
 ## Render Pipeline: URP
 
 Das Projekt lief bis September 2026 auf der Built-in Render Pipeline und wurde auf
@@ -3383,8 +3422,7 @@ Normalen), läuft dort über die Ecken hinaus, und an den Kanten stehen zu helle
 wurden daraus weiße Lichtbälle an den Asteroiden.
 
 - **`centroid`** hält solche Werte im Dreieck, ein neuer Shader braucht es auch. Ohne bleiben die Position, aus der ein
-  Shader Ableitungen rechnet, und der Platz im Rauschen. `BendWorld` hat es noch nicht, den nutzen nur die Modelle von
-  2020 (Classic Mode, v1.7.2).
+  Shader Ableitungen rechnet, und der Platz im Rauschen. `BendWorld` hat es seit v1.7.2.
 - **Facetten aus Ableitungen** (`Asteroid`, `ExplosionFire`, `PowerCore`) haben genau von der Seite gesehen keine
   Richtung, heraus kommt NaN. Das fängt `IsFinite` ab. Ein Vergleich wie `dot(n, n) > 0.5` reicht dafür nicht, den darf
   der Compiler umdrehen.
@@ -3431,11 +3469,11 @@ Build die Dateien erneut, etwa nach Änderungen an Qualitätsstufen oder Rendere
 neuen Stand in einem eigenen Commit aufnehmen, nicht vermischt mit inhaltlichen
 Änderungen.
 
-Shader-Verteilung: 28 Materialien auf `ANIMO/BendWorld` (seit v1.7.0 nur noch Modelle von 2020), seit v1.7.0 37 für
+Shader-Verteilung: 29 Materialien auf `ANIMO/BendWorld` (seit v1.7.0 nur noch Modelle von 2020), seit v1.7.0 37 für
 Münze, Münzstaub, Explosion, Flammen, Asteroiden, Hangar, Raumhafen und Schiffe (14 auf `ANIMO/Asteroid`, 5 auf `ANIMO/Glow`,
 3 auf `ANIMO/EngineFlame`, je 2 auf `ANIMO/ExplosionWreck`, `ANIMO/Coin`, `ANIMO/SoftShadow` und `ANIMO/Spaceport`, je 1 auf
 `ANIMO/ExplosionFire`, `ANIMO/Dust`, `ANIMO/CoinGlow`, `ANIMO/Hangar`, `ANIMO/PowerCore`, `ANIMO/PowerGlow` und
-`ANIMO/Ship`), 4 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
+`ANIMO/Ship`), 3 auf URP/Lit, 7 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
 jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel, das Material für sein Bild entsteht erst zur Laufzeit), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020,
 `Materials/Skybox/Background.mat`).
 
@@ -3455,7 +3493,7 @@ Wichtig bei Änderungen daran:
   passen Schatten und Tiefe nicht zur sichtbaren Geometrie. Im Built-in erledigte
   das `addshadow`.
 - Property-Namen `_MainTex` und `_Curvature` sind bewusst URP-untypisch beibehalten
-  (statt `_BaseMap`), damit die 28 Materialien ihre Zuweisungen und Werte behalten.
+  (statt `_BaseMap`), damit die 29 Materialien ihre Zuweisungen und Werte behalten.
   Beim Umbenennen wären sie alle weg.
 - Alle Properties gehören in den einen `UnityPerMaterial`-CBUFFER, sonst bricht die
   SRP-Batcher-Kompatibilitaet.
@@ -3525,7 +3563,8 @@ danach, wie groß eine Textur höchstens auf dem Bildschirm erscheint. Gemessen 
   Größer importiert wären sie schärfer, das gehört zum Remaster (v1.7.0).
 - Hangar und Raumhafen (`HangarColor`, `NerousColor`, je zwei) 512, aus der Explosion
   von 2020 `Debris` 128 und `shockwave` 256: nur halbiert, damit das Handy dieselbe Größe
-  zeigt wie mit Half Res. Ob weniger reicht, ist nicht gemessen. Seit v1.7.0 braucht sie nur noch der
+  zeigt wie mit Half Res. Ob weniger reicht, ist nicht gemessen. Seit v1.7.0 zeigt das Spiel sie nicht mehr.
+- Die Paletten vom September 2020 (`HangarAlternativeColor`, `SpaceportPalette`) 512 ohne Alphakanal, seit v1.7.2 für den
   Classic Mode.
 
 **Paletten** (Schiffe, Asteroiden-Atlas) sind Felder aus je einer Farbe, getrennt von

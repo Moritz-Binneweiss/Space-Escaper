@@ -6,8 +6,8 @@ namespace SpaceEscaper
 {
     /// <summary>
     /// Everything the game keeps between sessions: coins, highscore, ships, audio settings, the achievements, the
-    /// colorway and language of the UI and whether the phone vibrates. <see cref="SaveSystem"/> stores it as one JSON
-    /// file.
+    /// colorway and language of the UI, whether the Classic Mode is on and whether the phone vibrates.
+    /// <see cref="SaveSystem"/> stores it as one JSON file.
     /// </summary>
     /// <remarks>
     /// The field names are the keys in the file. A renamed field loses its value in
@@ -24,7 +24,7 @@ namespace SpaceEscaper
         [SerializeField] private int m_highscore;
         [SerializeField] private string m_currentShipId = "";
         [SerializeField] private List<string> m_unlockedShipIds = new List<string>();
-        [SerializeField] private bool m_useNewSounds = true;
+        [SerializeField] private bool m_isClassicMode;
         [SerializeField] private bool m_isMusicMuted;
         [SerializeField] private bool m_isSfxMuted;
         [SerializeField] private float m_musicVolume = 1f;
@@ -66,10 +66,14 @@ namespace SpaceEscaper
         /// </summary>
         public int CoinsCollected => m_coinsCollected;
 
-        public bool UseNewSounds
+        /// <summary>
+        /// Whether the next scene that loads shows the original of 2020. What the game shows now is
+        /// <see cref="ClassicMode.IsOn"/>.
+        /// </summary>
+        public bool IsClassicMode
         {
-            get => m_useNewSounds;
-            set => m_useNewSounds = value;
+            get => m_isClassicMode;
+            set => m_isClassicMode = value;
         }
 
         public bool IsMusicMuted

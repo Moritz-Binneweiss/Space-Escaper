@@ -1411,15 +1411,15 @@ namespace SpaceEscaper.Tests
                 "The new volume cannot be heard");
         }
 
-        // A switch in the settings slides its knob over instead of letting it jump. Switched back at the end, so the
-        // sounds stay as they were.
+        // A switch in the settings slides its knob over instead of letting it jump. The one of the Classic Mode would
+        // reload the scene.
         [UnityTest]
         public IEnumerator SwitchesSlideTheirKnob()
         {
             yield return SceneManager.LoadSceneAsync(k_GameSceneName);
             yield return null;
             yield return Tap(FindScreen<MainMenuScreen>().SettingsButton);
-            Toggle toggle = FindScreen<SettingsScreen>().ClassicModeToggle;
+            Toggle toggle = FindScreen<SettingsScreen>().VibrationToggle;
             RectTransform knob = toggle.GetComponent<ToggleSwitch>().Knob;
             yield return WaitForScreens();
 
@@ -1439,7 +1439,6 @@ namespace SpaceEscaper.Tests
             Assert.That(Mathf.Abs(endPlace - startPlace), Is.GreaterThan(k_KnobTolerance), "The knob does not move");
             Assert.That(places.Exists(place => Mathf.Abs(place - startPlace) > k_KnobTolerance
                 && Mathf.Abs(place - endPlace) > k_KnobTolerance), Is.True, "The knob jumps instead of sliding");
-            yield return Tap(toggle);
         }
 
         // Moritz, 25.11.2026: one tap switches the language. The button of the chosen one stands in the glow color, the

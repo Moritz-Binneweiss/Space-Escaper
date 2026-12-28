@@ -102,6 +102,18 @@ namespace SpaceEscaper
         }
 
         /// <summary>
+        /// Puts the hangar of the Classic Mode in place of the one in the scene, before this component wakes.
+        /// </summary>
+        public void ChangeBuilding(ClassicHangar prefab)
+        {
+            ClassicHangar hangar = Instantiate(prefab, m_building.transform.parent);
+            Destroy(m_building);
+            Destroy(m_stand.gameObject);
+            m_building = hangar.gameObject;
+            m_stand = hangar.Stand;
+        }
+
+        /// <summary>
         /// Puts the model of this ship on the stand in place of the old one.
         /// </summary>
         public void ShowShip(ShipData ship)
@@ -113,19 +125,26 @@ namespace SpaceEscaper
 
             // The model prefab carries its place on the flown ship. The hangar
             // shows it on its stand instead, at a size of its own.
-            m_model = Instantiate(ship.Model, m_stand);
+            m_model = Instantiate(ClassicMode.GetModel(ship), m_stand);
             m_model.transform.localPosition = Vector3.zero;
-            m_model.transform.localScale = ship.HangarScale;
+            m_model.transform.localScale = ClassicMode.GetHangarScale(ship);
         }
 
         /// <summary>
         /// Slides the platform with the shown ship out of sight towards the bottom of the screen, shows another family
-        /// once it is out and slides the platform back in from there. A step while the platform slides does nothing.
+        /// once it is out and slides the platform back in from there. A step while the platform slides does nothing. In
+        /// the Classic Mode the platform stands still, as in 2020, and the other family is there at once.
         /// </summary>
         public void SlideToFamily(Action showFamily)
         {
             if (m_slide != Slide.None)
             {
+                return;
+            }
+
+            if (ClassicMode.IsOn)
+            {
+                showFamily();
                 return;
             }
 

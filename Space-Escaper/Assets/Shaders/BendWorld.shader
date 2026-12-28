@@ -1,9 +1,9 @@
+// The models of 2020, which only the Classic Mode shows: a texture, the sun and the light around, no haze.
 Shader "ANIMO/BendWorld"
 {
     Properties
     {
         _MainTex ("Texture", 2D) = "white" {}
-        _RimLight ("Light along the Outline", Color) = (0.2, 0.25, 0.34, 1)
         _Curvature ("Curvature", Float) = 0.001
     }
 
@@ -23,7 +23,6 @@ Shader "ANIMO/BendWorld"
         // Single CBUFFER so the SRP Batcher can batch every material using this shader.
         CBUFFER_START(UnityPerMaterial)
             float4 _MainTex_ST;
-            half4  _RimLight;
             float  _Curvature;
         CBUFFER_END
 
@@ -66,7 +65,6 @@ Shader "ANIMO/BendWorld"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "Space.hlsl"
 
             struct Attributes
             {
@@ -76,13 +74,13 @@ Shader "ANIMO/BendWorld"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                float2 uv         : TEXCOORD0;
-                float3 positionWS : TEXCOORD1;
-                float3 normalWS   : TEXCOORD2;
-                half4  haze       : TEXCOORD3;
+                float4          positionCS : SV_POSITION;
+                centroid float2 uv         : TEXCOORD0;
+                float3          positionWS : TEXCOORD1;
+                centroid float3 normalWS   : TEXCOORD2;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -104,7 +102,6 @@ Shader "ANIMO/BendWorld"
                 output.positionWS = positionInputs.positionWS;
                 output.normalWS   = normalInputs.normalWS;
                 output.uv         = TRANSFORM_TEX(input.uv, _MainTex);
-                output.haze       = GetHaze(positionInputs.positionWS - _WorldSpaceCameraPos, 0.0);
 
                 return output;
             }
@@ -144,13 +141,7 @@ Shader "ANIMO/BendWorld"
                     LIGHT_LOOP_END
                 #endif
 
-                // The glow ahead shines along the edges that look up and into the flight direction.
-                half  outline = 1.0 - saturate(dot(normalWS, SafeNormalize(_WorldSpaceCameraPos - input.positionWS)));
-                half  ahead   = saturate(dot(normalWS, float3(0.0, 0.5, 0.35)) + 0.4);
-                half3 color   = albedo.rgb * lighting + _RimLight.rgb * (outline * outline * outline * ahead);
-                color         = color * (1.0 - input.haze.a) + input.haze.rgb;
-
-                return half4(color, albedo.a);
+                return half4(albedo.rgb * lighting, albedo.a);
             }
             ENDHLSL
         }

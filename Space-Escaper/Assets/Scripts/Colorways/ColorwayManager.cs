@@ -6,8 +6,9 @@ using UnityEngine;
 namespace SpaceEscaper
 {
     /// <summary>
-    /// Knows the colorway the UI shows, the one chosen in the save, and tells the UI when another one is chosen. It
-    /// wakes before the rest of the scene, so every screen finds the colorway when it comes on.
+    /// Knows the colorway the UI shows, the one chosen in the save, and tells the UI when another one is chosen. The
+    /// Classic Mode has one of its own. It wakes before the rest of the scene, so every screen finds the colorway when
+    /// it comes on.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     [NoAutoStaticsCleanup]
@@ -16,7 +17,7 @@ namespace SpaceEscaper
         [SerializeField] private ColorwayCatalog m_catalog;
 
         /// <summary>
-        /// The colorway the UI shows, from the save as the scene wakes.
+        /// The colorway the UI shows, from the save or the Classic Mode as the scene wakes.
         /// </summary>
         public static ColorwayData Current { get; private set; }
 
@@ -36,7 +37,7 @@ namespace SpaceEscaper
 
         private void Awake()
         {
-            Show(m_catalog.Find(SaveSystem.Data.ColorwayId));
+            Show(ClassicMode.IsOn ? ClassicMode.Look.Colorway : m_catalog.Find(SaveSystem.Data.ColorwayId));
         }
 
         /// <summary>
