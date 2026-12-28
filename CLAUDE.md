@@ -688,7 +688,7 @@ nur Ordner.
   erstmal überall dann so machen“): Neue Modelle, Materialien, Texturen, Prefabs und
   Effekte kommen in ihrer Gruppe in einen Unterordner ihres Jahres, etwa
   `Models/Ships/2026/` und `Textures/Ships/2026/`, wie die UI-Bilder. Das Alte bleibt, wo
-  es ist, der Classic Mode (v1.9.1) soll es zeigen. `Audio/` trennt dasselbe schon mit
+  es ist, der Classic Mode (v1.7.2) soll es zeigen. `Audio/` trennt dasselbe schon mit
   `Classic/` und `New/`.
 - **Modellordner nur als Ganzes verschieben:** Die `.blend`-Quellen verlinken ihre
   Texturen relativ im eigenen Ordner (siehe „Benennung von Dateien und
@@ -727,9 +727,9 @@ nur Ordner.
   `PlateGlowCream`, siehe „Farbschemata“ unter „UI“). Die
   Münze zeigt seit v1.7.0 die neue aus dem Spiel, von vorn gerendert, bis dahin war es die aus
   `2020/`, auf die Mutter zugeschnitten (siehe „Nicht größer importieren als gezeigt“ unter
-  „Texturen“). Das Spiel nutzt die 60 aus `2026/`. Die übrigen 41 bleiben für einen Classic Mode (v1.9.1,
-  siehe „Bekannte Altlasten“). Die drei aus `2021/Shop/` sind die einzigen vom alten VAGOR, ARISTOCRAT und
-  FREETER hatten 2020 schlichte Farbfelder an ihren Skin-Buttons (`Skin1Button`, `FreeterSkin1` …). Neue Bilder kommen in den Ordner ihres Jahres.
+  „Texturen“). Das Spiel nutzt die 60 aus `2026/`. Die 38 aus `2020/` bleiben für den Classic Mode (v1.7.2,
+  siehe „Bekannte Altlasten“), an den Skin-Buttons sind es dort schlichte Farbfelder (`Skin1Button`, `FreeterSkin1` …).
+  Die drei aus `2021/Shop/` zeigen den alten VAGOR, der im Classic Mode fehlt. Neue Bilder kommen in den Ordner ihres Jahres.
 - **Woher die Zuordnung stammt** (die Namen verraten es nicht): Die Bilder von 2020
   lagen auch im Ordner `GUI/` der Quelldateien des Originals, die im Januar 2026 ins
   Repo kamen (`84f02f9`). Sieben tragen einen PNG-Zeitstempel von August oder
@@ -858,7 +858,7 @@ behalten dadurch ihre Weltposition.
     Pro Pixel liest der Shader drei Texturen statt einer, die Münzen decken aber im Mittel nur 2 % des
     Bilds und höchstens 6 %. Auf dem Handy ist noch nichts gemessen.
   - **Die von 2020** (`CoinAnimated.fbx`, `Materials/Coin/Coin.mat`, `CoinColor.jpg` und das Icon in
-    `UI/Images/2020/`) bleibt für den Classic Mode (v1.9.1).
+    `UI/Images/2020/`) bleibt für den Classic Mode (v1.7.2).
   - **Neu bauen:** Die Skripte für Meshes und Matcap (Blender), Materialien, Münzstaub und Icon (`script
     eval`, Python) liegen mit Bildern und einem Video vorher gegen nachher in
     `Space-Escaper/Recordings/Coin/`, den Ordner ignoriert Git. Ändert sich die Münze, das Icon der UI neu
@@ -951,7 +951,7 @@ behalten dadurch ihre Weltposition.
     importiert wurden: So zeichnet Unity, bis die Variante übersetzt ist. Noch einmal
     crashen, dann stimmt es.
   - **Die von 2020** (`BigExplosion.prefab` im Particle Pack) bleibt für den Classic Mode
-    (v1.9.1), das Spiel zeigt sie nicht mehr. Der Umstieg auf URP hatte sie beschädigt, sie ist
+    (v1.7.2), das Spiel zeigt sie nicht mehr. Der Umstieg auf URP hatte sie beschädigt, sie ist
     repariert (siehe „Effekte von 2020“ unter „Render Pipeline: URP“). Der Schalter „Classic Mode“
     wechselt bis dahin nur ihren Sound.
   - **Neu bauen:** Die Skripte für Meshes (Blender), Rauschen und Sound (Python) und für Prefab
@@ -1019,7 +1019,7 @@ behalten dadurch ihre Weltposition.
     zu 96 %. Pro Pixel liest der Shader zwei Texturen statt einer und braucht 119 statt 23 Anweisungen, so viele wie das
     Wrack der Explosion. Auf dem Handy ist noch nichts gemessen, am meisten verlangt ihm der Tunnel ab.
   - **Die von 2020** (`Asteroid001Animated.blend`, `Asteroid002Animated.fbx` usw. mit ihren Materialien und
-    Farbtexturen) nutzt das Spiel nicht mehr, sie bleiben für den Classic Mode (v1.9.1).
+    Farbtexturen) nutzt das Spiel nicht mehr, sie bleiben für den Classic Mode (v1.7.2).
   - **Neu bauen:** Die Skripte liegen mit Bildern und Videos vorher gegen nachher in
     `Space-Escaper/Recordings/Asteroids/`, den Ordner ignoriert Git, die Schritte stehen dort in
     `Scripts/Anleitung.md`. Bei den runden lesen sie die alte Skulptur als Höhe über einer Kugel und bauen sie neu, von
@@ -1058,7 +1058,7 @@ behalten dadurch ihre Weltposition.
       Welt stehen.
     - **Verglichen** im selben Frame (`sky_compare.cs`): in Ruhe höchstens 3 von 255 Stufen anders, das ist die Körnung.
       Solange sich die Kamera noch leicht dreht, weichen 0,2 % der Pixel ab, alles Sterne, auch vergrößert kaum zu sehen.
-  - **Der von 2020** (`Background.mat`, `Textures/Skybox/Background.png`) bleibt für den Classic Mode (v1.9.1).
+  - **Der von 2020** (`Background.mat`, `Textures/Skybox/Background.png`) bleibt für den Classic Mode (v1.7.2).
   - **Bilder und Skripte** liegen in `Space-Escaper/Recordings/Sky/`, den Ordner ignoriert Git.
 - **Hangar und Plattform** (neu in v1.7.0, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „So wie du gemacht hast
   ist fein“): dieselben Maße und Teile wie 2020, nur mit gebrochenen Kanten, echten Fugen, Lüftungsgittern und Lampen.
@@ -1079,7 +1079,7 @@ behalten dadurch ihre Weltposition.
     und Tablets hindurch. Der Platz zwischen ihr und der Kamera bleibt deshalb frei.
   - **Gemessen** im Editor, im Wechsel mit dem alten: 9 statt 8 Draw Calls und mit dem ARISTOCRAT 37.000 statt 20.000
     Dreiecke. Pro Pixel 114 statt 92 Anweisungen, zwei Texturen wie bisher. Auf dem Handy ist noch nichts gemessen.
-  - **Die beiden alten** bleiben für den Classic Mode (v1.9.1): `Prefabs/Hangar/Hangar.prefab` vom Januar 2021, den das Spiel
+  - **Die beiden alten** bleiben für den Classic Mode (v1.7.2): `Prefabs/Hangar/Hangar.prefab` vom Januar 2021, den das Spiel
     bis v1.6.0 zeigte, und `HangarAlternative.prefab` vom September 2020 (siehe „Bekannte Altlasten“).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Hangar/`, den Ordner ignoriert
     Git, die Schritte stehen dort in `Scripts/Anleitung.md`.
@@ -1108,7 +1108,7 @@ behalten dadurch ihre Weltposition.
   - **Gemessen** im Editor im Menü, im Wechsel mit dem alten: 12 statt 8 Draw Calls, im ganzen Bild 91.000 statt 184.000 Dreiecke
     und 125.000 statt 175.000 Eckpunkte. Pro Pixel 103 statt 92 Anweisungen und zwei Texturen statt einer. Auf dem Handy ist noch
     nichts gemessen.
-  - **Die beiden alten** bleiben für den Classic Mode (v1.9.1): `Prefabs/Spaceport/Spaceport.prefab` vom Januar 2021, den das
+  - **Die beiden alten** bleiben für den Classic Mode (v1.7.2): `Prefabs/Spaceport/Spaceport.prefab` vom Januar 2021, den das
     Spiel bis v1.6.0 zeigte, und `NerousSpaceportLowPoly.fbx` vom September 2020 (siehe „Bekannte Altlasten“).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Spaceport/`, den Ordner ignoriert Git,
     die Schritte stehen dort in `Scripts/Anleitung.md`.
@@ -1141,7 +1141,7 @@ behalten dadurch ihre Weltposition.
     statt 40 Anweisungen und zwei Texturen statt einer, das Schiff füllt aber nur wenige Prozent des Bilds. Auf dem Handy ist noch
     nichts gemessen.
   - **Das von 2020** (`Prefabs/Ships/AristocratSkin1.prefab` usw. mit Modellen, Materialien und Paletten) bleibt für den Classic
-    Mode (v1.9.1).
+    Mode (v1.7.2).
   - **Neu bauen:** Die Skripte liegen mit einem Vergleichsbild in `Space-Escaper/Recordings/Ships/`, den Ordner ignoriert Git, die
     Schritte stehen dort in `Scripts/Anleitung.md`. `hull.py` hat die Bausteine für alle Schiffe, `aristocrat_mesh.py`,
     `freeter_mesh.py`, `ftr500_mesh.py` und `vagor_mesh.py` die Maße und Teile je eines.
@@ -1159,8 +1159,8 @@ behalten dadurch ihre Weltposition.
     die Flügel (`#14719f`) ist deshalb nach Bildern aus dem Spiel gewählt.
   - **Gemessen** im Editor, im Run im Wechsel mit dem alten: 1 Draw Call mehr, dafür 40.000 Dreiecke und 74.000 Eckpunkte weniger.
     Auf dem Handy ist noch nichts gemessen.
-  - **Der von 2020** (`Prefabs/Ships/VagorSkin1.prefab` usw. mit Modell, Materialien und Paletten) bleibt für den Classic Mode
-    (v1.9.1).
+  - **Den alten** (`Prefabs/Ships/VagorSkin1.prefab` usw. mit Modell, Materialien und Paletten) braucht das Spiel nicht mehr,
+    auch der Classic Mode (v1.7.2) nicht: Er kam erst mit v1.3.0. Gelöscht wird er erst, wenn Moritz es sagt.
 - **FREETER** (neu in v1.7.0, alle drei Skins, auf Wunsch von Moritz von Claude gebaut wie die anderen beiden, 26.12.2026: „Dann
   mach mal den Freeter“): dasselbe Schiff wie 2020, am Original vermessen. `Models/Ships/2026/Freeter.fbx` (samt `.blend`) hat die
   drei Skins in derselben Form (7.119 Dreiecke), Beine und Schatten. Shader, Material und Glut sind die des ARISTOCRAT.
@@ -1178,7 +1178,7 @@ behalten dadurch ihre Weltposition.
   - **Gemessen** im Editor, im Run im Wechsel mit dem alten: rund 1 Draw Call, 3.000 Dreiecke und 2.000 Eckpunkte mehr. Auf dem
     Handy ist noch nichts gemessen.
   - **Der von 2020** (`Prefabs/Ships/FreeterSkin1.prefab` usw. mit Modell, Materialien und Paletten) bleibt für den Classic Mode
-    (v1.9.1).
+    (v1.7.2).
 - **FTR 500** (neu in v1.7.1, auf Wunsch von Moritz von Claude gebaut, 26.12.2026: „wie eine andere variante des freeters“): die
   vierte und letzte Familie im Hangar, nach den ersten beiden Skizzen des FREETER, eine von oben, eine von unten. So heißt er überall
   (Moritz: „Ich würde ihn einfach als "FTR 500" nennen“), auch auf seinen Armen. `Models/Ships/2026/Ftr500.fbx` (samt `.blend`) hat
@@ -1800,7 +1800,7 @@ bei 8.
   Schiff sichtbar. Beide Bilder sind unkomprimiert importiert, `AppIcon` dient weiter
   als Default Icon und TV-Banner. Das graue Unity-Icon (96 px), das daneben noch in der
   APK liegt, ist nur der Ersatz für Android vor 8 und wird nie angezeigt. Ein echtes
-  adaptives Icon mit getrennten Ebenen kommt mit dem neuen Branding (v1.9.2).
+  adaptives Icon mit getrennten Ebenen kommt mit dem neuen Branding (v1.9.1).
 - **Grafik-API auf Android:** nur OpenGL ES 3 (Player Settings, „Auto Graphics API“
   aus). Unity setzt dabei seit 6.6 immer ES 3.1 voraus, der Haken „Require ES3.1“ wirkt
   nicht mehr (`PlayerSettings.openGLRequireES31` liefert fest `true`, egal was in
@@ -1822,7 +1822,7 @@ bei 8.
 ## Bekannte Altlasten (bewusst, noch offen)
 
 - **Was zum Look von 2020 gehört, bleibt,** obwohl das Spiel es seit v1.7.0 nicht mehr nutzt
-  (Entscheidung 18.11.2026): Ein Classic Mode (v1.9.1) soll später das Original von 2020
+  (Entscheidung 18.11.2026): Ein Classic Mode (v1.7.2) soll später das Original von 2020
   zeigen, dessen UI, Sounds, Musik, Objekte und Schiffe, aber mit dem neuen Code und den
   heutigen Preisen. Das Remaster hat neue Modelle, Materialien, Texturen, Effekte und Sounds
   deshalb neben die alten gelegt, statt sie zu ersetzen. Die Texte im Spiel setzte 2020
@@ -1832,9 +1832,11 @@ bei 8.
     Januar 2021 für v1.3.0, die zeigte das Spiel bis v1.6.0, und vom September 2020, kurz vor
     dem ersten Release. Die älteren sind also sehr wahrscheinlich die Originale von v1.0 bis
     v1.2: `HangarAlternative.prefab` mit orangen Streifen, ohne Plattform, und
-    `NerousSpaceportLowPoly.fbx` mit `SpaceportPalette.mat` in Weiß, Blau und Grün. Wer von
-    beiden in den Classic Mode kommt, entscheidet Moritz. Alle übrigen alten FBX sind von 2020,
-    die des VAGOR erst vom Dezember, er kam mit v1.3.0.
+    `NerousSpaceportLowPoly.fbx` mit `SpaceportPalette.mat` in Weiß, Blau und Grün. Sie
+    kommen in den Classic Mode, gemeint ist der Stand von v1.2 (Moritz, 27.12.2026). Alle übrigen alten FBX sind von 2020,
+    die des VAGOR erst vom Dezember, er kam mit v1.3.0. Im Classic Mode fehlt er deshalb, wie der FTR 500.
+  - **Die Spielmusik von 2020,** „Cloud Nine“ von Hayden Folker, darf ins Spiel: Das hat der Creator damals selbst
+    bestätigt (Moritz, 27.12.2026).
   - **Wie alt eine Datei ist,** steht in ihr selbst: in einer FBX unter `CreationTimeStamp`, in
     einer PNG aus GIMP im Chunk `tIME`. Das Repo beginnt mit dem Stand von 2021 und verrät es
     nicht.
@@ -1963,7 +1965,7 @@ stecken die Regeln dahinter nicht mehr im `GameManager`, sondern in `SaveData` u
   bringt ~40 Münzen. Ziel: erstes Skin in der ersten Session, erster FREETER nach
   ~45 min, erster VAGOR nach ~2 h, alles nach ~4,8 h (bis v1.7.0 ohne FTR 500 ~3,3 h). Die Originalpreise von 2021
   (3.500 / 6.000 / 8.000) hätten über 20 h gebraucht. Der derzeit kostenlose
-  Revive hebt das Einkommen pro Run grob um 50-70 % - nach dessen Umbau (v1.9.3)
+  Revive hebt das Einkommen pro Run grob um 50-70 % - nach dessen Umbau (v1.9.2)
   die Preise gegenprüfen. Seit v1.4.9 startet das Schiff mit 13 statt 11: Ein
   gleich langer Run fliegt rund 15 % weiter und bringt entsprechend mehr Münzen,
   60 s also ~50 statt ~40. Ob Runs dadurch kürzer werden, zeigt das Spielen. Seit v1.5.3
@@ -2097,7 +2099,7 @@ der Szene ließ den FREETER von v1.4.0 bis v1.4.2 ohne sichtbaren Antrieb fliege
   echten Einheiten im Bau-Skript `flame_prefabs.cs`, es rechnet die Drehung und die Skalierung 0,085 von
   `Playership/Ship` ein. Es liegt mit dem fürs Mesh, Bildern und einem Video in
   `Space-Escaper/Recordings/Effects/`, den Ordner ignoriert Git.
-- **Die von 2020** aus Partikeln bleiben in `Prefabs/Ships/` für den Classic Mode (v1.9.1).
+- **Die von 2020** aus Partikeln bleiben in `Prefabs/Ships/` für den Classic Mode (v1.7.2).
 
 **Der Preis ist Text** (seit v1.5.1): Der Shop zeigt `ShipData.Price`, ein neuer Preis
 im `ShipData` reicht. Bis dahin waren Preisschilder Bilder (`2026/PriceTag…`, davor die
@@ -2489,7 +2491,7 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
 - **Farbschemata** (seit v1.5.4, Moritz, 23.11.2026: ein eigener Screen, englische Namen,
   „Classic bleibt Classic“): sechs zur Wahl, TOXIC (bis dahin „Giftig“, das Schema einer
   Neuinstallation), CLASSIC (das Orange von 2020), MIDNIGHT, NEBULA, LAGOON und PASTEL (die
-  vier aus Version 5 der Mockups). CLASSIC gilt nur für die neue UI, der Classic Mode (v1.9.1)
+  vier aus Version 5 der Mockups). CLASSIC gilt nur für die neue UI, der Classic Mode (v1.7.2)
   zeigt die UI von 2020 selbst, beides ist getrennt (Moritz). Geöffnet über die Zeile COLORWAY
   unter GAME in den Settings, sie zeigt den Namen des gewählten in seiner Leuchtfarbe. „Zurück“
   zeigt die Settings.
@@ -3382,7 +3384,7 @@ wurden daraus weiße Lichtbälle an den Asteroiden.
 
 - **`centroid`** hält solche Werte im Dreieck, ein neuer Shader braucht es auch. Ohne bleiben die Position, aus der ein
   Shader Ableitungen rechnet, und der Platz im Rauschen. `BendWorld` hat es noch nicht, den nutzen nur die Modelle von
-  2020 (Classic Mode, v1.9.1).
+  2020 (Classic Mode, v1.7.2).
 - **Facetten aus Ableitungen** (`Asteroid`, `ExplosionFire`, `PowerCore`) haben genau von der Seite gesehen keine
   Richtung, heraus kommt NaN. Das fängt `IsFinite` ab. Ein Vergleich wie `dot(n, n) > 0.5` reicht dafür nicht, den darf
   der Compiler umdrehen.
@@ -3459,7 +3461,7 @@ Wichtig bei Änderungen daran:
   SRP-Batcher-Kompatibilitaet.
 
 **Effekte von 2020** (Explosion und Münzstaub aus dem Particle Pack, dazu die eigenen Flammen) zeigt das
-Spiel seit v1.7.0 nicht mehr, sie bleiben für den Classic Mode (v1.9.1). Der Umstieg auf URP hatte Explosion
+Spiel seit v1.7.0 nicht mehr, sie bleiben für den Classic Mode (v1.7.2). Der Umstieg auf URP hatte Explosion
 und Staub im September 2026 beschädigt. Gemerkt haben wir es erst in v1.7.0, dort sind `Explosion.mat`,
 `Dust.mat` und `SmokeDark.mat` repariert, `EffectTests` passt darauf auf:
 
