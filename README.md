@@ -124,7 +124,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 
 - [ ] Classic Mode: the 2020 original with today's code and prices
 - [ ] UI, sounds and music of 2020
-- [ ] Game objects and spaceships of 2020
+- [x] Game objects and spaceships of 2020
 
 </small>
 

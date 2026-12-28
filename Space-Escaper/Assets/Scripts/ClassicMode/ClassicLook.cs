@@ -25,6 +25,15 @@ namespace SpaceEscaper
         [Tooltip("The ones of 2020. The mode does without the others.")]
         [SerializeField] private List<ClassicShip> m_ships;
 
+        [Header("Track")]
+        [Tooltip("The asteroids and coins, which all tiles share with today's game.")]
+        [SerializeField] private List<ClassicTrackPiece> m_trackPieces;
+
+        [Header("Effects")]
+        [SerializeField] private GameObject m_explosion;
+        [Tooltip("Every particle it emits stands for a coin and sets off its puff of dust.")]
+        [SerializeField] private ParticleSystem m_coinDust;
+
         [Header("UI")]
         [Tooltip("The UI takes it while the mode is on. The chosen one stays in the save.")]
         [SerializeField] private ColorwayData m_colorway;
@@ -35,6 +44,8 @@ namespace SpaceEscaper
         public Color AmbientColor => m_ambientColor;
         public Spaceport Spaceport => m_spaceport;
         public ClassicHangar Hangar => m_hangar;
+        public GameObject Explosion => m_explosion;
+        public ParticleSystem CoinDust => m_coinDust;
         public ColorwayData Colorway => m_colorway;
 
         /// <summary>
@@ -47,6 +58,22 @@ namespace SpaceEscaper
                 if (classicShip.Ship == ship)
                 {
                     return classicShip;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// How the asteroid or coin with this mesh looked in 2020, or null for any other mesh.
+        /// </summary>
+        public ClassicTrackPiece FindTrackPiece(Mesh mesh)
+        {
+            foreach (ClassicTrackPiece piece in m_trackPieces)
+            {
+                if (piece.Mesh == mesh)
+                {
+                    return piece;
                 }
             }
 

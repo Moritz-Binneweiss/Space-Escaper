@@ -9,7 +9,7 @@ Arbeit passiert in unregelmäßigen Sessions.
 
 Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 
-- `Space-Escaper/Assets/Scripts/` - 87 Skripte, ~9000 Zeilen, alle im Namespace
+- `Space-Escaper/Assets/Scripts/` - 88 Skripte, ~9100 Zeilen, alle im Namespace
   `SpaceEscaper` (Stil siehe „Code-Stil“), in Ordnern nach Bereich (siehe
   „Ordnerstruktur“). Einstiegspunkte: `Game/GameManager.cs` (Spielzustand),
   `Game/RunScore.cs` (Score und Münzen eines Runs), `Ship/PlayerMotor.cs` und
@@ -241,7 +241,7 @@ Familie und mit seinem Bild. Ebenso seit v1.7.1 hat jede Kamera ihr Bild vom Him
 `AdaptiveResolution`. `FrameRateTests` prüft, welche Bildrate das Spiel auf welchem Display anstrebt und worum es Android
 bittet. `ResolutionControlTests` lässt simulierte Handys zeichnen, `RenderPipelineTests` prüft 4x und die volle Auflösung im
 URP-Asset (siehe „Die Auflösung regelt sich selbst“ unter „Render Pipeline: URP“).
-Ebenso seit v1.7.0 prüft `EffectTests`, dass kein sichtbares Material des Spiels und der Effekte von 2020 Soft
+Ebenso seit v1.7.0 prüft `EffectTests`, dass kein sichtbares Material des Spiels und des Classic Mode Soft
 Particles nutzt, solange die Kamera keine Tiefentextur macht, und dass Feuer und Staub von 2020 leuchten (siehe
 „Effekte von 2020“ unter „Render Pipeline: URP“). `ChunkTests` prüft, dass jede Münze ihren Staub hat und sich dreht,
 dass sich auf der Strecke kein Collider dreht und dass die Kugeln, an denen das Schiff in einen Asteroiden crasht, alle
@@ -859,8 +859,8 @@ behalten dadurch ihre Weltposition.
     Draw Calls gleich (182,5), SetPass 7,4 statt 6,4, im ganzen Bild 178.000 statt 209.000 Dreiecke.
     Pro Pixel liest der Shader drei Texturen statt einer, die Münzen decken aber im Mittel nur 2 % des
     Bilds und höchstens 6 %. Auf dem Handy ist noch nichts gemessen.
-  - **Die von 2020** (`CoinAnimated.fbx`, `Materials/Coin/Coin.mat`, `CoinColor.jpg` und das Icon in
-    `UI/Images/2020/`) bleibt für den Classic Mode (v1.7.2).
+  - **Die von 2020** (`CoinAnimated.fbx`, `Materials/Coin/Coin.mat`, `CoinColor.jpg`) zeigt der Classic Mode, ihr
+    Icon in `UI/Images/2020/` noch nicht.
   - **Neu bauen:** Die Skripte für Meshes und Matcap (Blender), Materialien, Münzstaub und Icon (`script
     eval`, Python) liegen mit Bildern und einem Video vorher gegen nachher in
     `Space-Escaper/Recordings/Coin/`, den Ordner ignoriert Git. Ändert sich die Münze, das Icon der UI neu
@@ -952,10 +952,8 @@ behalten dadurch ihre Weltposition.
   - **Cyan statt Feuer** zeigt der Editor in den ersten Frames, wenn die Shader gerade neu
     importiert wurden: So zeichnet Unity, bis die Variante übersetzt ist. Noch einmal
     crashen, dann stimmt es.
-  - **Die von 2020** (`BigExplosion.prefab` im Particle Pack) bleibt für den Classic Mode
-    (v1.7.2), das Spiel zeigt sie nicht mehr. Der Umstieg auf URP hatte sie beschädigt, sie ist
-    repariert (siehe „Effekte von 2020“ unter „Render Pipeline: URP“). Der Schalter „Classic Mode“
-    wechselt bis dahin nur ihren Sound.
+  - **Die von 2020** (`BigExplosion.prefab` im Particle Pack) zeigt der Classic Mode. Der Umstieg auf
+    URP hatte sie beschädigt, sie ist repariert (siehe „Effekte von 2020“ unter „Render Pipeline: URP“).
   - **Neu bauen:** Die Skripte für Meshes (Blender), Rauschen und Sound (Python) und für Prefab
     samt Materialien (`script eval`) liegen mit einem Video und einem Bild aller neun Skins in
     `Space-Escaper/Recordings/Explosion/`, den Ordner ignoriert Git. Das Prefab-Skript
@@ -1020,8 +1018,8 @@ behalten dadurch ihre Weltposition.
     195.000 Dreiecke und 113.000 statt 497.000 Eckpunkte, dort füllen sie im Mittel 51 % des Bilds und im Tunnel bis
     zu 96 %. Pro Pixel liest der Shader zwei Texturen statt einer und braucht 119 statt 23 Anweisungen, so viele wie das
     Wrack der Explosion. Auf dem Handy ist noch nichts gemessen, am meisten verlangt ihm der Tunnel ab.
-  - **Die von 2020** (`Asteroid001Animated.blend`, `Asteroid002Animated.fbx` usw. mit ihren Materialien und
-    Farbtexturen) nutzt das Spiel nicht mehr, sie bleiben für den Classic Mode (v1.7.2).
+  - **Die von 2020** (`Asteroid001Animated.blend`, `Asteroid002Animated.fbx` usw.) sind die Quelle für die des Classic
+    Mode, der sie mit ihren Materialien und Farbtexturen zeigt (siehe dort).
   - **Neu bauen:** Die Skripte liegen mit Bildern und Videos vorher gegen nachher in
     `Space-Escaper/Recordings/Asteroids/`, den Ordner ignoriert Git, die Schritte stehen dort in
     `Scripts/Anleitung.md`. Bei den runden lesen sie die alte Skulptur als Höhe über einer Kugel und bauen sie neu, von
@@ -3111,12 +3109,13 @@ Bank wechseln. Wichtig für die Erweiterung:
   an. Nicht zurück zu Einzelfeldern im AudioSystem gehen. Hört man einen Sound ständig, bekommt
   er mehrere Varianten in einer Liste wie `m_laneChanges`. Sie kommen reihum, denn Zufall aus
   `UnityEngine.Random` änderte die Strecke, die `RunTests` mit festem Zufall fliegt.
-- Ein leerer Slot fällt automatisch auf die andere Bank zurück. Seit v1.7.0 hat `NewBank` in
+- Ein leerer Slot bleibt still, bis v1.7.1 sprang dann die andere Bank ein. Seit v1.7.0 hat `NewBank` in
   jedem Slot einen eigenen Sound: die zwei neuen Musikstücke, fünf SFX von Moritz (Button,
   Münze, Schiff wählen, kaufen und zu wenig Münzen, fürs Erste fertig) und sieben von Claude
   (Explosion, Motor, Achievement, Start, Spurwechsel, Highscore und Plattform, siehe unten). In
-  Classic sind alle leer, die es 2020 nicht gab, dort spielt das Spiel die neuen, nur das Popup der
-  Achievements klingt wie `ShipSelect` von 2020. Über
+  Classic sind alle leer, die es 2020 nicht gab, nur Kaufen und das Popup der Achievements klingen wie
+  `ShipSelect` von 2020 (siehe „Classic Mode“). Für Musik und Explosion hat jede Bank eine Lautstärke, in
+  `NewBank` steht sie auf 1. Über
   Unity gespeichert ändert eine Bank nur die Zeilen, die sich ändern, der alte Eintrag
   `Assembly-CSharp::AudioBank` bleibt stehen (geprüft in v1.5.3 an Kopien beider Banks).
 - **Zu wenig Münzen** klingt nach `PurchaseDenied.wav`, bis v1.7.0 `ShipDeselect.wav` (Moritz,
@@ -3149,7 +3148,7 @@ Bank wechseln. Wichtig für die Erweiterung:
     2,2 s, -21 LUFS.
   - **`New/PlatformSlide.wav`:** Rollen und Motor der Plattform, dann rastet sie ein, 1,05 s, -20,5 LUFS.
 - **Der Motor blendet ein und aus** (seit v1.7.0): beim Start des Runs 1,2 s lang unter dem
-  Startsound, sonst in 0,1 s, gerade langsam genug, dass nichts knackt. `Launch.wav` enthält nur,
+  Startsound, sonst und ohne Startsound in 0,1 s, gerade langsam genug, dass nichts knackt. `Launch.wav` enthält nur,
   was der Loop in dieser Zeit noch nicht bringt, `k_LaunchFadeDuration` im `AudioSystem` und `FADE`
   im Skript des Sounds gehören also zusammen. Gerechnet wird mit der echten Uhr
   (`Time.realtimeSinceStartup`): Der Startsound läuft auch in den langen Ladeframes nach „Play
@@ -3301,20 +3300,36 @@ Einschalten gleich einmal wie ein Crash.
 
 ## Classic Mode
 
-Seit v1.7.2 in Arbeit, erst einmal als Versuch auf dem Branch `test` (Moritz, 27.12.2026: „Ich will das mal jetzt versuchen
-einzubauen und dann schauen ob wir das behalten oder nicht.“). Ein Schalter in den Settings zeigt das Spiel wie das Original,
-gemeint ist v1.2 vom November 2020. Strecke, Treffer, Tempo, Kamera, Preise und Spielstand bleiben. Aus 2020 kommen bisher
-Himmel, Licht, Raumhafen, Hangar, Schiffe, Flammen und die Sounds, die es damals gab. Felsen, Münzen, Explosion und UI sind
-noch die heutigen.
+Seit v1.7.2 in Arbeit, zuerst als Versuch auf dem Branch `test`, seit dem 29.12.2026 steht fest, dass er bleibt (Moritz: „Ich
+finde der Classic mode bleibt schon“). Ein Schalter in den Settings zeigt das Spiel wie das Original, gemeint ist v1.2 vom
+November 2020. Strecke, Treffer, Tempo, Kamera, Preise und Spielstand bleiben. Aus 2020 kommen Himmel, Licht, Raumhafen,
+Hangar, Schiffe, Flammen, Felsen, Münzen, Münzstaub, Explosion und Sounds. Nur die UI ist noch die heutige.
 
 - **Alles Alte steht in einem Asset,** `Data/ClassicMode/Resources/ClassicLook.asset`: Himmel, Licht, Raumhafen, Hangar, das
-  Farbschema CLASSIC und zu jedem Schiff von 2020 Modell, Größe im Hangar und Flamme. Was die Szene oder ein `ShipData`
-  verlinkt, läge immer im Speicher. Aus dem `Resources`-Ordner lädt das Spiel es erst, wenn der Modus an ist, und danach
-  verschwindet es wieder (im Editor 14 MiB, übrig blieb nur die Textur des Himmels). In den Build kommt es immer.
+  Farbschema CLASSIC, Explosion und Münzstaub, zu jedem Schiff von 2020 Modell, Größe im Hangar und Flamme und zu jedem Modell
+  der Strecke sein altes. Was die Szene oder ein `ShipData` verlinkt, läge immer im Speicher. Aus dem `Resources`-Ordner lädt
+  das Spiel es erst, wenn der Modus an ist, und danach verschwindet es wieder (gerechnet für Android 17 MiB zusätzlich zu den
+  heutigen, übrig blieb nur die Textur des Himmels). In den Build kommt es immer.
 - **Entschieden wird einmal, wenn die Szene lädt:** `ClassicMode` unter `Systems` wacht vor allen anderen auf
   (`DefaultExecutionOrder(-200)`), liest `SaveData.IsClassicMode` und tauscht Himmel, Licht, Raumhafen und Hangar. Was erst
-  später entsteht, fragt dort nach, wie es aussieht, bisher `PlayerShip` und `Hangar` (`GetModel`, `GetEngineFlame`,
-  `GetHangarScale`), das `AudioSystem` nach der Bank (`IsOn`). Neues, das 2020 anders aussah, macht es genauso.
+  später entsteht, fragt dort nach, wie es aussieht: `PlayerShip` und `Hangar` (`GetModel`, `GetEngineFlame`,
+  `GetHangarScale`), `TileManager` (`DressTile`), `PlayerMotor` und `Coin` (`Look.Explosion`, `Look.CoinDust`), das
+  `AudioSystem` nach der Bank (`IsOn`). Neues, das 2020 anders aussah, macht es genauso.
+- **Die Strecke** entsteht wie heute, danach tauscht `DressTile` an jedem `MeshFilter` Mesh und Material gegen die von 2020
+  (`ClassicTrackPiece`, im Editor 0,03 ms pro Abschnitt). Collider, `Spinner` und Plätze bleiben: Derselbe Run endete in
+  beiden Looks auf den Zentimeter genau an derselben Stelle. Das Leuchten der Münze hat kein Vorbild und geht aus. Ein neues
+  Modell auf der Strecke braucht hier auch ein altes, sonst steht es im Modus so da wie heute.
+- **Die Felsen und die Münze von 2020** liegen in `Models/ClassicMode/ClassicTrack.fbx` (26 Meshes), fertig gedreht und so groß
+  wie die heutigen, mit Form, Normalen und UVs von damals. Zwei Dinge sind anders:
+  - Die runden sitzen mittig um ihren Drehpunkt wie die heutigen. `003` und `004` ragten beim Drehen sonst ins Schiff auf der
+    Spur daneben (2,19 und 2,13 statt höchstens 1,90).
+  - Im Tunnel (`007`) lehnt sich der rechte Pfeiler über dem Schiff zur Seite wie der heutige. Hinter dem Tor muss man nach
+    rechts, und dort verdeckte er das Schiff 0,8 s lang.
+- **Effekte:** `ClassicExplosion.prefab` ist eine Variante von `BigExplosion`, nach 2,2 s leer. `ClassicCoinDust.prefab` ist wie
+  der heutige Staub ein Effekt für alle Münzen, sein unsichtbares Teilchen löst `DustExplosion` aus. Die Wolke bleibt stehen,
+  wo die Münze war, und die schrumpft wieder in 0,25 s.
+- **Sounds:** Was 2020 still war, ist im Modus still: Start, Spurwechsel, Highscore und zu wenig Münzen (Moritz, 27.12.2026).
+  Musik und Explosion sind so laut wie in der Szene von 2021 (0,72 im Menü, 0,905 im Run, 0,53), und der Motor ist gleich da.
 - **Der Schalter** speichert und lädt die Szene hinter der Blende neu. In der Pause ist er ausgegraut, denn das Neuladen
   beendete den Run. Im Modus ist es die Zeile COLORWAY: Die UI zeigt CLASSIC, die eigene Wahl bleibt im Spielstand. Beide
   Zeilen graut eine Canvas Group mit Alpha 0,16 aus, im linearen Licht so hell wie 40 % in den Mockups, und lässt Finger durch.
@@ -3332,9 +3347,15 @@ noch die heutigen.
   die Kisten vorn links. Ihre Farben stecken in der Palette des Hangars: grau mit blaugrauen Streifen.
 - **Der Raumhafen** hat `ANIMO/BendWorld` wie alles andere von 2020. Damals war es Unitys Standard-Shader, es fehlt nur ein
   weicher Glanz auf Kugel und Ringen, dafür kommt kein weiterer Shader in die App.
-- **Neu bauen und ansehen:** `classic_assets.cs` baut Prefabs und Asset, `classic_scene.cs` das Objekt in der Szene,
-  `classic_shots.cs` spielt den Modus über seinen Schalter durch und macht Bilder. Sie liegen mit den Bildern in
-  `Space-Escaper/Recordings/ClassicMode/`, den Ordner ignoriert Git.
+- **Gezählt** im Editor, derselbe Run in beiden Looks: 169 statt 173 Draw Calls und 9 statt 14 SetPass, aber 210.000 statt
+  129.000 Dreiecke und viermal so viele Eckpunkte (461.000 statt 111.000). Dafür rechnet ein Pixel Fels 23 statt 119
+  Anweisungen. Mit denselben Modellen lief v1.5.0 auf dem Pixel 9 Pro mit 60 FPS, der Modus selbst lief noch auf keinem Handy.
+- **Neu bauen und ansehen:** Die Skripte liegen mit Bildern in `Space-Escaper/Recordings/ClassicMode/`, den Ordner ignoriert
+  Git. `classic_track.cs` und `classic_track.py` (Blender) bauen die Modelle der Strecke, `classic_track_check.cs` vergleicht sie
+  mit den alten, `classic_track_sight.py` misst, wie lange der Pfeiler im Tunnel das Schiff verdeckt. `classic_assets.cs` baut
+  Prefabs und Asset, `classic_scene.cs` das Objekt in der Szene. `classic_shots.cs` spielt den Modus über seinen Schalter durch,
+  `classic_run.cs` fliegt dieselbe Strecke in beiden Looks, `classic_sounds.cs` hört Hangar und Start ab, `classic_cost.cs`
+  zählt.
 
 ## Render Pipeline: URP
 
@@ -3498,8 +3519,8 @@ Wichtig bei Änderungen daran:
 - Alle Properties gehören in den einen `UnityPerMaterial`-CBUFFER, sonst bricht die
   SRP-Batcher-Kompatibilitaet.
 
-**Effekte von 2020** (Explosion und Münzstaub aus dem Particle Pack, dazu die eigenen Flammen) zeigt das
-Spiel seit v1.7.0 nicht mehr, sie bleiben für den Classic Mode (v1.7.2). Der Umstieg auf URP hatte Explosion
+**Effekte von 2020** (Explosion und Münzstaub aus dem Particle Pack, dazu die eigenen Flammen) zeigt
+seit v1.7.0 nur noch der Classic Mode. Der Umstieg auf URP hatte Explosion
 und Staub im September 2026 beschädigt. Gemerkt haben wir es erst in v1.7.0, dort sind `Explosion.mat`,
 `Dust.mat` und `SmokeDark.mat` repariert, `EffectTests` passt darauf auf:
 
@@ -3515,7 +3536,7 @@ und Staub im September 2026 beschädigt. Gemerkt haben wir es erst in v1.7.0, do
 - **Die Verzerrung** der Explosion kommt nicht wieder (Moritz, 25.12.2026), im Weltraum flimmert keine
   Luft. Im Built-in war sie ein GrabPass, den gibt es in URP nicht, und der Converter machte daraus einen
   hell-orangen Fleck. Das Alpha in `ExplosionDistortion.mat` steht deshalb auf 0, das Kind `Shockwave` in
-  `BigExplosion.prefab` und `Shockwave.prefab` ist damit unsichtbar.
+  `BigExplosion.prefab` und `Shockwave.prefab` ist damit unsichtbar, in der des Classic Mode ist es aus.
 
 ## Texturen
 
@@ -3555,15 +3576,15 @@ danach, wie groß eine Textur höchstens auf dem Bildschirm erscheint. Gemessen 
   Mip-Stufe 256, eine Münze direkt vor der Kamera 512. Seit v1.7.0 braucht sie nur noch der
   Classic Mode. Die Matcap der neuen Münze (`CoinMatcap.png`) hat 128 und ist unkomprimiert
   (64 KiB): Sie besteht nur aus weichen Verläufen, darin sähe man die Blöcke von ETC2.
-- Münzstaub, Feuer und Rauch der Explosion von 2020 1024, seit v1.7.0 zeigt das Spiel sie nicht
-  mehr (die neuen Effekte teilen sich ein Rauschen mit 256, siehe „Aufbau der Szene“), der
+- Münzstaub, Feuer und Rauch der Explosion von 2020 1024, seit v1.7.0 nur noch für den Classic
+  Mode (die neuen Effekte teilen sich ein Rauschen mit 256, siehe „Aufbau der Szene“), der
   Sternenhintergrund 1024×512. Das Handy
   zeigt sie vergrößert: Ein Einzelbild des Feuers (6×6 Felder) hat 171 px, die
   Partikel werden bis zu 480 px groß, der Hintergrund läuft überall auf Mip-Stufe 0.
   Größer importiert wären sie schärfer, das gehört zum Remaster (v1.7.0).
 - Hangar und Raumhafen (`HangarColor`, `NerousColor`, je zwei) 512, aus der Explosion
   von 2020 `Debris` 128 und `shockwave` 256: nur halbiert, damit das Handy dieselbe Größe
-  zeigt wie mit Half Res. Ob weniger reicht, ist nicht gemessen. Seit v1.7.0 zeigt das Spiel sie nicht mehr.
+  zeigt wie mit Half Res. Ob weniger reicht, ist nicht gemessen. Seit v1.7.0 zeigt das heutige Spiel sie nicht mehr.
 - Die Paletten vom September 2020 (`HangarAlternativeColor`, `SpaceportPalette`) 512 ohne Alphakanal, seit v1.7.2 für den
   Classic Mode.
 

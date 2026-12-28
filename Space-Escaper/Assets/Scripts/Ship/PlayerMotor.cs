@@ -24,7 +24,7 @@ namespace SpaceEscaper
         private const float k_SpeedIncreaseInterval = 5f;
         private const float k_SpeedIncreaseAmount = 0.2f;
 
-        // The last embers and pieces of the wreck are gone after 2.8 s.
+        // The last embers and pieces of the wreck are gone after 2.8 s, the smoke of 2020 after 2.2 s.
         private const float k_ExplosionLifetime = 3f;
 
         [SerializeField] private GameObject m_explosionVfx;
@@ -173,7 +173,10 @@ namespace SpaceEscaper
         private void Crash()
         {
             GameManager.Instance.HandleDeath();
-            GameObject explosion = Instantiate(m_explosionVfx, transform.position, Quaternion.identity);
+            GameObject explosionVfx = ClassicMode.IsOn ? ClassicMode.Look.Explosion : m_explosionVfx;
+            GameObject explosion = Instantiate(explosionVfx, transform.position, Quaternion.identity);
+
+            // The explosion of 2020 is the same for every ship.
             if (explosion.TryGetComponent(out ShipWreck wreck))
             {
                 wreck.ShowShip(m_playerShip.Ship);

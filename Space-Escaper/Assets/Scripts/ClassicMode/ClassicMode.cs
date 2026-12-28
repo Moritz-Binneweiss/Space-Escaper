@@ -77,6 +77,36 @@ namespace SpaceEscaper
             return IsOn ? Look.FindShip(ship).EngineFlame : ship.EngineFlame;
         }
 
+        /// <summary>
+        /// Gives the asteroids and coins of a tile that just spawned the look of 2020 while the mode is on. Their
+        /// colliders stay as they are, so the ship hits the same as ever.
+        /// </summary>
+        public static void DressTile(GameObject tile)
+        {
+            if (!IsOn)
+            {
+                return;
+            }
+
+            foreach (MeshFilter filter in tile.GetComponentsInChildren<MeshFilter>(true))
+            {
+                ClassicTrackPiece piece = Look.FindTrackPiece(filter.sharedMesh);
+                if (piece == null)
+                {
+                    continue;
+                }
+
+                if (piece.ClassicMesh == null)
+                {
+                    filter.gameObject.SetActive(false);
+                    continue;
+                }
+
+                filter.sharedMesh = piece.ClassicMesh;
+                filter.GetComponent<MeshRenderer>().sharedMaterial = piece.ClassicMaterial;
+            }
+        }
+
         private void ShowSpace()
         {
             foreach (SkyPicture skyPicture in m_skyPictures)
