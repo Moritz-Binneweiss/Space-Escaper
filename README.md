@@ -118,6 +118,15 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] 2 collectible plants
 - [ ] The four achievements of the collectibles, and Space Achiever with them
 
+#### **v1.7.3** | Small Fixes _(------- --, 2026)_
+
+<small>
+
+- [x] Removed the models, materials and pictures of 2021 that nothing uses any more
+- [ ] Texts and numbers keep their height: German words with umlauts no longer sit lower, and the score no longer jumps up at 1,000
+
+</small>
+
 #### **v1.7.2** | Classic Mode _(December 29, 2026)_
 
 <small>
