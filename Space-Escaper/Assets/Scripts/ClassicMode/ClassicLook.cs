@@ -45,6 +45,7 @@ namespace SpaceEscaper
         public Color AmbientColor => m_ambientColor;
         public Spaceport Spaceport => m_spaceport;
         public ClassicHangar Hangar => m_hangar;
+        public IReadOnlyList<ClassicTrackPiece> TrackPieces => m_trackPieces;
         public GameObject Explosion => m_explosion;
         public ParticleSystem CoinDust => m_coinDust;
         public ClassicScreens Screens => m_screens;

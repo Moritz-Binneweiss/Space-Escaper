@@ -14,10 +14,13 @@ namespace SpaceEscaper
         [SerializeField] private Mesh m_mesh;
         [Tooltip("As large as the one of today. None for what 2020 did not have, like the glow of the coins.")]
         [SerializeField] private Mesh m_classicMesh;
+        [Tooltip("The same with fewer corners, for as long as it is far away. None for the five large asteroids.")]
+        [SerializeField] private Mesh m_farMesh;
         [SerializeField] private Material m_classicMaterial;
 
         public Mesh Mesh => m_mesh;
         public Mesh ClassicMesh => m_classicMesh;
+        public Mesh FarMesh => m_farMesh;
         public Material ClassicMaterial => m_classicMaterial;
     }
 }

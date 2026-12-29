@@ -9,7 +9,7 @@ Arbeit passiert in unregelmäßigen Sessions.
 
 Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 
-- `Space-Escaper/Assets/Scripts/` - 97 Skripte, ~9600 Zeilen, alle im Namespace
+- `Space-Escaper/Assets/Scripts/` - 98 Skripte, ~9700 Zeilen, alle im Namespace
   `SpaceEscaper` (Stil siehe „Code-Stil“), in Ordnern nach Bereich (siehe
   „Ordnerstruktur“). Einstiegspunkte: `Game/GameManager.cs` (Spielzustand),
   `Game/RunScore.cs` (Score und Münzen eines Runs), `Ship/PlayerMotor.cs` und
@@ -336,7 +336,8 @@ gleich im Spielstand. Der erste Test prüft beim Crash auch, dass die Kamera ein
 wieder ruhig ist. `SaveDataTests` prüft, dass die Vibration an ist, bis man sie ausschaltet, und seit v1.7.2, dass der
 Classic Mode aus ist, bis man ihn einschaltet. Ebenso seit v1.7.2 prüft `ClassicModeTests`, dass alles auf der Strecke sein
 Modell von 2020 hat, das Leuchten der Münzen im Modus ausgeht, das Startschiff eines von damals ist und kein Bild der alten
-Screens verzerrt ist, und `LayoutTests` und `SpriteAtlasTests` nehmen diese Screens mit auf. Ein zweiundzwanzigster
+Screens verzerrt ist, dass die Modelle für die Ferne leicht und genauso groß sind und dass jedes sagt, welche Flächen flach sind.
+`LayoutTests` und `SpriteAtlasTests` nehmen diese Screens mit auf. Ein zweiundzwanzigster
 (`TwoQuickSwipesRollTheShip`) wischt zweimal schnell zur selben Seite, von der Mitte zum Rand, über zwei Spuren und am
 Rand auf der Stelle. Das Schiff rollt jedes Mal genau einmal ganz herum, zur richtigen Seite und ohne seinen Collider,
 auch bei einem dritten Wischer. Zwei langsame und zwei zu verschiedenen Seiten rollen es nicht. Der Test läuft mit fester
@@ -350,7 +351,8 @@ Ein sechsundzwanzigster (`TheShipStaysInViewAcrossTwoLanes`) wechselt auf 9:20 �
 Bild bleiben, ein siebenundzwanzigster (`TheCreditsKeepTheScreenOn`), dass das Display nur in den Credits wach bleibt. Ein
 achtundzwanzigster (`TheClassicModeShowsTheGameOf2020`, seit v1.7.2) schaltet den Classic Mode ein, geht über die alten Buttons
 durch Hangar, Run, Pause, Crash und Revive und schaltet ihn wieder aus. Das Schiff fliegt dabei gerade, auch nach zwei schnellen
-Wischern, beim Crash wackelt nichts, und nichts vibriert.
+Wischern, beim Crash wackelt nichts, und nichts vibriert. Nur weit entfernte Abschnitte zeigen die leichten Modelle, auch nach dem
+Revive.
 Ebenfalls seit v1.5.5 prüft `EasingTests` die Kurven der Bewegungen gegen Werte, die ein
 Browser für dieselben Kurven zeigt (unabhängig in Python mit exakten Brüchen gerechnet),
 `SwayEffectTests` das Pendeln des Wisch-Hinweises gegen die Keyframes des Mockups,
@@ -373,7 +375,7 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `completed` meldet. Bis der neue Lauf läuft, zeigt es noch das Ergebnis des letzten.
   Synchron lehnt die CLI PlayMode-Tests ab, ein Domain Reload beim Start des Play Mode
   verlöre die Anfrage. `--mode all --async-tests true` führt beide Modi in einem Lauf
-  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s, in v1.7.2 372 in rund 130 s). Davon
+  aus (in v1.6.0 283 Tests in rund 50 s, in v1.7.0 316 in rund 90 s, in v1.7.2 374 in rund 130 s). Davon
   dauern die achtundzwanzig PlayMode-Tests rund 120 s. Einer oder mehrere davon gehören zu Run, Tod, Revive,
   Spawnen, Floating Origin, Achievements, Farbschemata, Sprachen, Übergängen, Hangar, Sounds,
   Flamme, Beinen, Münzstaub, Neigung, Rolle, Kamera-Shake, Vibration, Himmel, Auflösung und Classic Mode. Meldet ein asynchroner
@@ -1494,7 +1496,7 @@ bei 8.
   ihre Platten, seit v1.7.0 für den Wisch-Hinweis, `GameMenuScreen.ResetStaticState`, `PlayerMotor.ChangeLane`, den
   Regler der Effekte, `AudioSystem.NewSounds` und `EffectPlayed`, `EngineFlame.Fire`, den Schalter der Vibration,
   `Vibration.Vibrated` und die Beine samt Schatten (`LandingGear`), seit v1.7.1 für `SkyPicture.IsShown` und
-  `AdaptiveResolution.Scale`. Seit v1.5.1 öffnet sie auch den
+  `AdaptiveResolution.Scale`, seit v1.7.2 für die beiden Grenzen in `ClassicTile`. Seit v1.5.1 öffnet sie auch den
   EditMode-Tests `internal`, für `SafeArea.Fit`, seit v1.5.3 für `DeathMenuScreen.ShowUnlocked` und
   `GameMenuScreen.ShowAchievement`, seit v1.5.5 für `Easing.CubicBezier`, `SwayEffect.GetOffset`,
   `ScreenManager.GetAlphaBelow` und `DragThreshold.GetPixels`, seit v1.6.0 für `LanguageManager.Show` und `Reload`,
@@ -3331,8 +3333,8 @@ Licht, Raumhafen, Hangar, Schiffe, Flammen, Felsen, Münzen, Effekte, Sounds und
   erst später entsteht, fragt dort nach, wie es aussieht: `PlayerShip` und `Hangar` (`GetModel`, `GetEngineFlame`,
   `GetHangarScale`), `TileManager` (`DressTile`), `PlayerMotor` und `Coin` (`Look.Explosion`, `Look.CoinDust`), das
   `AudioSystem` nach der Bank (`IsOn`). Neues, das 2020 anders aussah, macht es genauso.
-- **Die Strecke** entsteht wie heute, danach tauscht `DressTile` an jedem `MeshFilter` Mesh und Material gegen die von 2020
-  (`ClassicTrackPiece`, im Editor 0,03 ms pro Abschnitt). Collider, `Spinner` und Plätze bleiben: Derselbe Run endete in
+- **Die Strecke** entsteht wie heute, danach tauscht `ClassicTile` am Abschnitt an jedem `MeshFilter` Mesh und Material gegen die
+  von 2020 (`ClassicTrackPiece`, im Editor 0,05 ms pro Abschnitt). Collider, `Spinner` und Plätze bleiben: Derselbe Run endete in
   beiden Looks auf den Zentimeter genau an derselben Stelle. Das Leuchten der Münze hat kein Vorbild und geht aus. Ein neues
   Modell auf der Strecke braucht hier auch ein altes, das prüft `ClassicModeTests`.
 - **Geflogen wird wie 2020** (Moritz, 29.12.2026: „die neuen flight controls also so wie die barrel roll und so raus“): Neigung,
@@ -3372,8 +3374,18 @@ Licht, Raumhafen, Hangar, Schiffe, Flammen, Felsen, Münzen, Effekte, Sounds und
   - **Repariert** sind 289 Dreiecke, die nach innen zeigten, man sah dort in das Modell hinein: 85 im Tunnel (`007`), 71 an drei
     anderen Felsen und 133 am Raumhafen, vor allem an den Sockeln zweier Türme. Sie sind jetzt von beiden Seiten zu sehen
     (`classic_repairs.py`).
-  - **Unverändert** sind Schiffe, Hangar, Plattform und Münze, sie haben keinen sichtbaren Fehler. Schlanker ist nichts
-    geworden: Weniger Dreiecke hieße andere Facetten, und das sähe man.
+  - **Unverändert** sind Schiffe, Hangar und Plattform: Sie haben keinen sichtbaren Fehler, und im Hangar sind es samt Schiff nur
+    22.000 Eckpunkte.
+  - **Flache Flächen teilen sich ihre Eckpunkte** (Moritz, 29.12.2026: „damit sie weniger eckpunkte haben“). 2020 hatte jede ihre
+    eigenen, nur um flach zu sein. Jetzt rechnet `BendWorld` ihre Richtung aus den Ableitungen der Position (siehe „Zwei Fallen“
+    unter „Asteroiden“), das sieht genauso aus: die Strecke 56.000 statt 115.000, der Raumhafen 30.000 statt 68.000 Eckpunkte.
+    Eine graue Ecke (Vertexfarbe 128) heißt flach. Flächen mit anderen Normalen und hauchdünne behalten ihre und sind weiß.
+    Grau statt Schwarz, weil nirgends steht, ob ein Modell ohne Vertexfarben auf dem Handy als weiß oder als schwarz ankommt.
+  - **Leichte Modelle für die Ferne:** Die runden Felsen und die Münze haben ein zweites (`Asteroid001Far` …, 100 bis 590
+    Eckpunkte). `ClassicTile` zeigt es, bis das Schiff noch 90 Einheiten vom Abschnitt entfernt ist. Der Wechsel ändert im Bild
+    nicht halb so viel wie der Flug von einem Frame zum nächsten. 42 der 252 Felsen im Hintergrund sind größer als ihr Modell, bis zu
+    17-mal, sie zeigen immer das volle: Beim ersten Versuch sah man an ihnen beim Schwenk am Start gröbere Flächen.
+  - Unitys eigene Mesh LODs (seit 6.2) vereinfachen laut Doku Modelle aus vielen getrennten Stücken schlecht, wie es die alten sind.
   - **Wie 2020** verdeckt der rechte Pfeiler hinter dem Tor im Tunnel das Schiff 0,8 s lang, genau dort, wo man nach rechts muss.
 - **Effekte:** `ClassicExplosion.prefab` ist eine Variante von `BigExplosion`, nach 2,2 s leer. Ihre Druckwelle verzerrte 2020 das
   Bild dahinter, zu sehen war davon ein dünner heller Ring. Den zeichnet jetzt ein Bild (`ClassicShockwave`). Das Feuer hat
@@ -3391,9 +3403,10 @@ Licht, Raumhafen, Hangar, Schiffe, Flammen, Felsen, Münzen, Effekte, Sounds und
   ARISTOCRAT gemessen: im Trailer (168, 182, 187), im Modus (167, 182, 191), mit dem Umgebungslicht (180, 202, 224).
 - **Der Dunst** beginnt im Modus erst in 10.000 Einheiten Entfernung. Den Fog auszuschalten reicht nicht, `Space.hlsl` liest
   seine Grenzen trotzdem.
-- **Gezählt** im Editor, derselbe Run in beiden Looks: 174 statt 179 Draw Calls und 7 statt 14 SetPass, aber 216.000 statt
-  134.000 Dreiecke und viermal so viele Eckpunkte (474.000 statt 114.000). Dafür rechnet ein Pixel Fels 23 statt 119
-  Anweisungen. Mit denselben Modellen lief v1.5.0 auf dem Pixel 9 Pro mit 60 FPS, der Modus selbst lief noch auf keinem Handy.
+- **Gezählt** im Editor, derselbe Run in beiden Looks: 174 statt 179 Draw Calls, 7 statt 14 SetPass, 143.000 statt 134.000
+  Dreiecke und 132.000 statt 114.000 Eckpunkte. Ein Pixel Fels rechnet 43 statt 119 Anweisungen. Vor den leichteren Modellen
+  waren es 216.000 Dreiecke, 474.000 Eckpunkte und 23 Anweisungen, damit lief v1.5.0 auf dem Pixel 9 Pro mit 60 FPS. Der Modus
+  selbst lief noch auf keinem Handy.
 - **Neu bauen und ansehen:** Die Skripte liegen mit Vorlagen und Bildern in `Space-Escaper/Recordings/ClassicMode/`, den Ordner
   ignoriert Git. Was sie überschreiben, behält seine IDs.
   - **Modelle:** `classic_track.cs`, dann `classic_repairs.py` und `classic_track.py` (Blender), zum Schluss
@@ -3403,7 +3416,8 @@ Licht, Raumhafen, Hangar, Schiffe, Flammen, Felsen, Münzen, Effekte, Sounds und
   - **Der Rest:** `classic_assets.cs` baut Materialien, Prefabs und das Asset, `classic_scene.cs` das Objekt in der Szene.
   - **Ansehen:** `classic_shots.cs` spielt den Modus über seine Buttons durch, `classic_run.cs` fliegt dieselbe Strecke in beiden
     Looks, `classic_crash.cs` nimmt den Crash Bild für Bild auf, `classic_sounds.cs` hört Hangar und Start ab,
-    `classic_cost.cs` zählt. `Vergleich-2020-Screens.jpg` zeigt die Screenshots von 2020 neben dem Modus.
+    `classic_cost.cs` zählt. `Vergleich-2020-Screens.jpg` zeigt die Screenshots von 2020 neben dem Modus,
+    `Eckpunkte-vorher-nachher.jpg` denselben Moment mit den alten und den leichteren Modellen.
 
 ## Render Pipeline: URP
 
@@ -3566,6 +3580,8 @@ Wichtig bei Änderungen daran:
   Beim Umbenennen wären sie alle weg.
 - Alle Properties gehören in den einen `UnityPerMaterial`-CBUFFER, sonst bricht die
   SRP-Batcher-Kompatibilitaet.
+- Graue Ecken (Vertexfarbe 128) gehören seit v1.7.2 zu flachen Flächen, deren Richtung der Shader selbst rechnet (siehe
+  „Die Modelle von 2020“ unter „Classic Mode“).
 
 **Effekte von 2020** (Explosion und Münzstaub aus dem Particle Pack, dazu die eigenen Flammen) zeigt
 seit v1.7.0 nur noch der Classic Mode. Der Umstieg auf URP hatte Explosion

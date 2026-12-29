@@ -1,5 +1,8 @@
 // The models of 2020, which only the Classic Mode shows: a texture, the sun and the light around, no haze. With gloss they
 // look like Unity's Standard shader of then, which the spaceport and the platform in the hangar had.
+//
+// A gray corner belongs to flat facets, which share it instead of having one each, and their direction comes out of the shape.
+// Everywhere else the normal counts, also in meshes without colors, whether the graphics API makes them white or black.
 Shader "ANIMO/BendWorld"
 {
     Properties
@@ -80,6 +83,7 @@ Shader "ANIMO/BendWorld"
                 float3 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
                 float2 uv         : TEXCOORD0;
+                half4  color      : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -90,6 +94,7 @@ Shader "ANIMO/BendWorld"
                 centroid float2 uv         : TEXCOORD0;
                 float3          positionWS : TEXCOORD1;
                 centroid float3 normalWS   : TEXCOORD2;
+                float4          shape      : TEXCOORD3; // the position from the camera before it bends, and the gray
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -111,8 +116,20 @@ Shader "ANIMO/BendWorld"
                 output.positionWS = positionInputs.positionWS;
                 output.normalWS   = normalInputs.normalWS;
                 output.uv         = TRANSFORM_TEX(input.uv, _MainTex);
+                output.shape.xyz  = TransformObjectToWorld(input.positionOS) - _WorldSpaceCameraPos;
+                output.shape.w    = input.color.r;
 
                 return output;
+            }
+
+            // The direction of a flat facet, as if the world did not bend, like the normals of the mesh. Which way the derivatives
+            // point depends on the graphics API, but what is visible looks to the camera, once the world has bent.
+            float3 GetFacetNormal(float3 fromCamera)
+            {
+                float3 facet = cross(ddx(fromCamera), ddy(fromCamera));
+                float3 view  = fromCamera;
+                view.y      += view.z * view.z * _Curvature;
+                return normalize(dot(facet, view) > 0.0 ? -facet : facet);
             }
 
             // The gloss of the sun as the Standard shader calculated it on phones, for anything but metal.
@@ -136,6 +153,11 @@ Shader "ANIMO/BendWorld"
 
                 half4  albedo   = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
                 float3 normalWS = normalize(input.normalWS);
+
+                // Seen exactly from the side a facet has no direction, and this is not a number.
+                bool   isFacet  = abs(input.shape.w - 0.5) < 0.25;
+                float3 facetWS  = GetFacetNormal(input.shape.xyz);
+                normalWS        = isFacet && IsFinite(dot(facetWS, facetWS)) ? facetWS : normalWS;
 
                 // Forward+ resolves additional lights through a cluster grid and needs
                 // these two fields; LIGHT_LOOP_BEGIN reads them off a local "inputData".

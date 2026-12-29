@@ -94,7 +94,7 @@ namespace SpaceEscaper
         {
             Vector3 position = transform.forward * m_nextSpawnZ;
             GameObject tile = Instantiate(m_tilePrefabs[prefabIndex], position, transform.rotation);
-            ClassicMode.DressTile(tile);
+            ClassicMode.DressTile(tile, m_player);
             m_activeTiles.Add(tile);
             m_nextSpawnZ += m_tileLength;
         }

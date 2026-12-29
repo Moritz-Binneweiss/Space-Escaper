@@ -21,7 +21,19 @@ namespace SpaceEscaper.Tests
         // Pictures imported smaller are a few hundredths of a percent off, as their sides are whole pixels.
         private const float k_ShapeTolerance = 0.01f;
 
+        // In units. Where the full models take over from those for far away, a pixel covers 0.07 of them. The full ones of
+        // the round asteroids have up to 2900 corners.
+        private const float k_SizeTolerance = 0.1f;
+        private const int k_MostFarCorners = 600;
+
+        // Tells the shader that a facet is flat, so it can share its corners.
+        private const byte k_FlatShade = 128;
+
         private static readonly string[] s_TrackFolders = { "Assets/Prefabs/Chunks", "Assets/Prefabs/AsteroidFields" };
+        private static readonly string[] s_LargeAsteroids =
+        {
+            "Asteroid005", "Asteroid006", "Asteroid007", "Asteroid023", "Asteroid025"
+        };
 
         // Whatever has no model of 2020 would stand among the old ones as it is today.
         [Test]
@@ -59,6 +71,66 @@ namespace SpaceEscaper.Tests
             ClassicTrackPiece piece = look.FindTrackPiece(glow.sharedMesh);
             Assert.That(piece, Is.Not.Null, "The glow is not in the list");
             Assert.That(piece.ClassicMesh, Is.Null);
+        }
+
+        // Far away nobody sees the many corners of the models of 2020, so all but the largest asteroids have a second
+        // one. It has to be as large, or the asteroid would jump when the ship comes close.
+        [Test]
+        public void TheModelsForFarAwayAreLightAndAsLarge()
+        {
+            ClassicLook look = AssetDatabase.LoadAssetAtPath<ClassicLook>(k_LookPath);
+            List<string> problems = new List<string>();
+            foreach (ClassicTrackPiece piece in look.TrackPieces)
+            {
+                if (piece.ClassicMesh == null)
+                {
+                    continue;
+                }
+
+                Mesh farMesh = piece.FarMesh;
+                if (farMesh == null)
+                {
+                    if (System.Array.IndexOf(s_LargeAsteroids, piece.ClassicMesh.name) < 0)
+                    {
+                        problems.Add(piece.ClassicMesh.name + " has none");
+                    }
+
+                    continue;
+                }
+
+                Vector3 difference = farMesh.bounds.size - piece.ClassicMesh.bounds.size;
+                if (farMesh.vertexCount > k_MostFarCorners || difference.magnitude > k_SizeTolerance)
+                {
+                    problems.Add($"{farMesh.name}: {farMesh.vertexCount} corners, {difference.magnitude} off");
+                }
+            }
+
+            Assert.That(problems, Is.Empty);
+        }
+
+        // Flat facets share their corners, which halves the models. What tells the shader is the color of the corners.
+        // An import without colors would round every facet off.
+        [Test]
+        public void TheModelsSayWhichFacetsAreFlat()
+        {
+            ClassicLook look = AssetDatabase.LoadAssetAtPath<ClassicLook>(k_LookPath);
+            List<Mesh> meshes = new List<Mesh> { look.Spaceport.GetComponent<MeshFilter>().sharedMesh };
+            foreach (ClassicTrackPiece piece in look.TrackPieces)
+            {
+                meshes.Add(piece.ClassicMesh);
+                meshes.Add(piece.FarMesh);
+            }
+
+            List<string> problems = new List<string>();
+            foreach (Mesh mesh in meshes)
+            {
+                if (mesh != null && !System.Array.Exists(mesh.colors32, color => color.r == k_FlatShade))
+                {
+                    problems.Add(mesh.name);
+                }
+            }
+
+            Assert.That(problems, Is.Empty);
         }
 
         // Whoever flies a ship that came later starts the mode in the starter ship.

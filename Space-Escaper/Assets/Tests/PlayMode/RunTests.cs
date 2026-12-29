@@ -173,6 +173,10 @@ namespace SpaceEscaper.Tests
         private const string k_OtherLanguageId = "de";
         private const float k_ColorTolerance = 0.001f;
 
+        // The Classic Mode has around 250 asteroids in the background, more than half of them far away.
+        private const string k_FarModelEnding = "Far";
+        private const int k_MinFarModels = 50;
+
         private readonly Dictionary<Transform, float> m_places = new Dictionary<Transform, float>();
         private readonly List<TileManager> m_tileManagers = new List<TileManager>();
         private readonly List<Transform> m_groups = new List<Transform>();
@@ -1521,6 +1525,8 @@ namespace SpaceEscaper.Tests
                 Assert.That(ClassicMode.Look.FindTrackPiece(model.sharedMesh), Is.Null, "A coin looks like today");
             }
 
+            AssertOnlyFarTilesAreLight();
+
             yield return Tap(FindScreen<ClassicGameMenuScreen>().PauseButton);
             Assert.That(gameManager.State, Is.EqualTo(GameState.Paused));
             yield return Tap(FindScreen<ClassicPauseMenuScreen>().SettingsButton);
@@ -1547,6 +1553,7 @@ namespace SpaceEscaper.Tests
             }
 
             Assert.That(ship.transform.position.x, Is.EqualTo(-k_OuterLane).Within(k_LaneTolerance), "The wrong lane");
+            AssertOnlyFarTilesAreLight();
 
             // The crash shook neither the view nor the phone. Until then the view may still swing behind the ship.
             Transform view = Camera.main.transform;
@@ -1565,6 +1572,7 @@ namespace SpaceEscaper.Tests
             Assert.That(m_vibrations, Is.Empty, "The phone vibrates");
             yield return Tap(FindScreen<ClassicDeathMenuScreen>().ReviveButton);
             Assert.That(gameManager.State, Is.EqualTo(GameState.Run), "The revive does not lead back to the run");
+            AssertOnlyFarTilesAreLight();
             yield return FlyUntilCrash();
             ClassicDeathMenuScreen deathMenu = FindScreen<ClassicDeathMenuScreen>();
             Assert.That(deathMenu.ReviveButton.gameObject.activeInHierarchy, Is.False, "There is a second revive");
@@ -1579,6 +1587,34 @@ namespace SpaceEscaper.Tests
             Assert.That(ClassicMode.IsOn, Is.False, "The button does not turn the mode off");
             AssertSaveIsWritten("The end of the mode was not saved");
             Assert.That(FindScreen<MainMenuScreen>().gameObject.activeInHierarchy, Is.True);
+        }
+
+        // The models of 2020 have far more corners than those of today, so far away lighter ones stand in for them. Up
+        // close, and on asteroids larger than their model, that would show.
+        private static void AssertOnlyFarTilesAreLight()
+        {
+            float shipZ = Object.FindAnyObjectByType<PlayerMotor>().transform.position.z;
+            int farModels = 0;
+            foreach (ClassicTile tile in Object.FindObjectsByType<ClassicTile>())
+            {
+                // The ship may have moved after the tile looked, so a frame later is in time.
+                float distance = tile.transform.position.z - shipZ;
+                bool isNear = distance < ClassicTile.k_NearDistance - k_MaxStepPerFrame;
+                foreach (MeshFilter model in tile.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (!model.sharedMesh.name.EndsWith(k_FarModelEnding))
+                    {
+                        continue;
+                    }
+
+                    farModels++;
+                    Assert.That(isNear, Is.False, $"{model.sharedMesh.name} is close");
+                    Assert.That(model.transform.lossyScale.x, Is.LessThanOrEqualTo(ClassicTile.k_LargestFarScale),
+                        $"{model.sharedMesh.name} is too large");
+                }
+            }
+
+            Assert.That(farModels, Is.GreaterThan(k_MinFarModels), "The full models are too heavy for far away");
         }
 
         private static T FindScreen<T>() where T : Object
