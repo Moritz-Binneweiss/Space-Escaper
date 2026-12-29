@@ -70,8 +70,8 @@ Shader "ANIMO/Sky"
                 half   _PlanetHaze;
             CBUFFER_END
 
-            // Only set while SkyPicture.cs paints, where the values of a camera are missing: how large a pixel is on the
-            // flat pictures below, and where the sun is. Both are 0 when a camera draws the sky.
+            // Only set while SkyPicture.cs paints, where the values of a camera are missing: how large a pixel is on
+            // the flat pictures below, and where the sun is. Both are 0 when a camera draws the sky.
             float  _PicturePixel;
             float3 _PictureSun;
 

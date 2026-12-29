@@ -71,11 +71,8 @@ Shader "ANIMO/CoinGlow"
                 UNITY_SETUP_INSTANCE_ID(input);
                 Varyings output;
 
-                // Bends with the world, see BendWorld.shader.
                 float3 centerWS = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
-                float  depth    = centerWS.z - _WorldSpaceCameraPos.z;
-                centerWS.y     -= depth * depth * _Curvature;
-
+                centerWS.y     -= GetBend(centerWS, _Curvature);
                 output.strength = _Strength * (1.0 - GetHaze(centerWS - _WorldSpaceCameraPos, 0.0).a);
 
                 float3 center = TransformWorldToView(centerWS);

@@ -54,6 +54,7 @@ namespace SpaceEscaper
         internal Button CreditsButton => m_creditsButton;
 
         internal TMP_Text ColorwayText => m_colorwayText;
+
         internal IReadOnlyList<LanguageButton> LanguageButtons => m_languageButtons;
 
         internal Toggle ClassicModeToggle => m_classicModeToggle;
@@ -125,8 +126,6 @@ namespace SpaceEscaper
 #endif
         }
 
-        // The settings leave the state of the game as it is, so going back shows the screen of the state:
-        // the pause menu during a run, the main menu otherwise.
         private void LanguageButton_Clicked(LanguageData language)
         {
             m_languageManager.Choose(language);
@@ -145,6 +144,8 @@ namespace SpaceEscaper
             }
         }
 
+        // The settings leave the state of the game as it is, so going back shows the screen of the state:
+        // the pause menu during a run, the main menu otherwise.
         private void BackButton_Clicked()
         {
             m_screens.Show(m_gameManager.State);

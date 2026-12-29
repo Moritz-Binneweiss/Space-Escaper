@@ -60,6 +60,7 @@ Shader "ANIMO/Ship"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Space.hlsl"
 
             TEXTURE2D(_Palette);
             SAMPLER(sampler_Palette);
@@ -115,8 +116,7 @@ Shader "ANIMO/Ship"
             {
                 Varyings output;
                 float3 position = TransformObjectToWorld(input.positionOS);
-                float  depth    = position.z - _WorldSpaceCameraPos.z;
-                position.y     -= depth * depth * _Curvature;
+                position.y     -= GetBend(position, _Curvature);
 
                 float flicker     = 0.87 + 0.13 * sin(_Time.y * 41.0 + 2.0 * sin(_Time.y * 23.0));
                 output.positionCS = TransformWorldToHClip(position);

@@ -21,8 +21,8 @@ namespace SpaceEscaper.Tests
         // Pictures imported smaller are a few hundredths of a percent off, as their sides are whole pixels.
         private const float k_ShapeTolerance = 0.01f;
 
-        // In units. Where the full models take over from those for far away, a pixel covers 0.07 of them. The full ones of
-        // the round asteroids have up to 2900 corners.
+        // In units. Where the full models take over from those for far away, a pixel covers 0.07 of them. The full ones
+        // of the round asteroids have up to 2900 corners.
         private const float k_SizeTolerance = 0.1f;
         private const int k_MostFarCorners = 600;
 

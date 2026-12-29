@@ -1,8 +1,9 @@
-// The models of 2020, which only the Classic Mode shows: a texture, the sun and the light around, no haze. With gloss they
-// look like Unity's Standard shader of then, which the spaceport and the platform in the hangar had.
+// The models of 2020, which only the Classic Mode shows: a texture, the sun and the light around, no haze. With gloss
+// they look like Unity's Standard shader of then, which the spaceport and the platform in the hangar had.
 //
-// A gray corner belongs to flat facets, which share it instead of having one each, and their direction comes out of the shape.
-// Everywhere else the normal counts, also in meshes without colors, whether the graphics API makes them white or black.
+// A gray corner belongs to flat facets, which share it instead of having one each, and their direction comes out of the
+// shape. Everywhere else the normal counts, also in meshes without colors, whether the graphics API makes them white or
+// black.
 Shader "ANIMO/BendWorld"
 {
     Properties
@@ -27,6 +28,7 @@ Shader "ANIMO/BendWorld"
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Space.hlsl"
 
         // Single CBUFFER so the SRP Batcher can batch every material using this shader.
         CBUFFER_START(UnityPerMaterial)
@@ -40,20 +42,11 @@ Shader "ANIMO/BendWorld"
         TEXTURE2D(_MainTex);
         SAMPLER(sampler_MainTex);
 
-        // Bends geometry downwards with the square of its distance from the camera
-        // along Z. Same maths as the original Built-in surface shader vertex modifier:
-        // build the offset as a world-space direction (w = 0), then rotate it back
-        // into object space before adding it to the vertex.
-        //
-        // Must be applied in EVERY pass. If shadows or depth use the unbent position,
-        // they no longer line up with the visible geometry - in the Built-in version
-        // "addshadow" took care of this automatically.
+        // In object space, as the vertex modifier of the Built-in surface shader did it: the offset is a direction in
+        // the world, turned back into object space and added to the vertex.
         float3 BendObjectPosition(float3 positionOS)
         {
-            float3 positionWS = TransformObjectToWorld(positionOS);
-            float  depth      = positionWS.z - _WorldSpaceCameraPos.z;
-            float3 offsetWS   = float3(0.0, depth * depth * -_Curvature, 0.0);
-
+            float3 offsetWS = float3(0.0, -GetBend(TransformObjectToWorld(positionOS), _Curvature), 0.0);
             return positionOS + mul((float3x3)GetWorldToObjectMatrix(), offsetWS);
         }
         ENDHLSL
@@ -122,8 +115,9 @@ Shader "ANIMO/BendWorld"
                 return output;
             }
 
-            // The direction of a flat facet, as if the world did not bend, like the normals of the mesh. Which way the derivatives
-            // point depends on the graphics API, but what is visible looks to the camera, once the world has bent.
+            // The direction of a flat facet, as if the world did not bend, like the normals of the mesh. Which way the
+            // derivatives point depends on the graphics API, but what is visible looks to the camera, once the world
+            // has bent.
             float3 GetFacetNormal(float3 fromCamera)
             {
                 float3 facet = cross(ddx(fromCamera), ddy(fromCamera));

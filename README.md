@@ -18,7 +18,7 @@ a re-release.
 >
 > This project is still actively being developed and may change frequently.
 
-**Version:** 1.7.2 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
+**Version:** 1.7.3 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
 
 ---
 
@@ -117,6 +117,20 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] 3 collectible star-system cards
 - [ ] 2 collectible plants
 - [ ] The four achievements of the collectibles, and Space Achiever with them
+
+#### **v1.7.3** | Small Fixes _(December 29, 2026)_
+
+<small>
+
+- 👆 Swipes move the ship one frame earlier
+- ⏱️ After a stall the ship no longer jumps far ahead
+- 🔤 Texts and numbers keep their height: German words with umlauts no longer sit lower, and the score no longer jumps up at 1,000
+- 💾 A crash saves the game once instead of twice
+- 📳 A phone that does not hand out its vibrator no longer logs an error with every coin
+- 🔧 Screens, tests and project notes split up by topic, the bend of the world in one place for all shaders
+- 🧹 Removed the models, materials and pictures of 2021 and other leftovers that nothing uses any more
+
+</small>
 
 #### **v1.7.2** | Classic Mode _(December 29, 2026)_
 

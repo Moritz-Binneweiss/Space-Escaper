@@ -75,6 +75,7 @@ Shader "ANIMO/ExplosionFire"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Space.hlsl"
 
             TEXTURE2D(_Noise);
             SAMPLER(sampler_Noise);
@@ -137,9 +138,7 @@ Shader "ANIMO/ExplosionFire"
                 half3  fromCenter = SafeNormalize(positionWS - TransformObjectToWorld(input.center));
                 output.middle     = dot(fromCenter, SafeNormalize(_WorldSpaceCameraPos - positionWS));
 
-                // Bends with the world, see BendWorld.shader.
-                float  depth      = positionWS.z - _WorldSpaceCameraPos.z;
-                positionWS.y     -= depth * depth * _Curvature;
+                positionWS.y     -= GetBend(positionWS, _Curvature);
 
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.positionWS = positionWS;

@@ -216,6 +216,10 @@ namespace SpaceEscaper
 
             ChangeState(GameState.Dead);
             OnShipCrashed();
+
+            // By now everyone has added what the crash brings: coins, highscore and what the achievements count. It is
+            // written to disk right away, so it is kept even if the app is closed on the death screen.
+            SaveSystem.Save();
         }
 
         /// <summary>

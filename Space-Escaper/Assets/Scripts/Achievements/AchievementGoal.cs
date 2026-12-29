@@ -21,7 +21,7 @@ namespace SpaceEscaper
         Crashes,
 
         /// <summary>
-        /// Meters of the longest run, counted when it crashes. A revive goes on with the run.
+        /// Meters of the longest run, counted while it grows. A revive goes on with the run.
         /// </summary>
         LongestRun,
 

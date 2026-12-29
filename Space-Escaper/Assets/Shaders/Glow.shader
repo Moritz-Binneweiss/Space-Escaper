@@ -36,6 +36,7 @@ Shader "ANIMO/Glow"
             #pragma fragment Fragment
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Space.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half  _Falloff;
@@ -64,10 +65,8 @@ Shader "ANIMO/Glow"
             {
                 Varyings output;
 
-                // Bends with the world, see BendWorld.shader.
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
-                float  depth      = positionWS.z - _WorldSpaceCameraPos.z;
-                positionWS.y     -= depth * depth * _Curvature;
+                positionWS.y     -= GetBend(positionWS, _Curvature);
 
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.color      = input.color;

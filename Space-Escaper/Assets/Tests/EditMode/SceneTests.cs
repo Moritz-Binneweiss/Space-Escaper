@@ -170,9 +170,9 @@ namespace SpaceEscaper.Tests
             Assert.That(problems, Is.Empty);
         }
 
-        // ScreenManager switches every screen it knows off when it shows another one.
-        // A screen it does not know is never switched at all. The curtain it knows too. Of the
-        // pause it slides only the sheet, which has to lie in the pause.
+        // ScreenManager switches every screen it knows off when it shows another one. A screen it does not know is
+        // never switched at all. The curtain it knows too. Of the pause it slides only the sheet, which has to lie in
+        // the pause.
         [Test]
         public void ScreenManagerKnowsEveryScreenOnce()
         {
@@ -180,7 +180,8 @@ namespace SpaceEscaper.Tests
             ScreenManager screenManager = uiRoot.GetComponent<ScreenManager>();
             Assert.That(screenManager, Is.Not.Null, "No ScreenManager on " + k_UiRootName);
 
-            List<Object> knownScreens = new List<Object>();
+            Assert.That(screenManager.Curtain, Is.Not.Null, "The screen manager has no curtain");
+            List<Object> knownScreens = new List<Object> { screenManager.Curtain.gameObject };
             SerializedProperty property = new SerializedObject(screenManager).GetIterator();
             while (property.NextVisible(true))
             {
@@ -228,8 +229,7 @@ namespace SpaceEscaper.Tests
         public void TheCurtainCoversTheScreensAndTakesTheirTaps()
         {
             GameObject uiRoot = GetUiRoot();
-            SerializedObject screenManager = new SerializedObject(uiRoot.GetComponent<ScreenManager>());
-            GameObject curtain = (GameObject)screenManager.FindProperty("m_curtain").objectReferenceValue;
+            Curtain curtain = uiRoot.GetComponent<ScreenManager>().Curtain;
             Assert.That(curtain, Is.Not.Null, "The screen manager has no curtain");
 
             Canvas canvas = curtain.GetComponent<Canvas>();
@@ -258,6 +258,24 @@ namespace SpaceEscaper.Tests
             }
 
             Assert.That(legacyTexts, Is.Empty);
+        }
+
+        // Midline, Geometry in code, centers the glyphs a text shows, with their dots and commas. A German word with an
+        // umlaut sits lower than the English one there, and a score jumps up as it reaches 1,000. Capline centers the
+        // height of the capitals in the first line, which stays the same. Texts with more lines are on Top.
+        [Test]
+        public void NoTextIsCenteredOnItsGlyphs()
+        {
+            List<string> centeredTexts = new List<string>();
+            foreach (TMP_Text text in GetComponentsInScene<TMP_Text>())
+            {
+                if (text.verticalAlignment == VerticalAlignmentOptions.Geometry)
+                {
+                    centeredTexts.Add(GetPath(text.transform));
+                }
+            }
+
+            Assert.That(centeredTexts, Is.Empty);
         }
 
         // Asteroids and coins only turn while a SpinManager runs. They come with the tiles at

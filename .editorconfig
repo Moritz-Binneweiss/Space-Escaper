@@ -1,5 +1,5 @@
 # Editor settings for the C# scripts, following Unity's C# style guide
-# (Unity 6 edition). The full conventions are in CLAUDE.md, section "Code-Stil".
+# (Unity 6 edition). The full conventions are in .claude/rules/code-style.md.
 root = true
 
 [*.cs]

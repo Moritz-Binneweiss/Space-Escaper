@@ -110,10 +110,8 @@ Shader "ANIMO/Coin"
             {
                 Varyings output;
 
-                // Bends with the world, see BendWorld.shader.
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
-                float  depth      = positionWS.z - _WorldSpaceCameraPos.z;
-                positionWS.y     -= depth * depth * _Curvature;
+                positionWS.y     -= GetBend(positionWS, _Curvature);
 
                 // Bent outwards, the flat sides mirror more than one spot, and the glints wander over them.
                 float3 view  = -normalize(TransformWorldToView(positionWS));

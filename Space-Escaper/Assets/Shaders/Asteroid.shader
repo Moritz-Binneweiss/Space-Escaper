@@ -110,11 +110,9 @@ Shader "ANIMO/Asteroid"
             {
                 Varyings output;
 
-                // Bends with the world, see BendWorld.shader.
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
-                float  depth      = positionWS.z - _WorldSpaceCameraPos.z;
                 float  beside     = length(positionWS.xy);
-                positionWS.y     -= depth * depth * _Curvature;
+                positionWS.y     -= GetBend(positionWS, _Curvature);
 
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.fromCamera = positionWS - _WorldSpaceCameraPos;
