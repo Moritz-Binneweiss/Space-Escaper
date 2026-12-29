@@ -155,13 +155,11 @@ namespace SpaceEscaper
             }
         }
 
-        // RunScore adds the coins and the highscore of the crash as well and saves them itself, so neither needs to
-        // come first.
+        // The GameManager saves after a crash.
         private void GameManager_ShipCrashed()
         {
             SaveSystem.Data.RecordCrash(m_runScore.Distance);
             UnlockReached();
-            SaveSystem.Save();
         }
 
         // Only the hangar sells the last ship.

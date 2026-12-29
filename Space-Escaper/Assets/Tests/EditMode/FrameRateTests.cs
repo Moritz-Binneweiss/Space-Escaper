@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine;
 
 namespace SpaceEscaper.Tests
 {
@@ -6,6 +7,9 @@ namespace SpaceEscaper.Tests
     // 60 ends up at 45 on a display with 90 Hz.
     public class FrameRateTests
     {
+        // In seconds.
+        private const float k_LongestStep = 0.1f;
+
         [TestCase(60, new[] { 60f })]
         [TestCase(60, new[] { 59.94f })]
         [TestCase(60, new[] { 60f, 120f })]
@@ -55,6 +59,14 @@ namespace SpaceEscaper.Tests
         public void TheGameAsksForARateThatShows60Evenly(float wish, float[] displayRates)
         {
             Assert.That(FrameRate.GetWish(displayRates), Is.EqualTo(wish));
+        }
+
+        // When the phone stalls for a moment, the ship flies on from about where the player last saw it. With the third
+        // of a second that Unity allows by default, it would jump by up to 12 units.
+        [Test]
+        public void AStallMovesTheShipOnlyALittle()
+        {
+            Assert.That(Time.maximumDeltaTime, Is.LessThanOrEqualTo(k_LongestStep));
         }
     }
 }

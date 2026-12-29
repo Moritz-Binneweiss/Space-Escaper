@@ -40,6 +40,7 @@ namespace SpaceEscaper
         private static readonly long[] s_thumpDurations = { 80, 60, 60, 60, 10 };
         private static readonly int[] s_thumpStrengths = { 255, 150, 75, 30, 0 };
 
+        // Set last, once everything else is ready.
         private static AndroidJavaObject s_vibrator;
         private static IntPtr s_vibrateMethod;
         private static AndroidJavaObject s_tick;
@@ -72,6 +73,12 @@ namespace SpaceEscaper
             }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
+            // Preparing the effects failed at startup, so this phone goes without.
+            if (s_vibrator == null)
+            {
+                return;
+            }
+
             AndroidJavaObject vibration = effect == Effect.Coin ? s_tick : s_thump;
             if (s_attributes != null)
             {
@@ -112,8 +119,10 @@ namespace SpaceEscaper
                 signature = "(Landroid/os/VibrationEffect;Landroid/os/VibrationAttributes;)V";
             }
 
-            s_vibrator = AndroidApplication.currentContext.Call<AndroidJavaObject>("getSystemService", "vibrator");
-            s_vibrateMethod = AndroidJNIHelper.GetMethodID(s_vibrator.GetRawClass(), "vibrate", signature);
+            AndroidJavaObject vibrator = AndroidApplication.currentContext.Call<AndroidJavaObject>("getSystemService",
+                "vibrator");
+            s_vibrateMethod = AndroidJNIHelper.GetMethodID(vibrator.GetRawClass(), "vibrate", signature);
+            s_vibrator = vibrator;
         }
 #endif
     }

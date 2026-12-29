@@ -5,8 +5,10 @@ using UnityEngine.InputSystem;
 namespace SpaceEscaper
 {
     /// <summary>
-    /// Turns touch, mouse and keys into taps, double taps and swipes, once per frame.
+    /// Turns touch, mouse and keys into double taps and swipes, once per frame. It runs before the ship, which acts on
+    /// them in the same frame.
     /// </summary>
+    [DefaultExecutionOrder(-50)]
     [NoAutoStaticsCleanup]
     public class MobileInput : MonoBehaviour
     {
@@ -20,7 +22,6 @@ namespace SpaceEscaper
         // Longest time from one touch to the next for a double tap, as on Android.
         private const float k_DoubleTapIntervalInSeconds = 0.3f;
 
-        private bool m_hasTapped;
         private bool m_hasDoubleTapped;
         private bool m_hasSwipedLeft;
         private bool m_hasSwipedRight;
@@ -36,13 +37,11 @@ namespace SpaceEscaper
 
         public static MobileInput Instance { get; private set; }
 
-        public bool HasTapped => m_hasTapped;
         /// <summary>
         /// True in the frame the second of two quick touches comes down. The first
         /// one has to end as a tap, not as a swipe.
         /// </summary>
         public bool HasDoubleTapped => m_hasDoubleTapped;
-        public Vector2 SwipeDelta => m_swipeDelta;
         public bool HasSwipedLeft => m_hasSwipedLeft;
         public bool HasSwipedRight => m_hasSwipedRight;
         public bool HasSwipedUp => m_hasSwipedUp;
@@ -66,7 +65,6 @@ namespace SpaceEscaper
 
         private void Update()
         {
-            m_hasTapped = false;
             m_hasDoubleTapped = false;
             m_hasSwipedLeft = false;
             m_hasSwipedRight = false;
@@ -193,7 +191,6 @@ namespace SpaceEscaper
         private void StartTap()
         {
             float now = Time.unscaledTime;
-            m_hasTapped = true;
             m_hasDoubleTapped = m_isWaitingForSecondTap && now - m_tapStartTime <= k_DoubleTapIntervalInSeconds;
             m_isSecondTap = m_hasDoubleTapped;
             m_isWaitingForSecondTap = false;

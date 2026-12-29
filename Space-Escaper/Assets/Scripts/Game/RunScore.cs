@@ -98,13 +98,12 @@ namespace SpaceEscaper
             m_score += k_ScorePerCoin;
         }
 
-        // Written to disk right away, so coins and highscore are kept even if the app is closed on the death screen.
+        // The GameManager saves after a crash.
         private void GameManager_ShipCrashed()
         {
             SaveData saveData = SaveSystem.Data;
             m_runCoins.BankInto(saveData);
             saveData.RecordScore(Score);
-            SaveSystem.Save();
         }
     }
 }
