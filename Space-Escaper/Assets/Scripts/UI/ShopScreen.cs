@@ -18,14 +18,16 @@ namespace SpaceEscaper
         [SerializeField] private PlayerShip m_playerShip;
         [Tooltip("Shows the ship on its stand.")]
         [SerializeField] private Hangar m_hangar;
+        [Tooltip("None in the Classic Mode, whose hangar shows neither the coins nor the name of the family.")]
         [SerializeField] private LocalizedText m_coinText;
+        [Tooltip("None in the Classic Mode.")]
         [SerializeField] private TMP_Text m_familyNameText;
         [SerializeField] private Button m_backButton;
         [SerializeField] private Button m_previousFamilyButton;
         [SerializeField] private Button m_nextFamilyButton;
         [SerializeField] private Button m_selectOrBuyButton;
         [Tooltip("The look of the select or buy button: the price of the shown ship, Select or Selected.")]
-        [SerializeField] private SelectOrBuyButton m_selectOrBuyLook;
+        [SerializeField] private SelectOrBuyLook m_selectOrBuyLook;
         [Tooltip("Skin buttons, one child per family in the order of ShipFamily.")]
         [SerializeField] private Transform m_skinButtonContainer;
 
@@ -39,7 +41,7 @@ namespace SpaceEscaper
 
         internal Button NextFamilyButton => m_nextFamilyButton;
 
-        internal SelectOrBuyButton SelectOrBuyLook => m_selectOrBuyLook;
+        internal SelectOrBuyLook SelectOrBuyLook => m_selectOrBuyLook;
 
         // For tests, which check when the family changes.
         internal ShipData ShownShip => m_shownShip;
@@ -77,6 +79,18 @@ namespace SpaceEscaper
             {
                 shipButton.Clicked -= ShipButton_Clicked;
             }
+        }
+
+        /// <summary>
+        /// Takes over the scene from the hangar screen it replaces, as the one of the Classic Mode lies in a prefab,
+        /// which cannot refer to it.
+        /// </summary>
+        public void TakeOver(ShopScreen replaced)
+        {
+            m_gameManager = replaced.m_gameManager;
+            m_screens = replaced.m_screens;
+            m_playerShip = replaced.m_playerShip;
+            m_hangar = replaced.m_hangar;
         }
 
         // The camera cuts back to the spaceport, behind the curtain.
@@ -140,7 +154,11 @@ namespace SpaceEscaper
         {
             m_shownShip = ship;
             m_hangar.ShowShip(ship);
-            m_familyNameText.SetText(ship.Family.GetDisplayName());
+            if (m_familyNameText != null)
+            {
+                m_familyNameText.SetText(ship.Family.GetDisplayName());
+            }
+
             ShowSelectOrBuy(ship);
             ShowShipButtons();
         }
@@ -177,7 +195,10 @@ namespace SpaceEscaper
 
         private void ShowCoins()
         {
-            m_coinText.ShowNumbers(SaveSystem.Data.Coins);
+            if (m_coinText != null)
+            {
+                m_coinText.ShowNumbers(SaveSystem.Data.Coins);
+            }
         }
 
         // The buttons of the other families are switched off, but they show the right state when they come on.

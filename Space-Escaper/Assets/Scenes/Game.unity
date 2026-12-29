@@ -39757,7 +39757,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Bruno Ace SC: Copyright 2023 The Bruno Ace Project Authors (https://github.com/googlefonts/Bruno-ace)'
+  m_text: 'Bruno Ace: Copyright 2023 The Bruno Ace Project Authors (https://github.com/googlefonts/Bruno-ace)'
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
   m_sharedMaterial: {fileID: 7728933011770877812, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
@@ -42226,7 +42226,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Audiowide, Exo 2, Bruno Ace SC, Liberation Sans
+  m_text: Audiowide, Exo 2, Bruno Ace, Liberation Sans
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
   m_sharedMaterial: {fileID: 7728933011770877812, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
@@ -57243,7 +57243,6 @@ MonoBehaviour:
   m_classicModeRow: {fileID: 1606026658}
   m_vibrationToggle: {fileID: 454893140}
   m_colorwayButton: {fileID: 1910006156}
-  m_colorwayRow: {fileID: 1910006157}
   m_colorwayText: {fileID: 508925553}
   m_languageManager: {fileID: 1281772494}
   m_languageButtons:
@@ -58262,7 +58261,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Logo \xB7 Astigmatic \xB7 SIL Open Font License 1.1"
+  m_text: "Logo, Classic Mode \xB7 Astigmatic \xB7 SIL Open Font License 1.1"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
   m_sharedMaterial: {fileID: 7728933011770877812, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
@@ -61630,7 +61629,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Bruno Ace SC
+  m_text: Bruno Ace
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 2fab5c58471d85b4488374ed249e25a6, type: 2}
   m_sharedMaterial: {fileID: 5781109077187546486, guid: 2fab5c58471d85b4488374ed249e25a6, type: 2}
@@ -96020,7 +96019,6 @@ GameObject:
   - component: {fileID: 1910006155}
   - component: {fileID: 1910006156}
   - component: {fileID: 1910006154}
-  - component: {fileID: 1910006157}
   m_Layer: 5
   m_Name: ColorwayRow
   m_TagString: Untagged
@@ -96130,18 +96128,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!225 &1910006157
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1910006152}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!1 &1910627124
 GameObject:
   m_ObjectHideFlags: 0
@@ -107848,6 +107834,7 @@ MonoBehaviour:
   m_sun: {fileID: 210819117}
   m_spaceport: {fileID: 2123205699}
   m_hangar: {fileID: 536545199}
+  m_screens: {fileID: 1423978557}
 --- !u!1 &2131168272
 GameObject:
   m_ObjectHideFlags: 0

@@ -6,7 +6,8 @@ namespace SpaceEscaper
 {
     /// <summary>
     /// The Classic Mode shows the game as the original of 2020, with today's code, prices and controls. It wakes before
-    /// the rest of the scene and puts the sky, the light, the spaceport and the hangar of then in place of today's.
+    /// the rest of the scene and puts the sky, the light, the spaceport, the hangar and the screens of then in place of
+    /// today's.
     /// Whatever appears later, like a ship, asks here how it looks. The switch in the settings reloads the scene, so
     /// nothing changes in the middle of the game.
     /// </summary>
@@ -25,6 +26,7 @@ namespace SpaceEscaper
         [SerializeField] private Light m_sun;
         [SerializeField] private Spaceport m_spaceport;
         [SerializeField] private Hangar m_hangar;
+        [SerializeField] private ScreenManager m_screens;
 
         /// <summary>
         /// Everything that looks like 2020, or null while the mode is off.
@@ -52,6 +54,7 @@ namespace SpaceEscaper
             ShowSpace();
             ShowSpaceport();
             m_hangar.ChangeBuilding(Look.Hangar);
+            m_screens.ChangeScreens(Look.Screens);
         }
 
         /// <summary>

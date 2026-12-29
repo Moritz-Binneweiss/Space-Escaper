@@ -57,7 +57,7 @@ _A game by ANIMO Games_
 
 - **Audiowide** - Astigmatic · SIL Open Font License 1.1
 - **Exo 2** - Natanael Gama · SIL Open Font License 1.1
-- **Bruno Ace SC** - Logo · Astigmatic · SIL Open Font License 1.1
+- **Bruno Ace** - Logo, Classic Mode · Astigmatic · SIL Open Font License 1.1
 - **Liberation Sans** - Fallback font · Red Hat · SIL Open Font License 1.1
 - **Feather** - Icons · Cole Bemis · MIT License
 - **Lucide** - Icons · Lucide Contributors · ISC License
@@ -122,8 +122,8 @@ The full license texts roll at the end of the credits in the game and lie next t
 
 <small>
 
-- [ ] Classic Mode: the 2020 original with today's code and prices
-- [ ] UI, sounds and music of 2020
+- [x] Classic Mode: the 2020 original with today's code and prices
+- [x] UI, sounds and music of 2020
 - [x] Game objects and spaceships of 2020
 
 </small>

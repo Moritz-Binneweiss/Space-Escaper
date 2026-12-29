@@ -35,7 +35,8 @@ namespace SpaceEscaper
         [SerializeField] private ParticleSystem m_coinDust;
 
         [Header("UI")]
-        [Tooltip("The UI takes it while the mode is on. The chosen one stays in the save.")]
+        [SerializeField] private ClassicScreens m_screens;
+        [Tooltip("The curtain takes it while the mode is on. The chosen one stays in the save.")]
         [SerializeField] private ColorwayData m_colorway;
 
         public Material Sky => m_sky;
@@ -46,6 +47,7 @@ namespace SpaceEscaper
         public ClassicHangar Hangar => m_hangar;
         public GameObject Explosion => m_explosion;
         public ParticleSystem CoinDust => m_coinDust;
+        public ClassicScreens Screens => m_screens;
         public ColorwayData Colorway => m_colorway;
 
         /// <summary>

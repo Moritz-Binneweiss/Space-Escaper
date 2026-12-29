@@ -29,4 +29,4 @@ MonoBehaviour:
   m_shipPurchase: {fileID: 8300000, guid: d057a4fbd9a096c4e8409e9697760cc8, type: 3}
   m_purchaseDenied: {fileID: 0}
   m_platformSlide: {fileID: 0}
-  m_achievementUnlocked: {fileID: 8300000, guid: d057a4fbd9a096c4e8409e9697760cc8, type: 3}
+  m_achievementUnlocked: {fileID: 0}

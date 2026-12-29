@@ -10,6 +10,7 @@ namespace SpaceEscaper.Tests
     public class SpriteAtlasTests
     {
         private const string k_ScenePath = "Assets/Scenes/Game.unity";
+        private const string k_ClassicLookPath = "Assets/Data/ClassicMode/Resources/ClassicLook.asset";
         private const string k_UiFolder = "Assets/UI/";
 
         // On Android a UI image outside an atlas stays uncompressed: ETC2 only packs sizes that are
@@ -90,10 +91,11 @@ namespace SpaceEscaper.Tests
             Assert.That(unusedImages, Is.Empty);
         }
 
+        // The scene does not know the look of the Classic Mode, which loads by its name.
         private static List<string> GetUiImagesOfTheGame()
         {
             List<string> images = new List<string>();
-            foreach (string path in AssetDatabase.GetDependencies(k_ScenePath, true))
+            foreach (string path in AssetDatabase.GetDependencies(new[] { k_ScenePath, k_ClassicLookPath }, true))
             {
                 TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (path.StartsWith(k_UiFolder) && importer != null

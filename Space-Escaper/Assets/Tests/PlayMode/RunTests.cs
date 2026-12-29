@@ -1092,7 +1092,7 @@ namespace SpaceEscaper.Tests
             yield return Tap(mainMenu.HangarButton);
             yield return WaitForScreens();
             AssertShowsColorway(shop, chosen);
-            Color buttonColor = shop.SelectOrBuyLook.Plate.color;
+            Color buttonColor = shop.SelectOrBuyLook.GetComponent<SelectOrBuyButton>().Plate.color;
             Assert.That(GetColorDifference(buttonColor, chosen.Glow), Is.LessThan(k_ColorTolerance),
                 "The hangar shows its button in the colorway of before");
 
@@ -1480,6 +1480,107 @@ namespace SpaceEscaper.Tests
             AssertShowsLanguage(settings, k_TestLanguageId);
         }
 
+        // The switch in the settings reloads the scene with the look of 2020. Its screens lead through the same game:
+        // the hangar without the ships that came later, a run with a pause, a crash and a revive, and in the settings
+        // back to today's look. The ship flies as level as it did, whatever it learned since.
+        [UnityTest]
+        public IEnumerator TheClassicModeShowsTheGameOf2020()
+        {
+            Random.InitState(k_RandomSeed);
+            yield return SceneManager.LoadSceneAsync(k_GameSceneName);
+            yield return null;
+            yield return Tap(FindScreen<MainMenuScreen>().SettingsButton);
+            GameManager gameManager = GameManager.Instance;
+            yield return Tap(FindScreen<SettingsScreen>().ClassicModeToggle);
+            yield return WaitForReload(gameManager);
+            Assert.That(ClassicMode.IsOn, Is.True, "The switch does not turn the mode on");
+            AssertSaveIsWritten("The mode was not saved");
+            Assert.That(Object.FindAnyObjectByType<MainMenuScreen>(FindObjectsInactive.Include), Is.Null,
+                "Today's main menu is still there");
+
+            yield return Tap(FindScreen<ClassicMainMenuScreen>().HangarButton);
+            yield return WaitForScreens();
+            ShopScreen shop = FindScreen<ShopScreen>();
+            Assert.That(shop.ShownShip.Family, Is.EqualTo(ShipFamily.Aristocrat));
+            yield return Tap(shop.NextFamilyButton);
+            Assert.That(shop.ShownShip.Family, Is.EqualTo(ShipFamily.Freeter),
+                "The arrow does not lead to the FREETER");
+            yield return Tap(shop.NextFamilyButton);
+            Assert.That(shop.ShownShip.Family, Is.EqualTo(ShipFamily.Aristocrat), "The arrow leads to a later family");
+            yield return Tap(shop.BackButton);
+            yield return WaitForScreens();
+
+            gameManager = GameManager.Instance;
+            yield return Tap(FindScreen<ClassicMainMenuScreen>().StartButton);
+            Assert.That(gameManager.State, Is.EqualTo(GameState.Run), "A tap on the main menu does not start a run");
+            Coin[] coins = Object.FindObjectsByType<Coin>();
+            Assert.That(coins, Is.Not.Empty, "There is no coin to look at");
+            foreach (Coin coin in coins)
+            {
+                MeshFilter model = coin.GetComponentInChildren<MeshFilter>();
+                Assert.That(ClassicMode.Look.FindTrackPiece(model.sharedMesh), Is.Null, "A coin looks like today");
+            }
+
+            yield return Tap(FindScreen<ClassicGameMenuScreen>().PauseButton);
+            Assert.That(gameManager.State, Is.EqualTo(GameState.Paused));
+            yield return Tap(FindScreen<ClassicPauseMenuScreen>().SettingsButton);
+            ClassicSettingsScreen settings = FindScreen<ClassicSettingsScreen>();
+            Assert.That(settings.ClassicModeButton.gameObject.activeInHierarchy, Is.False,
+                "The mode can be switched off during a run, which would end it");
+            yield return Tap(settings.BackButton);
+            m_continueButton = FindScreen<ClassicPauseMenuScreen>().ContinueButton;
+            yield return Tap(m_continueButton);
+            Assert.That(gameManager.State, Is.EqualTo(GameState.Run), "The pause does not lead back to the run");
+
+            // Two quick swipes roll the ship of today. The one of 2020 changes lanes and stays level.
+            PlayerMotor ship = Object.FindAnyObjectByType<PlayerMotor>();
+            Transform body = ship.GetComponentInChildren<ShipTilt>().transform;
+            Quaternion levelRotation = body.rotation;
+            ship.ChangeLane(-1);
+            ship.ChangeLane(-1);
+            float startTime = Time.time;
+            while (Time.time - startTime < k_LeanTime)
+            {
+                yield return NextFrame();
+                float tilt = Quaternion.Angle(levelRotation, body.rotation);
+                Assert.That(tilt, Is.EqualTo(0f).Within(k_AngleTolerance), "The ship leans, turns or rolls");
+            }
+
+            Assert.That(ship.transform.position.x, Is.EqualTo(-k_OuterLane).Within(k_LaneTolerance), "The wrong lane");
+
+            // The crash shook neither the view nor the phone. Until then the view may still swing behind the ship.
+            Transform view = Camera.main.transform;
+            Quaternion lastView = view.rotation;
+            float largestTurn = 0f;
+            UnityAction watch = () =>
+            {
+                float turn = Quaternion.Angle(lastView, view.rotation);
+                largestTurn = gameManager.State == GameState.Dead ? Mathf.Max(largestTurn, turn) : 0f;
+                lastView = view.rotation;
+            };
+            Application.onBeforeRender += watch;
+            yield return FlyUntilCrash();
+            Application.onBeforeRender -= watch;
+            Assert.That(largestTurn, Is.LessThan(k_MinShake), "The crash shakes the view");
+            Assert.That(m_vibrations, Is.Empty, "The phone vibrates");
+            yield return Tap(FindScreen<ClassicDeathMenuScreen>().ReviveButton);
+            Assert.That(gameManager.State, Is.EqualTo(GameState.Run), "The revive does not lead back to the run");
+            yield return FlyUntilCrash();
+            ClassicDeathMenuScreen deathMenu = FindScreen<ClassicDeathMenuScreen>();
+            Assert.That(deathMenu.ReviveButton.gameObject.activeInHierarchy, Is.False, "There is a second revive");
+            yield return Tap(deathMenu.HomeButton);
+            yield return WaitForReload(gameManager);
+            Assert.That(ClassicMode.IsOn, Is.True, "The mode ends with the way back to the main menu");
+
+            yield return Tap(FindScreen<ClassicMainMenuScreen>().SettingsButton);
+            gameManager = GameManager.Instance;
+            yield return Tap(FindScreen<ClassicSettingsScreen>().ClassicModeButton);
+            yield return WaitForReload(gameManager);
+            Assert.That(ClassicMode.IsOn, Is.False, "The button does not turn the mode off");
+            AssertSaveIsWritten("The end of the mode was not saved");
+            Assert.That(FindScreen<MainMenuScreen>().gameObject.activeInHierarchy, Is.True);
+        }
+
         private static T FindScreen<T>() where T : Object
         {
             T screen = Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);
@@ -1743,7 +1844,9 @@ namespace SpaceEscaper.Tests
         // Straight down the middle lane until the next obstacle, then until the death screen has come.
         private IEnumerator FlyUntilCrash()
         {
-            m_continueButton = FindScreen<PauseMenuScreen>().ContinueButton;
+            m_continueButton = ClassicMode.IsOn
+                ? FindScreen<ClassicPauseMenuScreen>().ContinueButton
+                : FindScreen<PauseMenuScreen>().ContinueButton;
             float startTime = Time.time;
             while (GameManager.Instance.State != GameState.Dead)
             {

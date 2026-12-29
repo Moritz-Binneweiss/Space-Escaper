@@ -34,8 +34,6 @@ namespace SpaceEscaper
         [SerializeField] private CanvasGroup m_classicModeRow;
         [SerializeField] private Toggle m_vibrationToggle;
         [SerializeField] private Button m_colorwayButton;
-        [Tooltip("Greys the row out in the Classic Mode, which has a colorway of its own.")]
-        [SerializeField] private CanvasGroup m_colorwayRow;
         [Tooltip("The name of the colorway the UI shows.")]
         [SerializeField] private TMP_Text m_colorwayText;
         [SerializeField] private LanguageManager m_languageManager;
@@ -102,9 +100,7 @@ namespace SpaceEscaper
             m_versionText.SetText(Application.version);
             m_colorwayText.SetText(ColorwayManager.Current.Title);
             m_vibrationToggle.SetIsOnWithoutNotify(SaveSystem.Data.IsVibrationOn);
-            m_classicModeToggle.SetIsOnWithoutNotify(ClassicMode.IsOn);
-            ShowAvailable(m_classicModeRow, m_gameManager.State == GameState.Menu);
-            ShowAvailable(m_colorwayRow, !ClassicMode.IsOn);
+            ShowClassicModeRow(m_gameManager.State == GameState.Menu);
             ShowCurrentSettings();
             ShowLanguage();
         }
@@ -207,11 +203,11 @@ namespace SpaceEscaper
             ShowPercent(m_sfxVolumeText, audioSystem.SfxVolume);
         }
 
-        // A greyed out row lets a finger through, which then scrolls the settings.
-        private static void ShowAvailable(CanvasGroup row, bool isAvailable)
+        // Greyed out, the row lets a finger through, which then scrolls the settings.
+        private void ShowClassicModeRow(bool isAvailable)
         {
-            row.alpha = isAvailable ? 1f : k_GreyedOutAlpha;
-            row.blocksRaycasts = isAvailable;
+            m_classicModeRow.alpha = isAvailable ? 1f : k_GreyedOutAlpha;
+            m_classicModeRow.blocksRaycasts = isAvailable;
         }
 
         private static void ShowPercent(LocalizedText text, float sliderPosition)

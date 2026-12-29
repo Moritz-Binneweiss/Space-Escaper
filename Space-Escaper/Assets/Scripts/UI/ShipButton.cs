@@ -12,7 +12,7 @@ namespace SpaceEscaper
     public class ShipButton : MonoBehaviour
     {
         [SerializeField] private ShipData m_ship;
-        [Tooltip("Corners around the button while its ship is on the stand.")]
+        [Tooltip("Corners around the button while its ship is on the stand. No marks in the Classic Mode, as in 2020.")]
         [SerializeField] private GameObject m_shownFrame;
         [Tooltip("The grey check under the button while the ship is owned but not flown.")]
         [SerializeField] private GameObject m_ownedBadge;
@@ -42,6 +42,11 @@ namespace SpaceEscaper
 
         public void ShowState(bool isShown, bool isOwned, bool isSelected)
         {
+            if (m_shownFrame == null)
+            {
+                return;
+            }
+
             m_shownFrame.SetActive(isShown);
             m_ownedBadge.SetActive(isOwned && !isSelected);
             m_selectedBadge.SetActive(isSelected);
