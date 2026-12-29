@@ -33,6 +33,7 @@ Transform:
   - {fileID: 1516437994689853724}
   - {fileID: 224387190387168836}
   - {fileID: 8636640730704177976}
+  - {fileID: 2475749074895813556}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6090185789776723019
@@ -48,6 +49,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.ClassicHangar
   m_stand: {fileID: 8636640730704177976}
+  m_cameraPlace: {fileID: 2475749074895813556}
+  m_fieldOfView: 53.83
 --- !u!1 &1905924129105024404
 GameObject:
   m_ObjectHideFlags: 0
@@ -73,7 +76,38 @@ Transform:
   m_GameObject: {fileID: 1905924129105024404}
   serializedVersion: 2
   m_LocalRotation: {x: -0.030553712, y: 0.98854053, z: 0.01910429, w: -0.1465919}
-  m_LocalPosition: {x: 0.069933, y: 3.02, z: 3.9512}
+  m_LocalPosition: {x: 0.08, y: 3.271, z: 4.443}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2969866581778889936}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4643517015796545030
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2475749074895813556}
+  m_Layer: 0
+  m_Name: CameraPlace
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2475749074895813556
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4643517015796545030}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.000000010285803, y: 0.97191995, z: -0.23531175, w: -0.000000042483972}
+  m_LocalPosition: {x: 0.1499, y: 10.592, z: 15.1012}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -145,7 +179,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e02f636e1a75f9a4a873fd107d2986b3, type: 2}
+  - {fileID: 2100000, guid: eaad23dd82be39046ae22e9ec6a696f3, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

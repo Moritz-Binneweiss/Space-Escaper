@@ -1,10 +1,15 @@
-// The models of 2020, which only the Classic Mode shows: a texture, the sun and the light around, no haze.
+// The models of 2020, which only the Classic Mode shows: a texture, the sun and the light around, no haze. With gloss they
+// look like Unity's Standard shader of then, which the spaceport and the platform in the hangar had.
 Shader "ANIMO/BendWorld"
 {
     Properties
     {
         _MainTex ("Texture", 2D) = "white" {}
         _Curvature ("Curvature", Float) = 0.001
+        [Header(Standard shader of 2020)]
+        [Toggle(_GLOSS)] _Gloss ("Gloss", Float) = 0
+        _Color ("Color", Color) = (1, 1, 1, 1)
+        _Smoothness ("Smoothness", Range(0, 1)) = 0.5
     }
 
     SubShader
@@ -24,6 +29,9 @@ Shader "ANIMO/BendWorld"
         CBUFFER_START(UnityPerMaterial)
             float4 _MainTex_ST;
             float  _Curvature;
+            float  _Gloss;
+            half4  _Color;
+            half   _Smoothness;
         CBUFFER_END
 
         TEXTURE2D(_MainTex);
@@ -63,6 +71,7 @@ Shader "ANIMO/BendWorld"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_instancing
+            #pragma shader_feature_local_fragment _GLOSS
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -106,6 +115,20 @@ Shader "ANIMO/BendWorld"
                 return output;
             }
 
+            // The gloss of the sun as the Standard shader calculated it on phones, for anything but metal.
+            half GetGloss(float3 positionWS, float3 normalWS, float3 lightWS)
+            {
+                float3 halfWS     = SafeNormalize(lightWS + GetWorldSpaceNormalizeViewDir(positionWS));
+                float  normalHalf = saturate(dot(normalWS, halfWS));
+                float  lightHalf  = saturate(dot(lightWS, halfWS));
+                float  roughness  = (1.0 - _Smoothness) * (1.0 - _Smoothness);
+                float  squared    = roughness * roughness;
+                float  spread     = normalHalf * normalHalf * (squared - 1.0) + 1.00001;
+
+                return kDielectricSpec.r * squared
+                     / (max(0.1, lightHalf * lightHalf) * (4.0 * roughness + 2.0) * spread * spread);
+            }
+
             half4 ForwardFragment(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
@@ -128,6 +151,13 @@ Shader "ANIMO/BendWorld"
                                * (mainLight.distanceAttenuation * mainLight.shadowAttenuation)
                                * saturate(dot(normalWS, mainLight.direction));
 
+                #if defined(_GLOSS)
+                    half3 gloss = lighting * GetGloss(input.positionWS, normalWS, mainLight.direction);
+                    albedo.rgb *= _Color.rgb * kDielectricSpec.a;
+                #else
+                    half3 gloss = 0.0;
+                #endif
+
                 // Ambient / light probes - the surface shader's indirect diffuse term.
                 lighting += SampleSH(normalWS);
 
@@ -141,7 +171,7 @@ Shader "ANIMO/BendWorld"
                     LIGHT_LOOP_END
                 #endif
 
-                return half4(albedo.rgb * lighting, albedo.a);
+                return half4(albedo.rgb * lighting + gloss, albedo.a);
             }
             ENDHLSL
         }

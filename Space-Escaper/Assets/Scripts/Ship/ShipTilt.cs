@@ -48,6 +48,9 @@ namespace SpaceEscaper
         private void Start()
         {
             m_followingX = transform.position.x;
+
+            // The ship of 2020 flew level, whatever it did.
+            enabled = !ClassicMode.IsOn;
         }
 
         // The ship has moved in Update.

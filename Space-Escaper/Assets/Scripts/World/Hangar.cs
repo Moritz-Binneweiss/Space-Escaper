@@ -102,7 +102,8 @@ namespace SpaceEscaper
         }
 
         /// <summary>
-        /// Puts the hangar of the Classic Mode in place of the one in the scene, before this component wakes.
+        /// Puts the hangar of the Classic Mode in place of the one in the scene, and the hangar camera where it stood
+        /// then, before this component wakes.
         /// </summary>
         public void ChangeBuilding(ClassicHangar prefab)
         {
@@ -111,6 +112,10 @@ namespace SpaceEscaper
             Destroy(m_stand.gameObject);
             m_building = hangar.gameObject;
             m_stand = hangar.Stand;
+
+            Transform cameraPlace = hangar.CameraPlace;
+            m_shopCamera.transform.SetPositionAndRotation(cameraPlace.position, cameraPlace.rotation);
+            m_shopCamera.GetComponent<Camera>().fieldOfView = hangar.FieldOfView;
         }
 
         /// <summary>

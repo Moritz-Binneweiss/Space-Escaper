@@ -21,27 +21,27 @@ MonoBehaviour:
   m_ships:
   - m_ship: {fileID: 11400000, guid: 4e5834b95b5332d46996599120e1e640, type: 2}
     m_model: {fileID: 1426097394027238562, guid: 76d3cc7b1f8b1074d93b1655a1b06c61, type: 3}
-    m_hangarScale: {x: 0.085, y: 0.085, z: 0.085}
+    m_hangarScale: {x: 0.083, y: 0.083, z: 0.083}
     m_engineFlame: {fileID: 2882104008978686576, guid: ec8646348949d824eb2ca8ad28a87109, type: 3}
   - m_ship: {fileID: 11400000, guid: 51e20981c8ff47744a2fcf7771004199, type: 2}
     m_model: {fileID: 1180238748516851733, guid: 2633cd8ccf714a440b55d56d0dcb1e8c, type: 3}
-    m_hangarScale: {x: 0.085, y: 0.085, z: 0.085}
+    m_hangarScale: {x: 0.083, y: 0.083, z: 0.083}
     m_engineFlame: {fileID: 2882104008978686576, guid: ec8646348949d824eb2ca8ad28a87109, type: 3}
   - m_ship: {fileID: 11400000, guid: b79db8fe7f8c832489b323c862d26bb8, type: 2}
     m_model: {fileID: 6490562434405623696, guid: a5e0dfd90bbb49d4395b251236c68672, type: 3}
-    m_hangarScale: {x: 0.085, y: 0.085, z: 0.085}
+    m_hangarScale: {x: 0.083, y: 0.083, z: 0.083}
     m_engineFlame: {fileID: 2882104008978686576, guid: ec8646348949d824eb2ca8ad28a87109, type: 3}
   - m_ship: {fileID: 11400000, guid: 8d40fb8e37e3f3c4f8ff3d318050303b, type: 2}
     m_model: {fileID: 2759664284161159963, guid: 7e2d03b5165dbd341af9ed35ed93d912, type: 3}
-    m_hangarScale: {x: 0.07, y: 0.07, z: 0.07}
+    m_hangarScale: {x: 0.0684, y: 0.0684, z: 0.0684}
     m_engineFlame: {fileID: 4968249653650313352, guid: c398ebcf87e8710429e5d9579b28b3e1, type: 3}
   - m_ship: {fileID: 11400000, guid: b0c03b21d60b5464083a63525f0c1c59, type: 2}
     m_model: {fileID: 6307655461429322767, guid: 23c442d9315ef164ea73130e12130939, type: 3}
-    m_hangarScale: {x: 0.07, y: 0.07, z: 0.07}
+    m_hangarScale: {x: 0.0684, y: 0.0684, z: 0.0684}
     m_engineFlame: {fileID: 4968249653650313352, guid: c398ebcf87e8710429e5d9579b28b3e1, type: 3}
   - m_ship: {fileID: 11400000, guid: 96189f17e509f9b4780344c8f9f37daa, type: 2}
     m_model: {fileID: 4425806582402065678, guid: 5cf19a0cf2245dd499154904f216599d, type: 3}
-    m_hangarScale: {x: 0.07, y: 0.07, z: 0.07}
+    m_hangarScale: {x: 0.0684, y: 0.0684, z: 0.0684}
     m_engineFlame: {fileID: 4968249653650313352, guid: c398ebcf87e8710429e5d9579b28b3e1, type: 3}
   m_trackPieces:
   - m_mesh: {fileID: 8281722766328091767, guid: 353c6344620489046974941ff91c5f1e, type: 3}
