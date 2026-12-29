@@ -18,7 +18,7 @@ a re-release.
 >
 > This project is still actively being developed and may change frequently.
 
-**Version:** 1.7.1 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
+**Version:** 1.7.2 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
 
 ---
 
@@ -57,7 +57,7 @@ _A game by ANIMO Games_
 
 - **Audiowide** - Astigmatic · SIL Open Font License 1.1
 - **Exo 2** - Natanael Gama · SIL Open Font License 1.1
-- **Bruno Ace SC** - Logo · Astigmatic · SIL Open Font License 1.1
+- **Bruno Ace** - Logo, Classic Mode · Astigmatic · SIL Open Font License 1.1
 - **Liberation Sans** - Fallback font · Red Hat · SIL Open Font License 1.1
 - **Feather** - Icons · Cole Bemis · MIT License
 - **Lucide** - Icons · Lucide Contributors · ISC License
@@ -84,7 +84,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] Android version code increased with every release
 - [ ] Optional: Google Play Games integration, e.g. for the leaderboard
 
-#### **v1.9.3** | Revive Mechanic Reworked _(------- --, 2027)_
+#### **v1.9.2** | Revive Mechanic Reworked _(------- --, 2027)_
 
 <small>
 
@@ -93,23 +93,13 @@ The full license texts roll at the end of the credits in the game and lie next t
 
 </small>
 
-#### **v1.9.2** | Marketing Material _(------- --, 2027)_
+#### **v1.9.1** | Marketing Material _(------- --, 2027)_
 
 <small>
 
 - [ ] New trailer
 - [ ] New marketing materials
 - [ ] New Logo, Icon, Branding
-
-</small>
-
-#### **v1.9.1** | Classic Mode _(------- --, 2027)_
-
-<small>
-
-- [ ] Classic Mode: the 2020 original with today's code and prices
-- [ ] UI, sounds and music of 2020
-- [ ] Game objects and spaceships of 2020
 
 </small>
 
@@ -128,7 +118,19 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] 2 collectible plants
 - [ ] The four achievements of the collectibles, and Space Achiever with them
 
-### **v1.7.1** | Graphics _(December 27, 2026)_
+#### **v1.7.2** | Classic Mode _(December 29, 2026)_
+
+<small>
+
+- 🕹️ Classic Mode: the 2020 original with today's code and prices
+- 🎵 UI, sounds and music of 2020
+- ☄️ Game objects and spaceships of 2020
+
+</small>
+
+#### **v1.7.1** | Graphics _(December 27, 2026)_
+
+<small>
 
 - ✨ Smooth edges with 4x anti-aliasing
 - ⚡ Graphics tuned for 60 FPS on every phone: the sky is computed only once, the 3D world adapts its resolution, and the game asks 90 Hz displays for 60 Hz
@@ -137,6 +139,8 @@ The full license texts roll at the end of the credits in the game and lie next t
 - 🛰️ The platform in the hangar no longer slides through two crates on tablets and 16:9 phones
 - 📱 The screen stays on while the credits roll
 - 🛠️ Unity Recorder for the trailer, rules for the Project Auditor
+
+</small>
 
 ### **v1.7.0** | Art, Visuals & Sound _(December 26, 2026)_
 

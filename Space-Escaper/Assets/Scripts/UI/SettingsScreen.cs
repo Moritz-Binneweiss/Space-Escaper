@@ -8,8 +8,8 @@ namespace SpaceEscaper
     /// <summary>
     /// The settings, opened from the main menu or the pause menu. Connects its audio controls to
     /// <see cref="AudioSystem"/>, which survives scene reloads, so the audio system needs no references
-    /// into the scene, switches the vibration, opens the colorways and the credits and shows the version of the game.
-    /// In the editor and in builds with checks it also has an Invincible switch for testing.
+    /// into the scene, switches the Classic Mode and the vibration, opens the colorways and the credits and shows the
+    /// version of the game. In the editor and in builds with checks it also has an Invincible switch for testing.
     /// </summary>
     public class SettingsScreen : MonoBehaviour
     {
@@ -19,6 +19,9 @@ namespace SpaceEscaper
         private const string k_InvincibleDescriptionKey = "settings.invincible.description";
 #endif
 
+        // Looks like the 40 % of everything greyed out in the mockups, as Unity blends in linear light.
+        private const float k_GreyedOutAlpha = 0.16f;
+
         [SerializeField] private GameManager m_gameManager;
         [SerializeField] private ScreenManager m_screens;
         [SerializeField] private Button m_backButton;
@@ -26,8 +29,9 @@ namespace SpaceEscaper
         [SerializeField] private LocalizedText m_musicVolumeText;
         [SerializeField] private Slider m_sfxSlider;
         [SerializeField] private LocalizedText m_sfxVolumeText;
-        [Tooltip("The sounds of the 2020 original. Its look comes with the remaster in v1.7.0.")]
         [SerializeField] private Toggle m_classicModeToggle;
+        [Tooltip("Greys the row out during a run, which switching the mode would end.")]
+        [SerializeField] private CanvasGroup m_classicModeRow;
         [SerializeField] private Toggle m_vibrationToggle;
         [SerializeField] private Button m_colorwayButton;
         [Tooltip("The name of the colorway the UI shows.")]
@@ -96,6 +100,7 @@ namespace SpaceEscaper
             m_versionText.SetText(Application.version);
             m_colorwayText.SetText(ColorwayManager.Current.Title);
             m_vibrationToggle.SetIsOnWithoutNotify(SaveSystem.Data.IsVibrationOn);
+            ShowClassicModeRow(m_gameManager.State == GameState.Menu);
             ShowCurrentSettings();
             ShowLanguage();
         }
@@ -157,9 +162,12 @@ namespace SpaceEscaper
             ShowPercent(m_sfxVolumeText, value);
         }
 
+        // The look and the sounds change as the scene loads, behind the curtain.
         private void ClassicModeToggle_ValueChanged(bool isOn)
         {
-            AudioSystem.Instance.SetUseNewSounds(!isOn);
+            SaveSystem.Data.IsClassicMode = isOn;
+            SaveSystem.Save();
+            m_screens.ChangeBehindCurtain(m_gameManager.ReturnToMenu);
         }
 
         // Switched on, it can be felt right away.
@@ -193,7 +201,13 @@ namespace SpaceEscaper
             ShowPercent(m_musicVolumeText, audioSystem.MusicVolume);
             m_sfxSlider.SetValueWithoutNotify(audioSystem.SfxVolume);
             ShowPercent(m_sfxVolumeText, audioSystem.SfxVolume);
-            m_classicModeToggle.SetIsOnWithoutNotify(!audioSystem.UseNewSounds);
+        }
+
+        // Greyed out, the row lets a finger through, which then scrolls the settings.
+        private void ShowClassicModeRow(bool isAvailable)
+        {
+            m_classicModeRow.alpha = isAvailable ? 1f : k_GreyedOutAlpha;
+            m_classicModeRow.blocksRaycasts = isAvailable;
         }
 
         private static void ShowPercent(LocalizedText text, float sliderPosition)

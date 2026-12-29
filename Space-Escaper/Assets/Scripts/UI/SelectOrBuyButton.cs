@@ -7,7 +7,7 @@ namespace SpaceEscaper
     /// The look of the button under the ship in the hangar: the price of a ship to buy, faded while the coins are not
     /// enough, Select for one that is owned, or Selected in the glow color for the one being flown.
     /// </summary>
-    public class SelectOrBuyButton : MonoBehaviour
+    public class SelectOrBuyButton : SelectOrBuyLook
     {
         private const string k_PriceKey = "hangar.price";
         private const string k_SelectKey = "hangar.select";
@@ -41,20 +41,20 @@ namespace SpaceEscaper
             ShowColors();
         }
 
-        public void ShowPrice(int price, bool canAfford)
+        public override void ShowPrice(int price, bool canAfford)
         {
             Show(false, true);
             m_label.Show(k_PriceKey, price);
             m_canvasGroup.alpha = canAfford ? 1f : k_TooExpensiveAlpha;
         }
 
-        public void ShowSelect()
+        public override void ShowSelect()
         {
             Show(false, false);
             m_label.Show(k_SelectKey);
         }
 
-        public void ShowSelected()
+        public override void ShowSelected()
         {
             Show(true, false);
             m_label.Show(k_SelectedKey);

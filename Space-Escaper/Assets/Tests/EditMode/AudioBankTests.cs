@@ -14,7 +14,7 @@ namespace SpaceEscaper.Tests
         private const float k_EffectQuality = 0.6f;
         private const float k_QualityTolerance = 0.001f;
 
-        // An empty slot plays the sound of 2020 instead or stays silent, so it is easy to miss.
+        // An empty slot stays silent, so it is easy to miss.
         [Test]
         public void TheNewBankHasEverySound()
         {
@@ -70,7 +70,7 @@ namespace SpaceEscaper.Tests
         }
 
         // Otherwise each one loads as it first plays, and the frame of that coin or crash waits for it. The classic
-        // ones stay out of memory until someone switches to them.
+        // ones stay out of memory until the Classic Mode plays them.
         [Test]
         public void NewSoundEffectsAreLoadedBeforeTheyPlay()
         {
@@ -127,7 +127,7 @@ namespace SpaceEscaper.Tests
             }
         }
 
-        // Two slots can hold the same clip, and empty ones play the clip of the other bank.
+        // Two slots can hold the same clip, and the classic bank has empty ones.
         private static HashSet<AudioClip> GetEffects(AudioBank bank)
         {
             HashSet<AudioClip> effects = new HashSet<AudioClip>();

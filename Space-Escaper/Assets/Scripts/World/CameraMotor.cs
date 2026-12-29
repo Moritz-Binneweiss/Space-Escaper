@@ -109,7 +109,11 @@ namespace SpaceEscaper
 
         private void GameManager_ShipCrashed()
         {
-            m_shakeTime = 0f;
+            // In 2020 the view stayed still.
+            if (!ClassicMode.IsOn)
+            {
+                m_shakeTime = 0f;
+            }
         }
 
         private void FollowShip()

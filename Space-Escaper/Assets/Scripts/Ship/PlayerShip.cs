@@ -23,7 +23,10 @@ namespace SpaceEscaper
         {
             SaveData saveData = SaveSystem.Data;
             saveData.RepairShips(m_shipCatalog.StarterShip.Id, m_shipCatalog.GetShipIds());
-            ChangeShip(m_shipCatalog.FindShip(saveData.CurrentShipId));
+
+            // The starter ship stands in for one the Classic Mode does not have, which stays in the save.
+            ShipData ship = m_shipCatalog.FindShip(saveData.CurrentShipId);
+            ChangeShip(ClassicMode.HasShip(ship) ? ship : m_shipCatalog.StarterShip);
         }
 
         private void OnEnable()
@@ -53,9 +56,9 @@ namespace SpaceEscaper
             }
 
             m_ship = ship;
-            m_model = Instantiate(ship.Model, m_body);
+            m_model = Instantiate(ClassicMode.GetModel(ship), m_body);
             m_landingGear = m_model.GetComponent<LandingGear>();
-            m_engineFlame = Instantiate(ship.EngineFlame, m_body);
+            m_engineFlame = Instantiate(ClassicMode.GetEngineFlame(ship), m_body);
             m_engineFlame.SetActive(false);
         }
 

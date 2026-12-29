@@ -8,8 +8,8 @@ using UnityEngine.Android;
 namespace SpaceEscaper
 {
     /// <summary>
-    /// Vibrates the phone: a tick for a coin, a thump that dies away for a crash. The settings switch it off, and
-    /// anywhere but on Android it does nothing.
+    /// Vibrates the phone: a tick for a coin, a thump that dies away for a crash. The settings switch it off, the
+    /// Classic Mode goes without, as 2020 did, and anywhere but on Android it does nothing.
     /// </summary>
     /// <remarks>
     /// Talks to the vibrator of Android itself, because Handheld.Vibrate has no short impulse. The permission it needs
@@ -66,7 +66,7 @@ namespace SpaceEscaper
 
         private static void Vibrate(Effect effect)
         {
-            if (!SaveSystem.Data.IsVibrationOn)
+            if (!SaveSystem.Data.IsVibrationOn || ClassicMode.IsOn)
             {
                 return;
             }

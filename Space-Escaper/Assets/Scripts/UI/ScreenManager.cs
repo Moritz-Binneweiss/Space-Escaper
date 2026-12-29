@@ -152,6 +152,24 @@ namespace SpaceEscaper
         }
 
         /// <summary>
+        /// Puts the screens of the Classic Mode in place of today's, before this component wakes. The others, like the
+        /// credits, stay.
+        /// </summary>
+        public void ChangeScreens(ClassicScreens prefab)
+        {
+            ClassicScreens classic = Instantiate(prefab, transform);
+            classic.Shop.GetComponent<ShopScreen>().TakeOver(m_shop.GetComponent<ShopScreen>());
+            m_mainMenu = ChangeScreen(m_mainMenu, classic.MainMenu);
+            m_gameMenu = ChangeScreen(m_gameMenu, classic.GameMenu);
+            m_pauseMenu = ChangeScreen(m_pauseMenu, classic.PauseMenu);
+            m_settings = ChangeScreen(m_settings, classic.Settings);
+            m_shop = ChangeScreen(m_shop, classic.Shop);
+            m_deathMenu = ChangeScreen(m_deathMenu, classic.DeathMenu);
+            m_pauseSheet = classic.PauseSheet;
+            Destroy(classic.gameObject);
+        }
+
+        /// <summary>
         /// Shows the screen of this state, the death screen a moment later, so the explosion shows first.
         /// </summary>
         public void Show(GameState state)
@@ -269,6 +287,18 @@ namespace SpaceEscaper
             m_motion = Motion.Settle;
             m_motionTime = 0f;
             ShowMotion();
+        }
+
+        // At the same place in the UI, as the later one of two screens fades over the earlier one.
+        private GameObject ChangeScreen(GameObject screen, GameObject replacement)
+        {
+            replacement.transform.SetParent(transform, false);
+            replacement.transform.SetSiblingIndex(screen.transform.GetSiblingIndex());
+
+            // Destroyed at the end of the frame, so it must not wake until then.
+            screen.SetActive(false);
+            Destroy(screen);
+            return replacement;
         }
 
         private GameObject GetScreen(GameState state)

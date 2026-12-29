@@ -32063,6 +32063,11 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!1 &589173711 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5498104153214446338, guid: 908436b1d613d894c9028db2006b1b62, type: 3}
+  m_PrefabInstance: {fileID: 1606026651}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &589287423 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2848761884888921327, guid: 608e0e62a4c84dd4290447b12ecaae43, type: 3}
@@ -39752,7 +39757,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Bruno Ace SC: Copyright 2023 The Bruno Ace Project Authors (https://github.com/googlefonts/Bruno-ace)'
+  m_text: 'Bruno Ace: Copyright 2023 The Bruno Ace Project Authors (https://github.com/googlefonts/Bruno-ace)'
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
   m_sharedMaterial: {fileID: 7728933011770877812, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
@@ -42221,7 +42226,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Audiowide, Exo 2, Bruno Ace SC, Liberation Sans
+  m_text: Audiowide, Exo 2, Bruno Ace, Liberation Sans
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
   m_sharedMaterial: {fileID: 7728933011770877812, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
@@ -52846,6 +52851,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.AchievementTracker
   m_achievementCatalog: {fileID: 11400000, guid: 4ff1f6abe04ba89449b56e055f14816f, type: 2}
   m_shipCatalog: {fileID: 11400000, guid: fe297234d385c7b439976fd733d7bc02, type: 2}
+  m_playerShip: {fileID: 3856785022399948893}
   m_runScore: {fileID: 2107079580}
 --- !u!4 &1005391813
 Transform:
@@ -57234,6 +57240,7 @@ MonoBehaviour:
   m_sfxSlider: {fileID: 150226468}
   m_sfxVolumeText: {fileID: 1990513045}
   m_classicModeToggle: {fileID: 1606026653}
+  m_classicModeRow: {fileID: 1606026658}
   m_vibrationToggle: {fileID: 454893140}
   m_colorwayButton: {fileID: 1910006156}
   m_colorwayText: {fileID: 508925553}
@@ -58254,7 +58261,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Logo \xB7 Astigmatic \xB7 SIL Open Font License 1.1"
+  m_text: "Logo, Classic Mode \xB7 Astigmatic \xB7 SIL Open Font License 1.1"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
   m_sharedMaterial: {fileID: 7728933011770877812, guid: 7b0a3e1c7809c484599675cfe6a01a34, type: 2}
@@ -61622,7 +61629,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Bruno Ace SC
+  m_text: Bruno Ace
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 2fab5c58471d85b4488374ed249e25a6, type: 2}
   m_sharedMaterial: {fileID: 5781109077187546486, guid: 2fab5c58471d85b4488374ed249e25a6, type: 2}
@@ -80196,6 +80203,10 @@ PrefabInstance:
       value: -30
       objectReference: {fileID: 0}
     - target: {fileID: 4769150290163610796, guid: 908436b1d613d894c9028db2006b1b62, type: 3}
+      propertyPath: m_text
+      value: Look and sounds of 2020
+      objectReference: {fileID: 0}
+    - target: {fileID: 4769150290163610796, guid: 908436b1d613d894c9028db2006b1b62, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -80275,6 +80286,9 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5498104153214446338, guid: 908436b1d613d894c9028db2006b1b62, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1606026658}
     - targetCorrespondingSourceObject: {fileID: 1462246763341807483, guid: 908436b1d613d894c9028db2006b1b62, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1606026657}
@@ -80292,7 +80306,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4467784196454237662, guid: 908436b1d613d894c9028db2006b1b62, type: 3}
   m_PrefabInstance: {fileID: 1606026651}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 589173711}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
@@ -80334,6 +80348,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.LocalizedText
   m_key: settings.classicMode.title
+--- !u!225 &1606026658
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 589173711}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1608889417
 GameObject:
   m_ObjectHideFlags: 0
@@ -84251,6 +84277,7 @@ Transform:
   - {fileID: 1393412782}
   - {fileID: 1281772493}
   - {fileID: 1169072780}
+  - {fileID: 2130989674}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1697653458
@@ -107526,6 +107553,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4451517411883509065, guid: 9dd839fee1a2e4f42843d729fefd8b94, type: 3}
   m_PrefabInstance: {fileID: 2123205697}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2123205699 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4543572076605823162, guid: 9dd839fee1a2e4f42843d729fefd8b94, type: 3}
+  m_PrefabInstance: {fileID: 2123205697}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 576b49dc575c8b64a9a3532b2a0a8333, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.Spaceport
 --- !u!1 &2124217433 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6203856915048682099, guid: e518fd537c353b14f83bb33eaa0d043e, type: 3}
@@ -107746,6 +107784,57 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.LocalizedText
   m_key: settings.vibration.title
+--- !u!1 &2130989673
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2130989674}
+  - component: {fileID: 2130989675}
+  m_Layer: 0
+  m_Name: ClassicMode
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2130989674
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2130989673}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1697231181}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2130989675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2130989673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4de0213893718f4d8357e9eb57b4096, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.ClassicMode
+  m_skyPictures:
+  - {fileID: 963194231}
+  - {fileID: 1515923169}
+  m_sun: {fileID: 210819117}
+  m_spaceport: {fileID: 2123205699}
+  m_hangar: {fileID: 536545199}
+  m_screens: {fileID: 1423978557}
 --- !u!1 &2131168272
 GameObject:
   m_ObjectHideFlags: 0

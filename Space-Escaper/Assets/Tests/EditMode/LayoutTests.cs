@@ -15,13 +15,15 @@ namespace SpaceEscaper.Tests
 {
     /// <summary>
     /// Lays the screens out the way displays of other shapes show them, from tablets in 4:3 to the narrow
-    /// outer screen of a foldable phone, some with a camera cutout, in every language of the game.
+    /// outer screen of a foldable phone, some with a camera cutout, in every language of the game. The screens of the
+    /// Classic Mode, which show English in all of them, come along.
     /// </summary>
     [TestFixtureSource(nameof(LanguageIds))]
     [NoAutoStaticsCleanup]
     public class LayoutTests
     {
         private const string k_ScenePath = "Assets/Scenes/Game.unity";
+        private const string k_ClassicScreensPath = "Assets/Prefabs/ClassicMode/ClassicUI.prefab";
         private const string k_LanguageCatalogPath = "Assets/Data/Languages/LanguageCatalog.asset";
         private const string k_UiRootName = "UI";
         private const string k_SettingsName = "Settings";
@@ -30,6 +32,7 @@ namespace SpaceEscaper.Tests
         private const string k_DecimalSeparatorKey = "number.decimalSeparator";
         private const string k_ProgressKey = "achievements.progress";
         private const string k_RewardsBadgeLabelPath = "RewardsBadge/Label";
+        private const string k_PriceName = "PriceText";
 
         // Android asks for touch targets of at least 48 dp. The narrowest common phones are 360 dp wide.
         private const float k_MinTapSizeDp = 48f;
@@ -72,6 +75,11 @@ namespace SpaceEscaper.Tests
             new LongestNumbers("number.percent", null, 100f),
         };
 
+        // Texts without a key, only the screens of the Classic Mode have them. Six digits as above, the coins of a run
+        // shrink to fit.
+        private const string k_LongestClassicNumber = "999999";
+        private static readonly Regex s_WholeNumber = new Regex("^[0-9]+$");
+
         private readonly string m_languageId;
         private Scene m_scene;
         private bool m_isOpenedByTest;
@@ -111,6 +119,7 @@ namespace SpaceEscaper.Tests
             m_layoutScene = EditorSceneManager.NewPreviewScene();
             m_ui = Object.Instantiate(GetUiRoot(), new InstantiateParameters { scene = m_layoutScene });
             m_ui.name = k_UiRootName;
+            Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(k_ClassicScreensPath), m_ui.transform);
 
             // TextMesh Pro only lays out a text that has woken up, which never happens while it is switched
             // off. Each screen and each family of skins is shown at some point, so the copy has all of them on.
@@ -184,13 +193,18 @@ namespace SpaceEscaper.Tests
         [TestCaseSource(nameof(s_Devices))]
         public void EveryNumberFitsAtItsLongest(Device device)
         {
-            LocalizedText[] texts = m_ui.GetComponentsInChildren<LocalizedText>(true);
-            string[] savedTexts = System.Array.ConvertAll(texts, text => text.Text.text);
+            TMP_Text[] texts = m_ui.GetComponentsInChildren<TMP_Text>(true);
+            string[] savedTexts = System.Array.ConvertAll(texts, text => text.text);
             try
             {
-                foreach (LocalizedText text in texts)
+                foreach (LocalizedText text in m_ui.GetComponentsInChildren<LocalizedText>(true))
                 {
                     ShowLongestNumbers(text);
+                }
+
+                foreach (TMP_Text text in GetClassicNumbers())
+                {
+                    text.text = k_LongestClassicNumber;
                 }
 
                 Rect safeArea = LayOut(device);
@@ -203,7 +217,7 @@ namespace SpaceEscaper.Tests
             {
                 for (int i = 0; i < texts.Length; i++)
                 {
-                    texts[i].Text.text = savedTexts[i];
+                    texts[i].text = savedTexts[i];
                 }
             }
         }
@@ -456,6 +470,13 @@ namespace SpaceEscaper.Tests
             text.Show(text.Key, first, second);
         }
 
+        // The prices of the ships are fixed, the others count.
+        private IEnumerable<TMP_Text> GetClassicNumbers()
+        {
+            return m_ui.GetComponentInChildren<ClassicScreens>(true).GetComponentsInChildren<TMP_Text>(true)
+                .Where(text => s_WholeNumber.IsMatch(text.text) && text.name != k_PriceName);
+        }
+
         private GameObject GetUiRoot()
         {
             foreach (GameObject root in m_scene.GetRootGameObjects())
@@ -532,18 +553,33 @@ namespace SpaceEscaper.Tests
             return graphic.color.a > 0f;
         }
 
-        // A text shows its glyphs, which can reach out of its box. Everything else shows its box.
+        // A text shows its glyphs, which can reach out of its box. Everything else shows its box, a picture without the
+        // transparent margin of its sprite.
         private static Rect GetShownRect(Graphic graphic)
         {
             TMP_Text text = graphic as TMP_Text;
             if (text == null)
             {
-                return GetRect(graphic.rectTransform);
+                Rect box = GetRect(graphic.rectTransform);
+                Image image = graphic as Image;
+                bool isPicture = image != null && image.sprite != null && image.type == Image.Type.Simple;
+                return isPicture ? GetDrawnPart(image.sprite, box) : box;
             }
 
             Bounds bounds = text.textBounds;
             Vector3 min = text.rectTransform.TransformPoint(bounds.min);
             Vector3 max = text.rectTransform.TransformPoint(bounds.max);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        private static Rect GetDrawnPart(Sprite sprite, Rect box)
+        {
+            Vector2[] corners = sprite.vertices;
+            Rect whole = new Rect(sprite.bounds.min, sprite.bounds.size);
+            Vector2 min = Rect.PointToNormalized(whole, new Vector2(corners.Min(c => c.x), corners.Min(c => c.y)));
+            Vector2 max = Rect.PointToNormalized(whole, new Vector2(corners.Max(c => c.x), corners.Max(c => c.y)));
+            min = Rect.NormalizedToPoint(box, min);
+            max = Rect.NormalizedToPoint(box, max);
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 

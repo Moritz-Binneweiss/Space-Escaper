@@ -14,9 +14,8 @@ namespace SpaceEscaper
     /// fields per sound.
     ///
     /// Adding a new sound to the game means adding one field and its property here.
-    /// Both banks then offer that slot automatically. A slot that is still empty in
-    /// the active bank falls back to the other bank, so a sound that only exists in
-    /// one style still plays instead of going silent.
+    /// Both banks then offer that slot automatically. An empty slot stays silent. The
+    /// new bank has every sound, the classic one leaves out what made none in 2020.
     /// </remarks>
     [CreateAssetMenu(fileName = "AudioBank", menuName = "Space Escaper/Audio Bank")]
     public class AudioBank : ScriptableObject
@@ -26,12 +25,15 @@ namespace SpaceEscaper
 
         [Header("Music")]
         [SerializeField] private AudioClip m_menuMusic;
+        [SerializeField, Range(0f, 1f)] private float m_menuMusicVolume = 1f;
         [SerializeField] private AudioClip m_gameMusic;
+        [SerializeField, Range(0f, 1f)] private float m_gameMusicVolume = 1f;
 
         [Header("Sound Effects")]
         [SerializeField] private AudioClip m_buttonClick;
         [SerializeField] private AudioClip m_coinPickup;
         [SerializeField] private AudioClip m_explosion;
+        [SerializeField, Range(0f, 1f)] private float m_explosionVolume = 1f;
         [SerializeField] private AudioClip m_engine;
         [Tooltip("The start of the engine. Its loop fades in under it, see AudioSystem.")]
         [SerializeField] private AudioClip m_launch;
@@ -50,10 +52,13 @@ namespace SpaceEscaper
 
         public string StyleName => m_styleName;
         public AudioClip MenuMusic => m_menuMusic;
+        public float MenuMusicVolume => m_menuMusicVolume;
         public AudioClip GameMusic => m_gameMusic;
+        public float GameMusicVolume => m_gameMusicVolume;
         public AudioClip ButtonClick => m_buttonClick;
         public AudioClip CoinPickup => m_coinPickup;
         public AudioClip Explosion => m_explosion;
+        public float ExplosionVolume => m_explosionVolume;
         public AudioClip Engine => m_engine;
         public AudioClip Launch => m_launch;
         public IReadOnlyList<AudioClip> LaneChanges => m_laneChanges;

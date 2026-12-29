@@ -1,10 +1,18 @@
+// The models of 2020, which only the Classic Mode shows: a texture, the sun and the light around, no haze. With gloss they
+// look like Unity's Standard shader of then, which the spaceport and the platform in the hangar had.
+//
+// A gray corner belongs to flat facets, which share it instead of having one each, and their direction comes out of the shape.
+// Everywhere else the normal counts, also in meshes without colors, whether the graphics API makes them white or black.
 Shader "ANIMO/BendWorld"
 {
     Properties
     {
         _MainTex ("Texture", 2D) = "white" {}
-        _RimLight ("Light along the Outline", Color) = (0.2, 0.25, 0.34, 1)
         _Curvature ("Curvature", Float) = 0.001
+        [Header(Standard shader of 2020)]
+        [Toggle(_GLOSS)] _Gloss ("Gloss", Float) = 0
+        _Color ("Color", Color) = (1, 1, 1, 1)
+        _Smoothness ("Smoothness", Range(0, 1)) = 0.5
     }
 
     SubShader
@@ -23,8 +31,10 @@ Shader "ANIMO/BendWorld"
         // Single CBUFFER so the SRP Batcher can batch every material using this shader.
         CBUFFER_START(UnityPerMaterial)
             float4 _MainTex_ST;
-            half4  _RimLight;
             float  _Curvature;
+            float  _Gloss;
+            half4  _Color;
+            half   _Smoothness;
         CBUFFER_END
 
         TEXTURE2D(_MainTex);
@@ -64,25 +74,27 @@ Shader "ANIMO/BendWorld"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_instancing
+            #pragma shader_feature_local_fragment _GLOSS
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "Space.hlsl"
 
             struct Attributes
             {
                 float3 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
                 float2 uv         : TEXCOORD0;
+                half4  color      : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
+            // centroid: see Asteroid.shader.
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                float2 uv         : TEXCOORD0;
-                float3 positionWS : TEXCOORD1;
-                float3 normalWS   : TEXCOORD2;
-                half4  haze       : TEXCOORD3;
+                float4          positionCS : SV_POSITION;
+                centroid float2 uv         : TEXCOORD0;
+                float3          positionWS : TEXCOORD1;
+                centroid float3 normalWS   : TEXCOORD2;
+                float4          shape      : TEXCOORD3; // the position from the camera before it bends, and the gray
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -104,9 +116,34 @@ Shader "ANIMO/BendWorld"
                 output.positionWS = positionInputs.positionWS;
                 output.normalWS   = normalInputs.normalWS;
                 output.uv         = TRANSFORM_TEX(input.uv, _MainTex);
-                output.haze       = GetHaze(positionInputs.positionWS - _WorldSpaceCameraPos, 0.0);
+                output.shape.xyz  = TransformObjectToWorld(input.positionOS) - _WorldSpaceCameraPos;
+                output.shape.w    = input.color.r;
 
                 return output;
+            }
+
+            // The direction of a flat facet, as if the world did not bend, like the normals of the mesh. Which way the derivatives
+            // point depends on the graphics API, but what is visible looks to the camera, once the world has bent.
+            float3 GetFacetNormal(float3 fromCamera)
+            {
+                float3 facet = cross(ddx(fromCamera), ddy(fromCamera));
+                float3 view  = fromCamera;
+                view.y      += view.z * view.z * _Curvature;
+                return normalize(dot(facet, view) > 0.0 ? -facet : facet);
+            }
+
+            // The gloss of the sun as the Standard shader calculated it on phones, for anything but metal.
+            half GetGloss(float3 positionWS, float3 normalWS, float3 lightWS)
+            {
+                float3 halfWS     = SafeNormalize(lightWS + GetWorldSpaceNormalizeViewDir(positionWS));
+                float  normalHalf = saturate(dot(normalWS, halfWS));
+                float  lightHalf  = saturate(dot(lightWS, halfWS));
+                float  roughness  = (1.0 - _Smoothness) * (1.0 - _Smoothness);
+                float  squared    = roughness * roughness;
+                float  spread     = normalHalf * normalHalf * (squared - 1.0) + 1.00001;
+
+                return kDielectricSpec.r * squared
+                     / (max(0.1, lightHalf * lightHalf) * (4.0 * roughness + 2.0) * spread * spread);
             }
 
             half4 ForwardFragment(Varyings input) : SV_Target
@@ -116,6 +153,11 @@ Shader "ANIMO/BendWorld"
 
                 half4  albedo   = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
                 float3 normalWS = normalize(input.normalWS);
+
+                // Seen exactly from the side a facet has no direction, and this is not a number.
+                bool   isFacet  = abs(input.shape.w - 0.5) < 0.25;
+                float3 facetWS  = GetFacetNormal(input.shape.xyz);
+                normalWS        = isFacet && IsFinite(dot(facetWS, facetWS)) ? facetWS : normalWS;
 
                 // Forward+ resolves additional lights through a cluster grid and needs
                 // these two fields; LIGHT_LOOP_BEGIN reads them off a local "inputData".
@@ -131,6 +173,13 @@ Shader "ANIMO/BendWorld"
                                * (mainLight.distanceAttenuation * mainLight.shadowAttenuation)
                                * saturate(dot(normalWS, mainLight.direction));
 
+                #if defined(_GLOSS)
+                    half3 gloss = lighting * GetGloss(input.positionWS, normalWS, mainLight.direction);
+                    albedo.rgb *= _Color.rgb * kDielectricSpec.a;
+                #else
+                    half3 gloss = 0.0;
+                #endif
+
                 // Ambient / light probes - the surface shader's indirect diffuse term.
                 lighting += SampleSH(normalWS);
 
@@ -144,13 +193,7 @@ Shader "ANIMO/BendWorld"
                     LIGHT_LOOP_END
                 #endif
 
-                // The glow ahead shines along the edges that look up and into the flight direction.
-                half  outline = 1.0 - saturate(dot(normalWS, SafeNormalize(_WorldSpaceCameraPos - input.positionWS)));
-                half  ahead   = saturate(dot(normalWS, float3(0.0, 0.5, 0.35)) + 0.4);
-                half3 color   = albedo.rgb * lighting + _RimLight.rgb * (outline * outline * outline * ahead);
-                color         = color * (1.0 - input.haze.a) + input.haze.rgb;
-
-                return half4(color, albedo.a);
+                return half4(albedo.rgb * lighting + gloss, albedo.a);
             }
             ENDHLSL
         }

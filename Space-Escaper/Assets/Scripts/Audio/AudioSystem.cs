@@ -15,16 +15,16 @@ namespace SpaceEscaper
     /// </summary>
     /// <remarks>
     /// Individual clips are not referenced here - they come from an
-    /// <see cref="AudioBank"/> per style, so switching between the classic 2020
-    /// sounds and the new ones is simply a matter of reading from the other bank.
+    /// <see cref="AudioBank"/> per style, so in the <see cref="ClassicMode"/> the
+    /// sounds of 2020 simply come from the other bank.
     /// Adding a sound to the game means adding one slot to AudioBank, not two
     /// fields here.
     /// </remarks>
     [NoAutoStaticsCleanup]
     public class AudioSystem : MonoBehaviour
     {
-        // Which track the game currently wants to hear. Remembered so a style
-        // switch or an unmute can restart the right one.
+        // Which track the game currently wants to hear. Remembered so an unmute can
+        // restart the right one.
         private enum Track
         {
             None,
@@ -43,9 +43,6 @@ namespace SpaceEscaper
         // Volumes of the groups, exposed in GameAudio.mixer.
         private const string k_MusicVolumeParameter = "MusicVolume";
         private const string k_SfxVolumeParameter = "SfxVolume";
-
-        // Keeps a style switch from seeking to the very end of a shorter track.
-        private const float k_TrackEndMargin = 0.05f;
 
         // The engine fades in under the sound of the launch, which makes room for it in the same time.
         private const float k_LaunchFadeDuration = 1.2f;
@@ -71,7 +68,6 @@ namespace SpaceEscaper
         // null check.
         private AudioBank m_emptyBank;
 
-        private bool m_useNewSounds = true;
         private bool m_isMusicMuted;
         private bool m_isSfxMuted;
         private float m_musicVolume = 1f;
@@ -90,8 +86,6 @@ namespace SpaceEscaper
         private int m_laneChangeTurn;
 
         public static AudioSystem Instance { get; private set; }
-
-        public bool UseNewSounds => m_useNewSounds;
 
         public bool IsMusicMuted => m_isMusicMuted;
 
@@ -130,6 +124,8 @@ namespace SpaceEscaper
         internal AudioBank NewSounds => m_newBank != null ? m_newBank : EmptyBank;
 
         private AudioBank ClassicSounds => m_classicBank != null ? m_classicBank : EmptyBank;
+
+        private AudioBank Sounds => ClassicMode.IsOn ? ClassicSounds : NewSounds;
 
         // For tests, which listen to what plays when.
         internal event Action<AudioClip> EffectPlayed;
@@ -271,33 +267,30 @@ namespace SpaceEscaper
             m_engineSource.mute = IsSfxSilent;
         }
 
-        public void PlayButtonClick() => PlaySfx(PickClip(NewSounds.ButtonClick, ClassicSounds.ButtonClick));
+        public void PlayButtonClick() => PlaySfx(Sounds.ButtonClick);
 
-        public void PlayCoinPickup() => PlaySfx(PickClip(NewSounds.CoinPickup, ClassicSounds.CoinPickup));
+        public void PlayCoinPickup() => PlaySfx(Sounds.CoinPickup);
 
-        public void PlayExplosion() => PlaySfx(PickClip(NewSounds.Explosion, ClassicSounds.Explosion));
+        public void PlayExplosion() => PlaySfx(Sounds.Explosion, Sounds.ExplosionVolume);
 
-        public void PlayNewHighscore() => PlaySfx(PickClip(NewSounds.NewHighscore, ClassicSounds.NewHighscore));
+        public void PlayNewHighscore() => PlaySfx(Sounds.NewHighscore);
 
-        public void PlayShipSelect() => PlaySfx(PickClip(NewSounds.ShipSelect, ClassicSounds.ShipSelect));
+        public void PlayShipSelect() => PlaySfx(Sounds.ShipSelect);
 
-        public void PlayShipPurchase() => PlaySfx(PickClip(NewSounds.ShipPurchase, ClassicSounds.ShipPurchase));
+        public void PlayShipPurchase() => PlaySfx(Sounds.ShipPurchase);
 
-        public void PlayPurchaseDenied() => PlaySfx(PickClip(NewSounds.PurchaseDenied, ClassicSounds.PurchaseDenied));
+        public void PlayPurchaseDenied() => PlaySfx(Sounds.PurchaseDenied);
 
-        public void PlayPlatformSlide() => PlaySfx(PickClip(NewSounds.PlatformSlide, ClassicSounds.PlatformSlide));
+        public void PlayPlatformSlide() => PlaySfx(Sounds.PlatformSlide);
 
-        public void PlayAchievementUnlocked()
-        {
-            PlaySfx(PickClip(NewSounds.AchievementUnlocked, ClassicSounds.AchievementUnlocked));
-        }
+        public void PlayAchievementUnlocked() => PlaySfx(Sounds.AchievementUnlocked);
 
         /// <summary>
         /// The variants take turns, as one and the same sound every second would grate.
         /// </summary>
         public void PlayLaneChange()
         {
-            IReadOnlyList<AudioClip> variants = PickVariants(NewSounds.LaneChanges, ClassicSounds.LaneChanges);
+            IReadOnlyList<AudioClip> variants = Sounds.LaneChanges;
             if (variants.Count == 0)
             {
                 return;
@@ -305,25 +298,6 @@ namespace SpaceEscaper
 
             PlaySfx(variants[m_laneChangeTurn % variants.Count]);
             m_laneChangeTurn++;
-        }
-
-        /// <summary>
-        /// Switches between the classic and the new sound set. Public so the style
-        /// can also be changed from somewhere other than the toggle.
-        /// </summary>
-        public void SetUseNewSounds(bool useNewSounds)
-        {
-            if (m_useNewSounds == useNewSounds)
-            {
-                return;
-            }
-
-            m_useNewSounds = useNewSounds;
-            SaveSystem.Data.UseNewSounds = useNewSounds;
-            SaveSystem.Save();
-
-            SwapRunningMusicToCurrentStyle();
-            SwapRunningEngineToCurrentStyle();
         }
 
         public void ToggleSfxMuted()
@@ -346,8 +320,10 @@ namespace SpaceEscaper
         private void GameManager_RunStarted()
         {
             PlayGameMusic();
-            PlaySfx(PickClip(NewSounds.Launch, ClassicSounds.Launch));
-            StartEngine(k_LaunchFadeDuration);
+            PlaySfx(Sounds.Launch);
+
+            // In 2020 nothing covered for the engine, it was there at once.
+            StartEngine(Sounds.Launch != null ? k_LaunchFadeDuration : k_EngineFadeDuration);
         }
 
         // The music plays on in the pause, so the volume slider in the settings can be heard.
@@ -384,7 +360,7 @@ namespace SpaceEscaper
 
         private void StartEngine(float fadeDuration)
         {
-            AudioClip clip = PickClip(NewSounds.Engine, ClassicSounds.Engine);
+            AudioClip clip = Sounds.Engine;
             if (clip == null)
             {
                 return;
@@ -491,37 +467,14 @@ namespace SpaceEscaper
         private void LoadPreferences()
         {
             SaveData saveData = SaveSystem.Data;
-            m_useNewSounds = saveData.UseNewSounds;
             m_isMusicMuted = saveData.IsMusicMuted;
             m_isSfxMuted = saveData.IsSfxMuted;
             m_musicVolume = Mathf.Clamp01(saveData.MusicVolume);
             m_sfxVolume = Mathf.Clamp01(saveData.SfxVolume);
         }
 
-        // Prefers the active style, but falls back to the other bank so a sound
-        // that exists in only one style is still heard rather than silently missing.
-        private AudioClip PickClip(AudioClip fromNew, AudioClip fromClassic)
-        {
-            if (m_useNewSounds)
-            {
-                return fromNew != null ? fromNew : fromClassic;
-            }
-
-            return fromClassic != null ? fromClassic : fromNew;
-        }
-
-        private IReadOnlyList<AudioClip> PickVariants(
-            IReadOnlyList<AudioClip> fromNew, IReadOnlyList<AudioClip> fromClassic)
-        {
-            if (m_useNewSounds)
-            {
-                return fromNew.Count > 0 ? fromNew : fromClassic;
-            }
-
-            return fromClassic.Count > 0 ? fromClassic : fromNew;
-        }
-
-        private void PlaySfx(AudioClip clip)
+        // Without a clip, the active style has no such sound.
+        private void PlaySfx(AudioClip clip, float volume = 1f)
         {
             // Muted SFX are not played at all - cheaper than playing them at zero volume.
             if (IsSfxSilent || clip == null)
@@ -529,7 +482,7 @@ namespace SpaceEscaper
                 return;
             }
 
-            m_sfxSource.PlayOneShot(clip);
+            m_sfxSource.PlayOneShot(clip, volume);
             OnEffectPlayed(clip);
         }
 
@@ -550,6 +503,7 @@ namespace SpaceEscaper
             {
                 m_musicSource.Stop();
                 m_musicSource.clip = clip;
+                m_musicSource.volume = GetTrackVolume(track);
             }
 
             // Stay silent while muted, turned down or on hold; ToggleMusicMuted,
@@ -570,54 +524,19 @@ namespace SpaceEscaper
             switch (track)
             {
                 case Track.Menu:
-                    return PickClip(NewSounds.MenuMusic, ClassicSounds.MenuMusic);
+                    return Sounds.MenuMusic;
 
                 case Track.Game:
-                    return PickClip(NewSounds.GameMusic, ClassicSounds.GameMusic);
+                    return Sounds.GameMusic;
 
                 default:
                     return null;
             }
         }
 
-        // Keeps the playback position when the track changes, so switching style
-        // mid-song is not jarring.
-        private void SwapRunningMusicToCurrentStyle()
+        private float GetTrackVolume(Track track)
         {
-            AudioClip clip = GetTrackClip(m_currentTrack);
-            if (clip == null || m_musicSource.clip == clip)
-            {
-                return;
-            }
-
-            float position = m_musicSource.time;
-            bool wasPlaying = m_musicSource.isPlaying;
-
-            m_musicSource.Stop();
-            m_musicSource.clip = clip;
-            m_musicSource.time = Mathf.Clamp(position, 0f, Mathf.Max(0f, clip.length - k_TrackEndMargin));
-
-            if (wasPlaying && !IsMusicSilent)
-            {
-                m_musicSource.Play();
-            }
-        }
-
-        private void SwapRunningEngineToCurrentStyle()
-        {
-            if (!m_engineSource.isPlaying)
-            {
-                return;
-            }
-
-            AudioClip clip = PickClip(NewSounds.Engine, ClassicSounds.Engine);
-            if (clip == null || m_engineSource.clip == clip)
-            {
-                return;
-            }
-
-            m_engineSource.clip = clip;
-            m_engineSource.Play();
+            return track == Track.Menu ? Sounds.MenuMusicVolume : Sounds.GameMusicVolume;
         }
 
         private static void ApplyVolume(AudioMixerGroup group, string parameter, float sliderPosition)

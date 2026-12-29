@@ -25,7 +25,7 @@ namespace SpaceEscaper.Tests
             Assert.That(saveData.CurrentShipId, Is.EqualTo(k_StarterShip));
             Assert.That(saveData.IsShipUnlocked(k_StarterShip), Is.True);
             Assert.That(saveData.IsShipUnlocked(k_CheapShip), Is.False);
-            Assert.That(saveData.UseNewSounds, Is.True);
+            Assert.That(saveData.IsClassicMode, Is.False);
             Assert.That(saveData.IsMusicMuted, Is.False);
             Assert.That(saveData.IsSfxMuted, Is.False);
             Assert.That(saveData.MusicVolume, Is.EqualTo(1f));
@@ -147,7 +147,6 @@ namespace SpaceEscaper.Tests
         public void AudioSettingsSurviveSaveAndLoad()
         {
             SaveData saveData = SaveData.FromJson(null);
-            saveData.UseNewSounds = false;
             saveData.IsMusicMuted = true;
             saveData.IsSfxMuted = true;
             saveData.MusicVolume = 0.25f;
@@ -155,7 +154,6 @@ namespace SpaceEscaper.Tests
 
             SaveData loaded = SaveData.FromJson(saveData.ToJson());
 
-            Assert.That(loaded.UseNewSounds, Is.False);
             Assert.That(loaded.IsMusicMuted, Is.True);
             Assert.That(loaded.IsSfxMuted, Is.True);
             Assert.That(loaded.MusicVolume, Is.EqualTo(0.25f));
@@ -207,6 +205,15 @@ namespace SpaceEscaper.Tests
             Assert.That(saveData.ColorwayId, Is.Empty);
             Assert.That(saveData.LanguageId, Is.Empty);
             Assert.That(saveData.IsVibrationOn, Is.True);
+        }
+
+        [Test]
+        public void ClassicModeSurvivesSaveAndLoad()
+        {
+            SaveData saveData = SaveData.FromJson(null);
+            saveData.IsClassicMode = true;
+
+            Assert.That(SaveData.FromJson(saveData.ToJson()).IsClassicMode, Is.True);
         }
 
         [Test]

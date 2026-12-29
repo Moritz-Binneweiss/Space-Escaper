@@ -12,7 +12,10 @@ namespace SpaceEscaper
     public class Coin : MonoBehaviour
     {
         private const string k_PlayerTag = "Player";
+
+        // Gone before its splinters fly apart. In 2020 it turned to dust, which took longer.
         private const float k_ShrinkDuration = 0.1f;
+        private const float k_ClassicShrinkDuration = 0.25f;
 
         [Tooltip("Every particle it emits stands for a coin and sets off the splinters, dust and sparks around it.")]
         [SerializeField] private ParticleSystem m_dustVfx;
@@ -60,7 +63,7 @@ namespace SpaceEscaper
         {
             if (s_dust == null)
             {
-                s_dust = Instantiate(m_dustVfx);
+                s_dust = Instantiate(ClassicMode.IsOn ? ClassicMode.Look.CoinDust : m_dustVfx);
             }
 
             ParticleSystem.EmitParams coin = new ParticleSystem.EmitParams
@@ -73,10 +76,11 @@ namespace SpaceEscaper
 
         private IEnumerator ShrinkAway()
         {
+            float duration = ClassicMode.IsOn ? k_ClassicShrinkDuration : k_ShrinkDuration;
             Vector3 startScale = transform.localScale;
-            for (float time = 0f; time < k_ShrinkDuration; time += Time.deltaTime)
+            for (float time = 0f; time < duration; time += Time.deltaTime)
             {
-                transform.localScale = startScale * (1f - time / k_ShrinkDuration);
+                transform.localScale = startScale * (1f - time / duration);
                 yield return null;
             }
 

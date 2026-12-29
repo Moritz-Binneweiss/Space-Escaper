@@ -14,6 +14,8 @@ namespace SpaceEscaper
         [SerializeField] private AchievementCatalog m_achievementCatalog;
         [Tooltip("The starter ship is the one not bought, and owning all ships is an achievement.")]
         [SerializeField] private ShipCatalog m_shipCatalog;
+        [Tooltip("The ship being flown, in the Classic Mode maybe not the one in the save.")]
+        [SerializeField] private PlayerShip m_playerShip;
         [Tooltip("Brings the distance of the run, while it grows and at a crash.")]
         [SerializeField] private RunScore m_runScore;
 
@@ -137,8 +139,7 @@ namespace SpaceEscaper
         private void GameManager_RunStarted()
         {
             m_unlockedThisRun.Clear();
-            SaveData saveData = SaveSystem.Data;
-            saveData.RecordFlight(saveData.CurrentShipId != m_shipCatalog.StarterShip.Id);
+            SaveSystem.Data.RecordFlight(m_playerShip.Ship != m_shipCatalog.StarterShip);
             UnlockReached();
             SaveSystem.Save();
         }

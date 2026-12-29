@@ -9,18 +9,12 @@ namespace SpaceEscaper.Tests
     public class EffectTests
     {
         private const string k_ScenePath = "Assets/Scenes/Game.unity";
+        private const string k_ClassicLookPath = "Assets/Data/ClassicMode/Resources/ClassicLook.asset";
         private const string k_OldEffectFolder = "Assets/Effects/EffectExamples/Fire & Explosion Effects/";
         private const string k_DepthTextureField = "m_RequireDepthTexture";
         private const string k_ColorProperty = "_BaseColor";
         private const string k_SoftParticles = "_SOFTPARTICLES_ON";
         private const string k_Emission = "_EMISSION";
-
-        // The dust and the explosion of 2020 are no longer in the scene. The Classic Mode will show them again.
-        private static readonly string[] s_oldEffects =
-        {
-            k_OldEffectFolder + "Prefabs/DustExplosion.prefab",
-            k_OldEffectFolder + "Prefabs/BigExplosion.prefab",
-        };
 
         // Soft particles fade out where they touch something and need the depth texture for it. The camera does not
         // draw one, to save time. Without it they vanish, like the fire and the dust of 2020 after the switch to URP.
@@ -33,10 +27,11 @@ namespace SpaceEscaper.Tests
                 Assert.Pass("The camera draws a depth texture.");
             }
 
-            List<string> assets = new List<string>(s_oldEffects) { k_ScenePath };
+            // The scene does not know what the Classic Mode shows, that is in an asset of its own.
+            string[] assets = { k_ScenePath, k_ClassicLookPath };
             List<string> softMaterials = new List<string>();
             int materials = 0;
-            foreach (string path in AssetDatabase.GetDependencies(assets.ToArray()))
+            foreach (string path in AssetDatabase.GetDependencies(assets))
             {
                 Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (material == null)
