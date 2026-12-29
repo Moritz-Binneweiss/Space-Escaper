@@ -18,7 +18,7 @@ a re-release.
 >
 > This project is still actively being developed and may change frequently.
 
-**Version:** 1.7.1 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
+**Version:** 1.7.2 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
 
 ---
 
@@ -118,13 +118,13 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] 2 collectible plants
 - [ ] The four achievements of the collectibles, and Space Achiever with them
 
-#### **v1.7.2** | Classic Mode _(------- --, 2027)_
+#### **v1.7.2** | Classic Mode _(December 29, 2026)_
 
 <small>
 
-- [x] Classic Mode: the 2020 original with today's code and prices
-- [x] UI, sounds and music of 2020
-- [x] Game objects and spaceships of 2020
+- 🕹️ Classic Mode: the 2020 original with today's code and prices
+- 🎵 UI, sounds and music of 2020
+- ☄️ Game objects and spaceships of 2020
 
 </small>
 

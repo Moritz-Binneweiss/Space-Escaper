@@ -51,7 +51,7 @@ Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`.
 - Keine destruktiven Git-/Dateioperationen ohne ausdrückliche Aufforderung.
 - **Tests auf dem Handy** ausführlich erst kurz vor v2.0 (Entscheidung Oktober 2026).
   Bis dahin reichen Tests im Editor und kurze Stichproben auf dem Handy. Test-APKs
-  nur bauen, wenn danach gefragt wird. Die letzte Stichprobe war v1.5.0, v1.5.1 bis v1.7.1
+  nur bauen, wenn danach gefragt wird. Die letzte Stichprobe war v1.5.0, v1.5.1 bis v1.7.2
   sind nur im Editor geprüft (Moritz, 24.12.2026: „erstmal nicht“).
 
 ## Code-Stil
@@ -1606,7 +1606,7 @@ bei 8.
   sind 34, 36 und 37. Geprüft mit einem kleinen Testprojekt mit unseren Player Settings, die
   ganze APK ist seit Unity 6.7 noch nicht gebaut. Ob unsere Skripte für Android kompilieren,
   zeigt ohne APK in wenigen Sekunden `PlayerBuildInterface.CompilePlayerScripts` mit
-  `BuildTarget.Android`, so geprüft beim Release von v1.7.0. Tests im Editor merken nicht, wenn
+  `BuildTarget.Android`, so zuletzt geprüft beim Release von v1.7.2. Tests im Editor merken nicht, wenn
   `UnityEditor` außerhalb von `#if UNITY_EDITOR` steht.
 - **Play Mode ohne Domain Reload** (seit v1.5.0): Project Settings > Editor, „When
   entering Play Mode“ steht auf „Reload Scene only“ (`m_EnterPlayModeOptions: 1` in
