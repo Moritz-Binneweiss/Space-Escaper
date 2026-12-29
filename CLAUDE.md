@@ -169,7 +169,8 @@ wartet, bevor eine Berührung zum Ziehen wird (siehe „Tippen und Ziehen“ unt
 steht in der Szene kein Aufruf mehr, den ein Button oder ein anderes Bedienelement
 auslöst. Bis dahin prüfte der Test, dass jeder Button-Aufruf Ziel, Methode und
 Argument findet. Seit v1.5.1 hat die Szene keinen Legacy-`Text` mehr, alle Texte sind
-TextMesh Pro (siehe „Texte“ unter „UI“). Ebenfalls seit v1.5.1 prüft `SpriteAtlasTests`,
+TextMesh Pro (siehe „Texte“ unter „UI“), und seit v1.7.3 richtet sich keiner mehr in der Höhe nach den
+Glyphen, die gerade dastehen (siehe „Senkrecht“ dort). Ebenfalls seit v1.5.1 prüft `SpriteAtlasTests`,
 dass jedes UI-Bild der Szene in einem Sprite Atlas liegt und der Packer dafür an ist,
 dass jeder Atlas mit in den Build kommt, keiner dreht oder eng packt und keiner ein Bild
 hält, das das Spiel nicht nutzt (siehe „Bilder liegen im Sprite Atlas“ unter „UI“).
@@ -655,6 +656,7 @@ genau, was der obere nicht zeigt, und hinter zwei fast deckenden Gründen schein
   `ShipCatalogTests` eine Familie ohne Schiffe und ein „FTR500“ ohne Leerzeichen. Für Bildrate, Auflösung und Himmel fanden
   die Tests 33 eingebaute Fehler, darunter 45 FPS auf 90 Hz, eine Auflösung, die unten bleibt, obwohl das nichts bringt, oder
   im Asset stehen bleibt, und ein Himmelsbild, das verschoben ist, schon beim Schwenk oder im Crash nicht mehr zu sehen ist.
+  In v1.7.3 war der Test für die Höhe der Texte vor dem Umstellen rot, 107 der 259 standen auf „Midline“.
 - Die Tests brauchen eigene Assemblies, siehe „Assembly Definitions“ unter
   „Unity-Besonderheiten“.
 
@@ -676,7 +678,7 @@ nur Ordner.
 | `Prefabs/` | nach Gruppe, dazu `Chunks/` (Streckenabschnitte), `AsteroidFields/` (Hintergrund) und `UI/` (Bausteine der Screens, siehe „UI“) |
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
-| `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile, Build Profiles |
+| `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile |
 | `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, seit v1.7.1 `SkyPicture.shader`, dazu `Space.hlsl`, der gemeinsame Dunst |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
@@ -2665,11 +2667,13 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
   - **Überlauf:** Die Texte stehen auf „Overflow“. Bei „Truncate“ verschwindet eine
     Zeile ganz, sobald sie nach den Zeilenmaßen von TextMesh Pro nicht in ihr Rechteck
     passt. Ob ein Text überläuft, meldet `TMP_Text.isTextOverflowing`.
-  - **Senkrecht:** Titel und Buttons stehen auf „Midline“: TextMesh Pro setzt die Mitte der Glyphen in die
-    Mitte des Rechtecks, Umlautpunkte zählen mit. Deutsche Wörter mit Umlaut sitzen deshalb tiefer als ihr
-    englisches, ZERSTÖRT 2,9 Einheiten tiefer als CRASHED, GEWÄHLT 2,1, FUNDSTÜCKE 1,6, MENÜ 1,2 und
-    MÜNZEN 1,0 (gemessen in v1.6.0). Auf „Capline“, der Mitte der Großbuchstaben, säßen sie gleich, das
-    bleibt vorerst so (Moritz, 27.11.2026: „dann passt erstmal“).
+  - **Senkrecht:** Titel, Buttons, Zahlen und alles andere mit nur einer Zeile stehen auf „Capline“ (seit v1.7.3):
+    TextMesh Pro setzt die Mitte der Großbuchstaben in die Mitte des Rechtecks. So steht ein Text in jeder Sprache und mit
+    jeder Zahl gleich hoch. Dabei zählt nur die erste Zeile, Texte mit mehreren stehen deshalb auf „Top“.
+    - **Nicht „Midline“:** Die zentriert die Glyphen, die gerade dastehen, samt Umlautpunkten und Kommas. Bis v1.7.2 saß
+      ZERSTÖRT deshalb 2,9 Einheiten tiefer als CRASHED, und auf Englisch hüpfte der Score im Run bei 1,000 um 1,8 nach
+      oben. Einen solchen Text meldet `SceneTests`.
+    - **Die Screens von 2020** bleiben darauf: Sie sind immer englisch, und ihre Zahlen haben kein Komma.
   - **Umgestellt in v1.5.1:** Alle 9 Texte stehen an derselben Stelle und sind gleich
     groß, gemessen im Play Mode an den Glyphen (Mitten höchstens 0,5 Einheiten
     verschoben). TextMesh Pro setzt die Laufweiten ungerundet, „Volume“ wurde dadurch
@@ -2963,6 +2967,10 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
   Endzeit vorstellen (`m_highscoreBarEndTime`, `m_achievementPopupEndTime` im `GameMenuScreen`) und
   `Time.timeScale` auf 0, dann aufnehmen. Die Credits stehen mit `m_speed` 0 in der `CreditsRoll`, die Rolle an der
   Stelle, die `anchoredPosition` ihres Inhalts setzt.
+  **Ohne Play Mode und ohne die Welt dahinter** (seit v1.7.3) nimmt `ui_shots.cs` in 2 s jeden Screen in jeder Sprache an
+  einer Kopie der UI auf und schreibt zu jedem Text, wie hoch er steht. `ui_compare.py` vergleicht zwei solche Läufe, vor
+  und nach einem Umbau. `score_steps.cs` misst in einem Run, ob der Score beim Zählen über 1.000 an seinem Platz bleibt.
+  Alle drei liegen in `Space-Escaper/Recordings/UI/Scripts/`, den Ordner ignoriert Git.
 
 ## Eingabe (Input System)
 
@@ -3800,8 +3808,10 @@ Messbuild gemessen:
   `unity command build run --output-path Builds/<Name>.apk --profile-name <Name> --options
   '["Development","ConnectWithProfiler"]' --confirm true`: Das Kommando aktiviert das
   Profil, nimmt Development und Profiler aber nur aus `--options`, als JSON-Array.
-- **Danach aufräumen:** `BuildProfile.SetActiveBuildProfile(null)`, das Profil löschen
-  und die URP Global Settings zurücksetzen. Der Override ist eine vollständige Kopie
+- **Danach aufräumen:** `BuildProfile.SetActiveBuildProfile(null)`, das Profil samt dem
+  Ordner löschen, den Unity dafür anlegt (`Assets/Settings/Build Profiles`, bis v1.7.2 lag
+  er leer im Projekt und seine `.meta` allein im Repo), und die URP Global Settings
+  zurücksetzen. Der Override ist eine vollständige Kopie
   der Player Settings und veraltet mit der nächsten Änderung dort, etwa der
   `bundleVersion`. Mess-Builds schreiben außerdem `RenderingDebuggerRuntimeResources`
   in die Global Settings, das gehört nicht ins Repo.

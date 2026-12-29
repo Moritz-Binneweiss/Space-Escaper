@@ -260,6 +260,24 @@ namespace SpaceEscaper.Tests
             Assert.That(legacyTexts, Is.Empty);
         }
 
+        // Midline, Geometry in code, centers the glyphs a text shows, with their dots and commas. A German word with an
+        // umlaut sits lower than the English one there, and a score jumps up as it reaches 1,000. Capline centers the
+        // height of the capitals in the first line, which stays the same. Texts with more lines are on Top.
+        [Test]
+        public void NoTextIsCenteredOnItsGlyphs()
+        {
+            List<string> centeredTexts = new List<string>();
+            foreach (TMP_Text text in GetComponentsInScene<TMP_Text>())
+            {
+                if (text.verticalAlignment == VerticalAlignmentOptions.Geometry)
+                {
+                    centeredTexts.Add(GetPath(text.transform));
+                }
+            }
+
+            Assert.That(centeredTexts, Is.Empty);
+        }
+
         // Asteroids and coins only turn while a SpinManager runs. They come with the tiles at
         // runtime, so a missing manager would only show in the game.
         [Test]
