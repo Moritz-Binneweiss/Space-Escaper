@@ -64,6 +64,7 @@ Shader "ANIMO/EngineFlame"
             #pragma fragment Fragment
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Space.hlsl"
 
             TEXTURE2D(_Noise);
             SAMPLER(sampler_Noise);
@@ -145,9 +146,7 @@ Shader "ANIMO/EngineFlame"
                 bool   isGlow     = dot(input.color.rgb, 1.0) < 0.5;
                 float3 positionWS = isGlow ? GetGlowCorner(input.uv * 2.0 - 1.0) : TransformObjectToWorld(positionOS);
 
-                // Bends with the world, see BendWorld.shader.
-                float depth   = positionWS.z - _WorldSpaceCameraPos.z;
-                positionWS.y -= depth * depth * _Curvature;
+                positionWS.y -= GetBend(positionWS, _Curvature);
                 output.viewWS = _WorldSpaceCameraPos - positionWS;
 
                 // The glow lies in front of the ship like light in the lens, it would cut into the hull. It keeps its

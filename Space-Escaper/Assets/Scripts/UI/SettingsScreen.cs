@@ -54,6 +54,7 @@ namespace SpaceEscaper
         internal Button CreditsButton => m_creditsButton;
 
         internal TMP_Text ColorwayText => m_colorwayText;
+
         internal IReadOnlyList<LanguageButton> LanguageButtons => m_languageButtons;
 
         internal Toggle ClassicModeToggle => m_classicModeToggle;

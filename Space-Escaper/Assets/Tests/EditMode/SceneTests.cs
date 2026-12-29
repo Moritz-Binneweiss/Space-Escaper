@@ -170,9 +170,9 @@ namespace SpaceEscaper.Tests
             Assert.That(problems, Is.Empty);
         }
 
-        // ScreenManager switches every screen it knows off when it shows another one.
-        // A screen it does not know is never switched at all. The curtain it knows too. Of the
-        // pause it slides only the sheet, which has to lie in the pause.
+        // ScreenManager switches every screen it knows off when it shows another one. A screen it does not know is
+        // never switched at all. The curtain it knows too. Of the pause it slides only the sheet, which has to lie in
+        // the pause.
         [Test]
         public void ScreenManagerKnowsEveryScreenOnce()
         {
@@ -180,7 +180,8 @@ namespace SpaceEscaper.Tests
             ScreenManager screenManager = uiRoot.GetComponent<ScreenManager>();
             Assert.That(screenManager, Is.Not.Null, "No ScreenManager on " + k_UiRootName);
 
-            List<Object> knownScreens = new List<Object>();
+            Assert.That(screenManager.Curtain, Is.Not.Null, "The screen manager has no curtain");
+            List<Object> knownScreens = new List<Object> { screenManager.Curtain.gameObject };
             SerializedProperty property = new SerializedObject(screenManager).GetIterator();
             while (property.NextVisible(true))
             {
@@ -228,8 +229,7 @@ namespace SpaceEscaper.Tests
         public void TheCurtainCoversTheScreensAndTakesTheirTaps()
         {
             GameObject uiRoot = GetUiRoot();
-            SerializedObject screenManager = new SerializedObject(uiRoot.GetComponent<ScreenManager>());
-            GameObject curtain = (GameObject)screenManager.FindProperty("m_curtain").objectReferenceValue;
+            Curtain curtain = uiRoot.GetComponent<ScreenManager>().Curtain;
             Assert.That(curtain, Is.Not.Null, "The screen manager has no curtain");
 
             Canvas canvas = curtain.GetComponent<Canvas>();

@@ -30,6 +30,7 @@ Shader "ANIMO/SoftShadow"
             #pragma fragment Fragment
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Space.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
@@ -53,8 +54,7 @@ Shader "ANIMO/SoftShadow"
             {
                 Varyings output;
                 float3 position = TransformObjectToWorld(input.positionOS);
-                float  depth    = position.z - _WorldSpaceCameraPos.z;
-                position.y     -= depth * depth * _Curvature;
+                position.y     -= GetBend(position, _Curvature);
 
                 output.positionCS = TransformWorldToHClip(position);
                 output.shadow     = input.color.r;

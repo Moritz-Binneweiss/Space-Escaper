@@ -126,6 +126,7 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [x] Texts and numbers keep their height: German words with umlauts no longer sit lower, and the score no longer jumps up at 1,000
 - [x] Swipes move the ship one frame earlier, and after a stall it no longer jumps far ahead
 - [x] A crash saves the game once instead of twice, and a phone that does not hand out its vibrator no longer logs an error with every coin
+- [x] Cleaned up behind the scenes: screens, tests, shaders and project notes split up by topic, leftovers of removed packages deleted
 
 </small>
 
