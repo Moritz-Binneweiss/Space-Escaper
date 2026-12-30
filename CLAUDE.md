@@ -26,7 +26,8 @@ die Shell oder ein Skript im Editor passiert das nicht. **Vor der Arbeit an eine
 | Sprachen, Zahlenformate, Schriften | `texts-and-languages.md` |
 | Farbschemata | `colorways.md` |
 | Achievements | `achievements.md` |
-| Credits und Collectibles | `credits-and-collectibles.md` |
+| Credits | `credits.md` |
+| Collectibles: Screen und Modelle, Glas | `collectibles.md` |
 | UI-Umbauten prüfen, Bilder der Screens aufnehmen | `ui-checks.md` |
 | Sounds, Musik, Mixer, Ableton-Projekt | `audio.md` |
 | Vibration | `vibration.md` |

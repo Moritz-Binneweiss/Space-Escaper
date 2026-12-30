@@ -114,8 +114,8 @@ The full license texts roll at the end of the credits in the game and lie next t
 
 - [ ] Collectibles System
 - [ ] 5 collectible logbooks
-- [ ] 3 collectible star-system cards
-- [ ] 2 collectible plants
+- [ ] 3 collectible planetary data cards
+- [ ] 3 collectible plants
 - [ ] The four achievements of the collectibles, and Space Achiever with them
 
 #### **v1.7.3** | Small Fixes _(December 29, 2026)_

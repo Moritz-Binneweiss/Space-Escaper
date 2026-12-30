@@ -126,13 +126,19 @@ Punkte. Mit HDR und Bloom wurden daraus weiße Lichtbälle an den Asteroiden.
 
 ## Shader
 
-Shader-Verteilung: 26 Materialien auf `ANIMO/BendWorld` (seit v1.7.0 nur noch Modelle von 2020), seit v1.7.0 37 für
-Münze, Münzstaub, Explosion, Flammen, Asteroiden, Hangar, Raumhafen und Schiffe (14 auf `ANIMO/Asteroid`, 5 auf
-`ANIMO/Glow`, 3 auf `ANIMO/EngineFlame`, je 2 auf `ANIMO/ExplosionWreck`, `ANIMO/Coin`, `ANIMO/SoftShadow` und
-`ANIMO/Spaceport`, je 1 auf `ANIMO/ExplosionFire`, `ANIMO/Dust`, `ANIMO/CoinGlow`, `ANIMO/Hangar`, `ANIMO/PowerCore`,
-`ANIMO/PowerGlow` und `ANIMO/Ship`), 8 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro
-(dazu das Material in jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel, das Material für sein Bild entsteht erst zur
-Laufzeit), 1 auf dem eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020, `Materials/Skybox/Background.mat`).
+Shader-Verteilung: 26 Materialien auf `ANIMO/BendWorld` (seit v1.7.0 nur noch Modelle von 2020), seit v1.7.0 46 für
+Münze, Münzstaub, Explosion, Flammen, Asteroiden, Hangar, Raumhafen, Schiffe und seit v1.8.0 die Collectibles (14 auf
+`ANIMO/Asteroid`, 5 auf `ANIMO/Glow`, 5 auf `ANIMO/Ship`, je 3 auf `ANIMO/EngineFlame` und `ANIMO/CoinGlow`, je 2 auf
+`ANIMO/ExplosionWreck`, `ANIMO/Coin`, `ANIMO/SoftShadow` und `ANIMO/Spaceport`, je 1 auf `ANIMO/ExplosionFire`,
+`ANIMO/Dust`, `ANIMO/Hangar`, `ANIMO/PowerCore`, `ANIMO/PowerGlow`, `ANIMO/CardWindow`, `ANIMO/CardFoil` und
+`ANIMO/Glass`), 8 auf URP Particles (Lit/Unlit, nur noch in den Effekten von 2020), 3 TextMesh Pro (dazu das Material in
+jedem Font Asset), 1 auf `ANIMO/Sky` (der Himmel, das Material für sein Bild entsteht erst zur Laufzeit), 1 auf dem
+eingebauten `Unlit/Texture` (der Sternenhintergrund von 2020, `Materials/Skybox/Background.mat`).
+
+**Den Stencil nutzen seit v1.8.0 die Karten der Collectibles** (Bit 64, `collectibles.md`). Die Masken der UI zählen von
+1 hoch und kommen da nie hin. Dafür müssen „Disable Depth and Stencil“ (Player Settings) aus und das „Depth Attachment
+Format“ im Renderer auf „Default“ bleiben, sonst ragt der Planet aus seiner Karte. Der Deferred-Renderer bräuchte das
+Bit selbst.
 
 **Always Included Shaders** (Project Settings > Graphics) kommen in jeden Build, auch wenn nichts sie nutzt. Seit
 v1.4.12 stehen dort nur noch Unitys Helfer für UI, Cubemaps und `Hidden/Compositing`. „Legacy Shaders/Diffuse“ aus der

@@ -23,7 +23,9 @@ Felder von PixPal, nur Skin 3 hat eigene Streifen (8.586 bis 8.894 Dreiecke).
 
 - **Shader:** `ANIMO/Ship`, ein einziges Material (`Ship.mat`) für alle neuen Schiffe. Er ist der des Hangars mit
   Krümmung und liest aus PixPal auch den Glanz (`Attributes`): Lack glänzt kaum, Metall mehr, und Glas spiegelt den
-  blauen Schein voraus. Er hat nur einen Pass, wie der der Münze.
+  blauen Schein voraus. Er hat nur einen Pass, wie der der Münze. Die Collectibles nutzen ihn auch, mit eigenen
+  Materialien (`collectibles.md`). Für sie gibt es `_WindowTest`, `_DstBlend` und `_Opacity`, an Schiffen bleiben sie
+  auf „Always“, „Zero“ und 1, dann deckt der Shader wie zuvor.
 - **Das Licht des Triebwerks** steht im Grün der Vertexfarbe, genau 1 heißt Glut. Wie hell es brennt, setzt
   `EngineFlame` für alle Schiffe (`_EngineLight`). Im Menü, im Hangar und nach dem Crash ist es 0, dann glimmt die Glut
   nur (`_Embers`).

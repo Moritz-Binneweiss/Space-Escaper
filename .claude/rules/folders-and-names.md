@@ -24,17 +24,17 @@ Unity-Templates vorsehen. Im Root von `Assets/` liegen nur Ordner.
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
 | `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile |
-| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, seit v1.7.1 `SkyPicture.shader`, dazu `Space.hlsl`, Dunst und Krümmung für alle |
+| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, seit v1.7.1 `SkyPicture.shader`, seit v1.8.0 `CardWindow.shader`, `CardFoil.shader` und `Glass.shader`, dazu `Space.hlsl`, Dunst und Krümmung für alle |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
 | `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe `ui.md`) und `ClassicUIAtlas.spriteatlasv2` (der des Classic Mode) |
 
-- **Gruppen heißen in allen Typ-Ordnern gleich:** `Asteroids`, `Coin`, `Explosion` (seit v1.7.0), `Hangar`, `PixPal`
-  (die gemeinsame Farbpalette, seit v1.7.0), `Ships`, `Spaceport`, `Skybox` und `ClassicMode` (nur, was der Modus eigens
-  braucht, seit v1.7.2). Was zum Schiff gehört, liegt also in `Models/Ships/`, `Materials/Ships/`, `Textures/Ships/` und
-  `Prefabs/Ships/`. `Animations/` gibt es seit Schritt 4 von v1.5.1 nicht mehr, sein letzter Inhalt war der Animator von
-  „Tap to Start“ (siehe „Keine Animatoren für Übergänge oder kurze Effekte“ in `ui.md`). Ein neuer Clip bekäme den
-  Ordner wieder, mit Gruppen wie oben.
+- **Gruppen heißen in allen Typ-Ordnern gleich:** `Asteroids`, `Coin`, `Collectibles` (seit v1.8.0), `Explosion` (seit
+  v1.7.0), `Hangar`, `PixPal` (die gemeinsame Farbpalette, seit v1.7.0), `Ships`, `Spaceport`, `Skybox` und
+  `ClassicMode` (nur, was der Modus eigens braucht, seit v1.7.2). Was zum Schiff gehört, liegt also in `Models/Ships/`,
+  `Materials/Ships/`, `Textures/Ships/` und `Prefabs/Ships/`. `Animations/` gibt es seit Schritt 4 von v1.5.1 nicht
+  mehr, sein letzter Inhalt war der Animator von „Tap to Start“ (siehe „Keine Animatoren für Übergänge oder kurze
+  Effekte“ in `ui.md`). Ein neuer Clip bekäme den Ordner wieder, mit Gruppen wie oben.
 - **Neue Assets** kommen in ihren Typ-Ordner und dort in die passende Gruppe, nicht lose in einen Typ-Ordner und nie in
   den Root von `Assets/`. Eine neue Gruppe bekommt in jedem Typ-Ordner, den sie braucht, denselben Namen.
 - **Neues aus dem Remaster liegt nach Jahr** (seit v1.7.0, Moritz, 24.12.2026: „fürs erste erstmal überall dann so

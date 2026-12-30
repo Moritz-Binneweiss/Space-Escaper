@@ -38,7 +38,7 @@ Dreiecke, so groß wie die alte) und `Materials/Coin/2026/Coin.mat` mit allen Fa
 - **Ein ganz leichtes Leuchten** (Moritz, 25.12.2026: „ganz leichten glow kannst mal hinzufügen“) zeichnet
   `ANIMO/CoinGlow` am Kind `Mesh/Glow`: eine Fläche, die zur Kamera zeigt, hinter der Münze liegt und ihrem Umriss
   folgt, von der Seite ist sie also schmal. Das Loch bleibt dunkel. Wie stark es leuchtet, regelt `_Strength` in
-  `CoinGlow.mat` (0,05).
+  `CoinGlow.mat` (0,05). Seit v1.8.0 leuchten Karten und Logbücher mit demselben Shader und Mesh (`collectibles.md`).
 - **Alle Münzen leuchten in einem Draw Call.** `CoinGlow.mat` hat GPU-Instancing an, und die Properties des Shaders
   stehen absichtlich nicht im CBUFFER `UnityPerMaterial`, sonst nähme Unity stattdessen den SRP Batcher. Im Editor
   kostet das Leuchten so im Mittel 1,4 Draw Calls und einen SetPass, einzeln gezeichnet waren es 24,6 Draw Calls. Das
