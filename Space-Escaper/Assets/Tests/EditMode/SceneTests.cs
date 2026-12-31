@@ -16,6 +16,7 @@ namespace SpaceEscaper.Tests
         private const string k_ScenePath = "Assets/Scenes/Game.unity";
         private const string k_UiRootName = "UI";
         private const string k_AchievementCatalogPath = "Assets/Data/Achievements/AchievementCatalog.asset";
+        private const string k_CollectibleCatalogPath = "Assets/Data/Collectibles/CollectibleCatalog.asset";
         private const string k_ColorwayCatalogPath = "Assets/Data/Colorways/ColorwayCatalog.asset";
         private const string k_LanguageCatalogPath = "Assets/Data/Languages/LanguageCatalog.asset";
         private const string k_ShipCatalogPath = "Assets/Data/Ships/ShipCatalog.asset";
@@ -365,6 +366,38 @@ namespace SpaceEscaper.Tests
             }
 
             Assert.That(shown, Is.EquivalentTo(catalog.Achievements), "Not one entry per achievement");
+            Assert.That(problems, Is.Empty);
+        }
+
+        // The screen of the collectibles only fills in what is found. A tile in the wrong row would show a plant among
+        // the logbooks.
+        [Test]
+        public void EveryCollectibleHasOneTileThatShowsIt()
+        {
+            CollectibleCatalog catalog = AssetDatabase.LoadAssetAtPath<CollectibleCatalog>(k_CollectibleCatalogPath);
+            Dictionary<Transform, CollectibleKind> rows = new Dictionary<Transform, CollectibleKind>();
+            List<CollectibleData> shown = new List<CollectibleData>();
+            List<string> problems = new List<string>();
+            foreach (CollectibleTile tile in GetComponentsInScene<CollectibleTile>())
+            {
+                CollectibleData collectible = tile.Collectible;
+                shown.Add(collectible);
+                string path = GetPath(tile.transform);
+                if (tile.Picture.sprite != collectible.Picture)
+                {
+                    problems.Add(path + " shows " + tile.Picture.sprite.name);
+                }
+
+                Transform row = tile.transform.parent;
+                if (!rows.TryAdd(row, collectible.Kind) && rows[row] != collectible.Kind)
+                {
+                    problems.Add(path + " is in the row of another kind");
+                }
+            }
+
+            Assert.That(shown, Is.EqualTo(catalog.Collectibles),
+                "Not one tile per collectible in the order of the catalog");
+            Assert.That(rows.Values, Is.Unique, "A kind has two rows");
             Assert.That(problems, Is.Empty);
         }
 

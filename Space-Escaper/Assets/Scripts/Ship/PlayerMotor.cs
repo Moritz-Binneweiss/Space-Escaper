@@ -9,9 +9,10 @@ namespace SpaceEscaper
     [NoAutoStaticsCleanup]
     public class PlayerMotor : MonoBehaviour
     {
+        internal const float k_LaneDistance = 3.5f;
+
         private const string k_ObstacleTag = "Obstacle";
 
-        private const float k_LaneDistance = 3.5f;
         private const int k_LeftLane = 0;
         private const int k_MiddleLane = 1;
         private const int k_RightLane = 2;

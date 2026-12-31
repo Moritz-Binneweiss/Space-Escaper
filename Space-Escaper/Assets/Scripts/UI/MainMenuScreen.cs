@@ -6,19 +6,23 @@ using UnityEngine.UI;
 namespace SpaceEscaper
 {
     /// <summary>
-    /// The main menu: shows the coins, the highscore and the rewards to claim, starts a run and opens the hangar,
-    /// the settings, the achievements or the collectibles.
+    /// The main menu: shows the coins, the highscore, the rewards to claim and the new collectibles, starts a run and
+    /// opens the hangar, the settings, the achievements or the collectibles.
     /// </summary>
     public class MainMenuScreen : MonoBehaviour
     {
         [SerializeField] private GameManager m_gameManager;
         [SerializeField] private ScreenManager m_screens;
         [SerializeField] private AchievementTracker m_achievements;
+        [SerializeField] private CollectibleCatalog m_collectibleCatalog;
         [SerializeField] private LocalizedText m_coinText;
         [SerializeField] private LocalizedText m_highscoreText;
         [Tooltip("The number of rewards to claim, on the corner of the medal. Hidden while there are none.")]
         [SerializeField] private GameObject m_rewardsBadge;
         [SerializeField] private LocalizedText m_rewardsText;
+        [Tooltip("The number of finds to look at, on the corner of the package. Hidden while there are none.")]
+        [SerializeField] private GameObject m_newCollectiblesBadge;
+        [SerializeField] private LocalizedText m_newCollectiblesText;
         [SerializeField] private Button m_startButton;
         [SerializeField] private Button m_hangarButton;
         [SerializeField] private Button m_settingsButton;
@@ -29,6 +33,8 @@ namespace SpaceEscaper
         internal Button StartButton => m_startButton;
 
         internal Button AchievementsButton => m_achievementsButton;
+
+        internal Button CollectiblesButton => m_collectiblesButton;
 
         internal Button HangarButton => m_hangarButton;
 
@@ -41,6 +47,11 @@ namespace SpaceEscaper
         internal GameObject RewardsBadge => m_rewardsBadge;
 
         internal TMP_Text RewardsText => m_rewardsText.Text;
+
+        // For tests, which check them before and after looking at one.
+        internal GameObject NewCollectiblesBadge => m_newCollectiblesBadge;
+
+        internal TMP_Text NewCollectiblesText => m_newCollectiblesText.Text;
 
         // Coins change in the hangar. Coins and highscore change with a death, and the way back
         // from there reloads the scene.
@@ -56,6 +67,9 @@ namespace SpaceEscaper
             SaveData saveData = SaveSystem.Data;
             m_coinText.ShowNumbers(saveData.Coins);
             m_highscoreText.ShowNumbers(saveData.Highscore);
+            int newCollectibles = m_collectibleCatalog.CountNew(saveData);
+            m_newCollectiblesBadge.SetActive(newCollectibles > 0);
+            m_newCollectiblesText.ShowNumbers(newCollectibles);
             ShowRewardsToClaim();
         }
 

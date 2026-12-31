@@ -250,6 +250,12 @@ namespace SpaceEscaper.Tests
             return null;
         }
 
+        // The scene holds the catalog, kind by kind.
+        protected static IReadOnlyList<CollectibleData> FindAllCollectibles()
+        {
+            return Resources.FindObjectsOfTypeAll<CollectibleCatalog>()[0].Collectibles;
+        }
+
         // The UI is a screen space overlay, so its points need no camera.
         protected static PointerEventData AimAt(Selectable target)
         {

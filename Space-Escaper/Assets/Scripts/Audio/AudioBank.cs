@@ -32,6 +32,8 @@ namespace SpaceEscaper
         [Header("Sound Effects")]
         [SerializeField] private AudioClip m_buttonClick;
         [SerializeField] private AudioClip m_coinPickup;
+        [Tooltip("Plays as the ship collects a collectible, which happens every few runs.")]
+        [SerializeField] private AudioClip m_collectibleFound;
         [SerializeField] private AudioClip m_explosion;
         [SerializeField, Range(0f, 1f)] private float m_explosionVolume = 1f;
         [SerializeField] private AudioClip m_engine;
@@ -57,6 +59,7 @@ namespace SpaceEscaper
         public float GameMusicVolume => m_gameMusicVolume;
         public AudioClip ButtonClick => m_buttonClick;
         public AudioClip CoinPickup => m_coinPickup;
+        public AudioClip CollectibleFound => m_collectibleFound;
         public AudioClip Explosion => m_explosion;
         public float ExplosionVolume => m_explosionVolume;
         public AudioClip Engine => m_engine;

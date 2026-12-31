@@ -14,10 +14,14 @@ namespace SpaceEscaper
         [SerializeField] private AchievementCatalog m_achievementCatalog;
         [Tooltip("The starter ship is the one not bought, and owning all ships is an achievement.")]
         [SerializeField] private ShipCatalog m_shipCatalog;
+        [Tooltip("Finding all of a kind is an achievement, and so is finding all there are.")]
+        [SerializeField] private CollectibleCatalog m_collectibleCatalog;
         [Tooltip("The ship being flown, in the Classic Mode maybe not the one in the save.")]
         [SerializeField] private PlayerShip m_playerShip;
         [Tooltip("Brings the distance of the run, while it grows and at a crash.")]
         [SerializeField] private RunScore m_runScore;
+        [Tooltip("Says when the ship finds a collectible.")]
+        [SerializeField] private CollectibleSpawner m_collectibleSpawner;
 
         private readonly List<AchievementData> m_unlockedThisRun = new List<AchievementData>();
         private readonly List<AchievementData> m_newlyUnlocked = new List<AchievementData>();
@@ -47,7 +51,8 @@ namespace SpaceEscaper
             {
                 if (m_progress == null)
                 {
-                    m_progress = new AchievementProgress(m_achievementCatalog.Achievements, m_shipCatalog.GetShipIds());
+                    m_progress = new AchievementProgress(m_achievementCatalog.Achievements, m_shipCatalog.GetShipIds(),
+                        m_collectibleCatalog);
                 }
 
                 return m_progress;
@@ -67,6 +72,7 @@ namespace SpaceEscaper
             GameManager.ShipCrashed += GameManager_ShipCrashed;
             GameManager.HangarClosed += GameManager_HangarClosed;
             Coin.Collected += Coin_Collected;
+            m_collectibleSpawner.Found += CollectibleSpawner_Found;
         }
 
         private void OnDisable()
@@ -75,10 +81,11 @@ namespace SpaceEscaper
             GameManager.ShipCrashed -= GameManager_ShipCrashed;
             GameManager.HangarClosed -= GameManager_HangarClosed;
             Coin.Collected -= Coin_Collected;
+            m_collectibleSpawner.Found -= CollectibleSpawner_Found;
         }
 
         // A save can have reached achievements that nothing has unlocked yet: one from before them with every ship
-        // bought, or one where the app was closed in the hangar right after buying the last ship.
+        // bought or every plant found, or one where the app was closed in the hangar right after buying the last ship.
         private void Start()
         {
             if (UnlockReached())
@@ -153,6 +160,12 @@ namespace SpaceEscaper
             {
                 SaveSystem.Save();
             }
+        }
+
+        // The spawner saves after a find.
+        private void CollectibleSpawner_Found(CollectibleData collectible)
+        {
+            UnlockReached();
         }
 
         // The GameManager saves after a crash.

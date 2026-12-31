@@ -17,6 +17,12 @@ namespace SpaceEscaper
         private Quaternion m_startRotation;
         private Vector3 m_angles;
 
+        public Vector3 DegreesPerSecond
+        {
+            get => m_degreesPerSecond;
+            set => m_degreesPerSecond = value;
+        }
+
         private void Awake()
         {
             m_startRotation = transform.localRotation;

@@ -9,11 +9,11 @@ namespace SpaceEscaper.Tests
         private const string k_CatalogPath = "Assets/Data/Achievements/AchievementCatalog.asset";
         private const string k_LanguageCatalogPath = "Assets/Data/Languages/LanguageCatalog.asset";
 
-        // Nothing counts these before the collectibles come with v1.8.0.
-        private static readonly AchievementGoal[] s_collectibleGoals =
+        // These take all there are of something.
+        private static readonly AchievementGoal[] s_goalsWithoutTarget =
         {
-            AchievementGoal.Logbooks, AchievementGoal.StarSystemCards, AchievementGoal.Plants,
-            AchievementGoal.Collectibles,
+            AchievementGoal.ShipsOwned, AchievementGoal.Logbooks, AchievementGoal.PlanetaryDataCards,
+            AchievementGoal.Plants, AchievementGoal.Collectibles, AchievementGoal.OtherAchievements,
         };
 
         private AchievementCatalog m_catalog;
@@ -69,15 +69,13 @@ namespace SpaceEscaper.Tests
             }
         }
 
-        // Owning ships and unlocking the others take all there are, the target would only mislead there.
+        // Where an achievement takes all there are, nothing reads its target, which would only mislead.
         [Test]
         public void TargetIsSetWhereItCounts()
         {
             foreach (AchievementData achievement in m_catalog.Achievements)
             {
-                bool takesAll = achievement.Goal == AchievementGoal.ShipsOwned
-                    || achievement.Goal == AchievementGoal.OtherAchievements;
-                if (takesAll)
+                if (System.Array.IndexOf(s_goalsWithoutTarget, achievement.Goal) >= 0)
                 {
                     Assert.That(achievement.Target, Is.Zero, $"{achievement.name} takes all, its target is not read");
                 }
@@ -88,16 +86,13 @@ namespace SpaceEscaper.Tests
             }
         }
 
-        // The achievement for all the others waits for the collectibles, so it shows SOON with them.
+        // Everything they count is in the game. One that comes later would hold up the one for all the others too.
         [Test]
-        public void OnlyTheCollectiblesAndAllOthersComeLater()
+        public void NoneComesLater()
         {
             foreach (AchievementData achievement in m_catalog.Achievements)
             {
-                bool isCollectible = System.Array.IndexOf(s_collectibleGoals, achievement.Goal) >= 0;
-                bool countsAllOthers = achievement.Goal == AchievementGoal.OtherAchievements;
-                Assert.That(achievement.IsComingSoon, Is.EqualTo(isCollectible || countsAllOthers),
-                    $"{achievement.name} comes later: {achievement.IsComingSoon}");
+                Assert.That(achievement.IsComingSoon, Is.False, $"{achievement.name} still comes later");
             }
         }
     }

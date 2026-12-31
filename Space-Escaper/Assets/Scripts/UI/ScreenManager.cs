@@ -6,10 +6,11 @@ namespace SpaceEscaper
 {
     /// <summary>
     /// Shows one screen of the UI at a time: the screen of the state the game is in, or the settings, the colorways,
-    /// the credits, the achievements or the collectibles over it. The achievements slide in over the main menu from
-    /// the left and the collectibles from the right, the sides of their buttons, and the pause rises over the run from
-    /// below like a tablet. Each goes back out the way it came, every other change fades. The death screen waits a
-    /// moment first, so the explosion shows. The hangar and the scene change behind the curtain.
+    /// the credits, the achievements, the collectibles or the page of one of them over it. The achievements slide in
+    /// over the main menu from the left and the collectibles from the right, the sides of their buttons, and the pause
+    /// rises over the run from below like a tablet. Each goes back out the way it came, every other change fades. The
+    /// death screen waits a moment first, so the explosion shows. The hangar, the page of a collectible and the scene
+    /// change behind the curtain.
     /// </summary>
     public class ScreenManager : MonoBehaviour
     {
@@ -38,6 +39,7 @@ namespace SpaceEscaper
         [SerializeField] private GameObject m_credits;
         [SerializeField] private GameObject m_achievements;
         [SerializeField] private GameObject m_collectibles;
+        [SerializeField] private GameObject m_collectiblePage;
         [SerializeField] private GameObject m_shop;
         [SerializeField] private GameObject m_deathMenu;
         [Tooltip("The part of the pause that rises from below, while the dim of the pause fades in over the run.")]
@@ -80,7 +82,7 @@ namespace SpaceEscaper
             m_screens = new[]
             {
                 m_mainMenu, m_gameMenu, m_pauseMenu, m_settings, m_colorways, m_credits, m_achievements, m_collectibles,
-                m_shop, m_deathMenu
+                m_collectiblePage, m_shop, m_deathMenu
             };
             m_achievementsPanel = new SlidingPanel(transform, (RectTransform)m_achievements.transform,
                 RectTransform.Edge.Left);
@@ -168,6 +170,11 @@ namespace SpaceEscaper
         public void ShowCollectibles()
         {
             Show(m_collectibles);
+        }
+
+        public void ShowCollectiblePage()
+        {
+            Show(m_collectiblePage);
         }
 
         public void ChangeBehindCurtain(Action change)

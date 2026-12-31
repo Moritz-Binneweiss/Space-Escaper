@@ -20,4 +20,4 @@ MonoBehaviour:
   m_target: 0
   m_progressKey: achievements.progress
   m_reward: 1000
-  m_isComingSoon: 1
+  m_isComingSoon: 0

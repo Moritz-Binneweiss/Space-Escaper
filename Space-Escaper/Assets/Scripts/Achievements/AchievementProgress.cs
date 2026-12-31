@@ -10,17 +10,21 @@ namespace SpaceEscaper
     {
         private readonly IReadOnlyList<AchievementData> m_achievements;
         private readonly IReadOnlyList<string> m_shipIds;
+        private readonly CollectibleCatalog m_collectibles;
 
         /// <param name="achievements">All achievements of the game.</param>
         /// <param name="shipIds">All ships of the game, for the achievement that takes owning them.</param>
-        public AchievementProgress(IReadOnlyList<AchievementData> achievements, IReadOnlyList<string> shipIds)
+        /// <param name="collectibles">All collectibles of the game, for those that take finding them.</param>
+        public AchievementProgress(IReadOnlyList<AchievementData> achievements, IReadOnlyList<string> shipIds,
+            CollectibleCatalog collectibles)
         {
             m_achievements = achievements;
             m_shipIds = shipIds;
+            m_collectibles = collectibles;
         }
 
         /// <summary>
-        /// How many the achievement takes: its target, or all ships or all other achievements there are.
+        /// How many the achievement takes: its target, or all ships, collectibles or other achievements there are.
         /// </summary>
         public int GetTarget(AchievementData achievement)
         {
@@ -28,6 +32,18 @@ namespace SpaceEscaper
             {
                 case AchievementGoal.ShipsOwned:
                     return m_shipIds.Count;
+
+                case AchievementGoal.Logbooks:
+                    return m_collectibles.Count(CollectibleKind.Logbook);
+
+                case AchievementGoal.PlanetaryDataCards:
+                    return m_collectibles.Count(CollectibleKind.PlanetaryDataCard);
+
+                case AchievementGoal.Plants:
+                    return m_collectibles.Count(CollectibleKind.Plant);
+
+                case AchievementGoal.Collectibles:
+                    return m_collectibles.Collectibles.Count;
 
                 case AchievementGoal.OtherAchievements:
                     return m_achievements.Count - 1;
@@ -62,11 +78,22 @@ namespace SpaceEscaper
                 case AchievementGoal.ShipsOwned:
                     return CountShipsOwned(saveData);
 
+                case AchievementGoal.Logbooks:
+                    return m_collectibles.CountFound(CollectibleKind.Logbook, saveData);
+
+                case AchievementGoal.PlanetaryDataCards:
+                    return m_collectibles.CountFound(CollectibleKind.PlanetaryDataCard, saveData);
+
+                case AchievementGoal.Plants:
+                    return m_collectibles.CountFound(CollectibleKind.Plant, saveData);
+
+                case AchievementGoal.Collectibles:
+                    return m_collectibles.CountFound(saveData);
+
                 case AchievementGoal.OtherAchievements:
                     return CountOthersUnlocked(achievement, saveData);
 
                 default:
-                    // The collectibles come with v1.8.0, nothing counts them before.
                     return 0;
             }
         }
@@ -93,7 +120,7 @@ namespace SpaceEscaper
         /// count other achievements come last, so they count those that unlock in the same call.
         /// </summary>
         /// <remarks>
-        /// An unlocked achievement stays unlocked, even if its target grows later, as with a new ship.
+        /// An unlocked achievement stays unlocked, even if its target grows later, as with a new ship or collectible.
         /// </remarks>
         public void UnlockReached(SaveData saveData, List<AchievementData> unlocked)
         {

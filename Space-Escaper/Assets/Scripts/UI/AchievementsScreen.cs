@@ -11,22 +11,13 @@ namespace SpaceEscaper
     /// </summary>
     public class AchievementsScreen : MonoBehaviour
     {
-        // Where the round end of the ring's fill sits, the middle of its stroke, as in the mockup.
-        private const float k_RingRadius = 25f;
-
         [SerializeField] private GameManager m_gameManager;
         [SerializeField] private ScreenManager m_screens;
         [SerializeField] private AchievementTracker m_achievements;
         [SerializeField] private Button m_backButton;
         [Tooltip("The column of entries, one per achievement. The screen puts them in order.")]
         [SerializeField] private RectTransform m_list;
-        [Tooltip("The green part of the ring, filled clockwise from the top.")]
-        [SerializeField] private Image m_ringFill;
-        [Tooltip("The round end of the fill at the top.")]
-        [SerializeField] private GameObject m_ringStart;
-        [Tooltip("The round end of the fill where it stops.")]
-        [SerializeField] private RectTransform m_ringEnd;
-        [SerializeField] private LocalizedText m_shareText;
+        [SerializeField] private ProgressRing m_ring;
         [SerializeField] private AchievementLook m_inProgressLook;
         [SerializeField] private AchievementLook m_toClaimLook;
         [SerializeField] private AchievementLook m_claimedLook;
@@ -55,7 +46,7 @@ namespace SpaceEscaper
             }
 
             ShowEntries();
-            ShowShareUnlocked();
+            m_ring.Show(m_achievements.ShareUnlocked);
 
             // Opens at the top, where the rewards to claim are.
             m_list.anchoredPosition = Vector2.zero;
@@ -114,19 +105,6 @@ namespace SpaceEscaper
             entry.Show(state, m_achievements.GetProgress(achievement), m_achievements.GetTarget(achievement),
                 GetLook(state));
             return state;
-        }
-
-        private void ShowShareUnlocked()
-        {
-            float share = m_achievements.ShareUnlocked;
-            m_ringFill.fillAmount = share;
-            m_ringStart.SetActive(share > 0f);
-            m_ringEnd.gameObject.SetActive(share > 0f);
-            float angle = share * 2f * Mathf.PI;
-            m_ringEnd.anchoredPosition = new Vector2(k_RingRadius * Mathf.Sin(angle), k_RingRadius * Mathf.Cos(angle));
-
-            // Rounded down, so 100 % means all of them.
-            m_shareText.ShowNumbers(Mathf.Floor(share * 100f));
         }
 
         private AchievementLook GetLook(AchievementState state)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -14,6 +15,13 @@ namespace SpaceEscaper.Tests
         private const string k_DustField = "m_dustVfx";
         private const float k_AsteroidRadius = 2.89f;
         private const float k_RadiusTolerance = 0.3f;
+
+        // A collectible reaches less far to its sides as it turns. The ship collects it from almost this far.
+        private const float k_CollectibleRadius = 1.5f;
+        private const float k_CollectDistance = 2.4f;
+        private const float k_MinShareWithRoom = 0.9f;
+
+        private static readonly float[] s_lanes = { -3.5f, 0f, 3.5f };
 
         // PlayerMotor crashes the ship only on colliders tagged Obstacle. Any other solid
         // collider stops the ship without a crash, and it hangs there while the score runs on.
@@ -114,6 +122,51 @@ namespace SpaceEscaper.Tests
             Assert.That(stillCoins, Is.Empty);
         }
 
+        // A collectible takes the place of a coin and is twice as large, so not every coin will do. It must not stick
+        // in a rock or hide in a ring or a tunnel, as the camera looks down on the track. And a ship on the next lane
+        // must not collect it in passing. How often one comes is worked out for a place in nearly every section.
+        [Test]
+        public void NearlyEveryChunkHasRoomForACollectible()
+        {
+            string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new[] { k_ChunkFolder });
+            List<string> badPlaces = new List<string>();
+            List<Coin> places = new List<Coin>();
+            int chunksWithRoom = 0;
+            foreach (string guid in prefabGuids)
+            {
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                GameObject chunk = Object.Instantiate(prefab, Vector3.zero, Quaternion.identity);
+                CollectibleSpawner.FindPlaces(chunk, places);
+                chunksWithRoom += places.Count > 0 ? 1 : 0;
+                List<Vector3> rocks = GetRockCorners(chunk);
+                foreach (Coin place in places)
+                {
+                    Vector3 position = place.transform.position;
+                    if (rocks.Exists(corner => Vector3.Distance(corner, position) < k_CollectibleRadius))
+                    {
+                        badPlaces.Add($"{GetPath(place.transform)} is in a rock");
+                    }
+
+                    if (rocks.Exists(corner => corner.y > position.y
+                        && GetGroundDistance(corner, position) < k_CollectibleRadius))
+                    {
+                        badPlaces.Add($"{GetPath(place.transform)} is under a rock");
+                    }
+
+                    int lanes = s_lanes.Count(lane => Mathf.Abs(position.x - lane) < k_CollectDistance);
+                    if (lanes != 1)
+                    {
+                        badPlaces.Add($"{GetPath(place.transform)} is on {lanes} lanes");
+                    }
+                }
+
+                Object.DestroyImmediate(chunk);
+            }
+
+            Assert.That(badPlaces, Is.Empty);
+            Assert.That(chunksWithRoom, Is.GreaterThanOrEqualTo(prefabGuids.Length * k_MinShareWithRoom));
+        }
+
         // The asteroid fields are scenery beside the track. Without colliders they cost the
         // physics nothing.
         [Test]
@@ -143,6 +196,26 @@ namespace SpaceEscaper.Tests
             }
 
             Assert.That(animators, Is.Empty);
+        }
+
+        // The corners of every model that is not a coin, in the world.
+        private static List<Vector3> GetRockCorners(GameObject chunk)
+        {
+            List<Vector3> corners = new List<Vector3>();
+            foreach (MeshFilter model in chunk.GetComponentsInChildren<MeshFilter>())
+            {
+                if (model.GetComponentInParent<Coin>() == null)
+                {
+                    corners.AddRange(model.sharedMesh.vertices.Select(model.transform.TransformPoint));
+                }
+            }
+
+            return corners;
+        }
+
+        private static float GetGroundDistance(Vector3 a, Vector3 b)
+        {
+            return new Vector2(a.x - b.x, a.z - b.z).magnitude;
         }
 
         private static List<T> GetComponentsInPrefabs<T>(string folder) where T : Component

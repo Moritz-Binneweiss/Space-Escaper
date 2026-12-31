@@ -271,6 +271,8 @@ namespace SpaceEscaper
 
         public void PlayCoinPickup() => PlaySfx(Sounds.CoinPickup);
 
+        public void PlayCollectibleFound() => PlaySfx(Sounds.CollectibleFound);
+
         public void PlayExplosion() => PlaySfx(Sounds.Explosion, Sounds.ExplosionVolume);
 
         public void PlayNewHighscore() => PlaySfx(Sounds.NewHighscore);
