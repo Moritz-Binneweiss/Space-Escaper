@@ -13,9 +13,9 @@ Szene, und schreibt ihn als `SaveData.json` nach `Application.persistentDataPath
 über `SaveSystem.Data`, PlayerPrefs nutzt das Spiel nicht mehr.
 
 - **Gespeichert wird sofort** beim Crash (einmal, im `GameManager`, siehe `game-state.md`), bei Kauf, Schiffswahl, den
-  Schaltern für Ton, Vibration und Classic Mode und der Wahl eines Farbschemas oder einer Sprache, dazu beim Pausieren
-  und Beenden der App, für die Regler von Musik und Effekten (siehe `audio.md`). Bis dahin stehen Änderungen nur im
-  Speicher.
+  Schaltern für Ton, Vibration und Classic Mode, der Wahl eines Farbschemas oder einer Sprache, beim Fund eines
+  Collectibles und beim Öffnen seiner Seite, dazu beim Pausieren und Beenden der App, für die Regler von Musik und
+  Effekten (siehe `audio.md`). Bis dahin stehen Änderungen nur im Speicher.
 - **Gesamtlautstärke weg** (seit Schritt 3b von v1.5.1): Statt `m_masterVolume` stehen `m_musicVolume` und `m_sfxVolume`
   im Spielstand, beide neu mit 1. Ein alter Stand behält seine Gesamtlautstärke als ungelesenen Schlüssel, Musik und
   Effekte stehen bei ihm also wieder auf 100 % (ohne Umwandlung, es gibt nur Test-Spielstände).
@@ -28,6 +28,10 @@ Szene, und schreibt ihn als `SaveData.json` nach `Application.persistentDataPath
   `m_claimedAchievementIds`). Alles neue Felder ohne neue Version: Ein Spielstand von davor beginnt mit 0, nur die
   Schiffe zählen, was er schon besitzt. Freigeschaltet bleibt freigeschaltet, auch wenn das Ziel später wächst, etwa mit
   einem neuen Schiff. Abgeholt wird einmal (`SaveData.TryClaimAchievement`), die Belohnung geht auf die Münzen.
+- **Collectibles** (seit v1.8.0, siehe „Im Run“ in `collectibles.md`): die IDs der gefundenen (`m_foundCollectibleIds`)
+  und der schon angesehenen (`m_viewedCollectibleIds`, sobald die Seite von einem aufgeht) und `m_metersToCollectible`,
+  die Meter bis zum nächsten. Gefunden, aber nicht angesehen heißt neu (`IsCollectibleNew`). In den Metern steht -1, bis
+  der erste Weg gezogen ist, auch in einem Spielstand von davor. Neue Felder ohne neue Version.
 - **Farbschema** (seit v1.5.4, siehe „Farbschemata“ in `colorways.md`): `m_colorwayId` ist die ID des gewählten, leer,
   bis eins gewählt ist, auch in einem Spielstand von davor. Eine leere oder unbekannte ID zeigt TOXIC. Gespeichert wird
   sofort beim Wählen.
@@ -80,7 +84,7 @@ im `GameManager`, sondern in `SaveData` und `RunCoins`, wo Tests sie ohne Szene 
   Preise gegenprüfen. Seit v1.4.9 startet das Schiff mit 13 statt 11: Ein gleich langer Run fliegt rund 15 % weiter und
   bringt entsprechend mehr Münzen, 60 s also ~50 statt ~40. Ob Runs dadurch kürzer werden, zeigt das Spielen. Seit
   v1.5.3 zahlen die Achievements dazu Belohnungen: bis v1.8.0 zusammen 1695 Münzen, davon 900 für den Besitz aller
-  Schiffe, mit den vier der Collectibles und SPACE ACHIEVER 4695 (alle Schiffe kosten 9500, bis v1.7.0 6500).
+  Schiffe, mit den vier der Collectibles und SPACE ACHIEVER 4795 (alle Schiffe kosten 9500, bis v1.7.0 6500).
 - **Merkposten: Der Spielstand ist unverschlüsselt** (früher ein TODO im `GameManager`, in v1.4.3 hierher verschoben).
   Die Datei ist lesbares JSON und lässt sich mit Zugriff auf den Datenordner der App ändern. Ohne Echtgeld-Käufe und
   ohne Online-Rangliste betrifft das nur den Spieler selbst. Kommt eins davon (z. B. ein Leaderboard über Play Games in

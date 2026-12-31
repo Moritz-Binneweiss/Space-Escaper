@@ -10,7 +10,8 @@ paths:
 Grafiken auflisten, mit Rechteck auf dem Bildschirm, Farbe, Bild und Text, vorher und nachher. Ob ein Klick ankommt,
 zeigt `EventSystem.RaycastAll` in der Mitte jedes Buttons, `onClick.Invoke()` umgeht das Raycasting. Ein Screen, der im
 selben Frame eingeschaltet wurde, nimmt noch keine Raycasts an, seine Grafiken haben bis zum ersten Zeichnen keine Tiefe
-(`depth` -1), also einen Frame später prüfen. Neu gebaute Canvases zählt ein `ProfilerRecorder` auf `Canvas.BuildBatch`.
+(`depth` -1), also einen Frame später prüfen. Neu gebaute Canvases zählt ein `ProfilerRecorder` auf `Canvas.BuildBatch`
+in der Kategorie `UI Render`. Mit einem `ProfilerMarker` desselben Namens zählt er immer 0, der legt einen eigenen an.
 So in v1.4.10: 16 Zustände gleich, alle 53 Klicks kommen an. Zum Abschluss von v1.5.1 kamen alle 41 Tipps eines
 Durchlaufs durch alle Zustände an, nach jedem Wechsel des Screens in einem neuen Aufruf von `script eval`. In v1.5.3
 prüfen die Achievements die PlayMode-Tests über die echten Buttons (siehe `tests.md`), ihre vier Zustände Bilder einer
@@ -55,10 +56,14 @@ echte Spielstand blieb unberührt (Hash vorher und nachher gleich). Das `AudioSy
 Reglern des echten Spielstands, die Settings zeigen dessen Werte, bis man sie setzt (`SetMusicVolume`). Ebenso überlebt
 `PlayerMotor.IsInvincible`, der Schalter steht nach einem Run mit Haken in den Settings an. Leiste und Popup im Run
 stehen 2,5 s, kürzer, als ein paar Aufrufe der CLI dauern: ihre Endzeit vorstellen (`m_highscoreBarEndTime`,
-`m_achievementPopupEndTime` im `GameMenuScreen`) und `Time.timeScale` auf 0, dann aufnehmen. Die Credits stehen mit
-`m_speed` 0 in der `CreditsRoll`, die Rolle an der Stelle, die `anchoredPosition` ihres Inhalts setzt.
+`m_achievementPopupEndTime`, `m_collectiblePopupEndTime` im `GameMenuScreen`) und `Time.timeScale` auf 0, dann
+aufnehmen. Die Credits stehen mit `m_speed` 0 in der `CreditsRoll`, die Rolle an der Stelle, die `anchoredPosition`
+ihres Inhalts setzt.
 
 **Ohne Play Mode und ohne die Welt dahinter** (seit v1.7.3) nimmt `ui_shots.cs` in 2 s jeden Screen in jeder Sprache an
-einer Kopie der UI auf und schreibt zu jedem Text, wie hoch er steht. `ui_compare.py` vergleicht zwei solche Läufe, vor
+einer Kopie der UI auf und schreibt zu jedem Text, wie hoch er steht. Die Collectibles zeigt es einmal ohne und einmal
+mit allen Funden, ihre Seite je einmal mit Logbuch, Karte und Pflanze. `ui_compare.py` vergleicht zwei solche Läufe, vor
 und nach einem Umbau. `score_steps.cs` misst in einem Run, ob der Score beim Zählen über 1.000 an seinem Platz bleibt.
-Alle drei liegen in `Space-Escaper/Recordings/UI/Scripts/`, den Ordner ignoriert Git.
+Alle drei liegen in `Space-Escaper/Recordings/UI/Scripts/`, den Ordner ignoriert Git. Das Fundstück auf seiner Seite
+fehlt dort, es steht nicht im UI, sondern vor einer eigenen Kamera. `page_shots.cs` (`Recordings/Collectibles/Scripts/`)
+nimmt Hauptmenü, Übersicht und Seiten deshalb im echten Spiel auf, stumm und mit eigenem Spielstand.

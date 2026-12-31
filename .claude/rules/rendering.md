@@ -79,8 +79,8 @@ die Kamera direkt in den Bildschirm rendern, das spart auf dem Handy die Kopie u
 v1.7.1) geht das nur noch, wo das Handy die Kantenglättung selbst auflöst (`SystemInfo.supportsMultisampleAutoResolve`
 und `supportsMultisampledBackBuffer`, nachgelesen in `UniversalRenderer.cs`). Im Editor nimmt URP dafür immer die
 Zwischentextur, wie es auf Handys ist, zeigt erst der Test dort. Im Bildvergleich blieben Flammen, Menü und Hangar
-gleich, bei der Explosion leuchten die Funken der ersten Zehntelsekunden etwas schwächer (unter 1 % der Pixel). An
-beiden Kameras steht HDR weiter an, das wirkt nur, wenn das Asset es erlaubt. Kommt Post-Processing dazu (etwa Bloom im
+gleich, bei der Explosion leuchten die Funken der ersten Zehntelsekunden etwas schwächer (unter 1 % der Pixel). An allen
+drei Kameras steht HDR weiter an, das wirkt nur, wenn das Asset es erlaubt. Kommt Post-Processing dazu (etwa Bloom im
 Remaster, v1.7.0), braucht es HDR wieder, dann Flammen und Explosion neu ansehen.
 
 **Schatten und zusätzliche Lichter sind aus** (seit v1.4.12, im URP-Asset unter Lighting: „Cast Shadows“ des Main Light

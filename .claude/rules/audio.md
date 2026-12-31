@@ -25,15 +25,15 @@ Snapshot des Mixers (`m_FloatValues`), die Regler im Spiel ändern nur Music und
   `UnityEngine.Random` änderte die Strecke, die `RunTests` mit festem Zufall fliegt.
 - Ein leerer Slot bleibt still, bis v1.7.1 sprang dann die andere Bank ein. Seit v1.7.0 hat `NewBank` in jedem Slot
   einen eigenen Sound: die zwei neuen Musikstücke, fünf SFX von Moritz (Button, Münze, Schiff wählen, kaufen und zu
-  wenig Münzen, fürs Erste fertig) und sieben von Claude (Explosion, Motor, Achievement, Start, Spurwechsel, Highscore
-  und Plattform, siehe unten). In Classic sind alle leer, die es 2020 nicht gab, nur Kaufen klingt wie `ShipSelect`
-  (siehe `classic-mode.md`). Für Musik und Explosion hat jede Bank eine Lautstärke, in `NewBank` steht sie auf 1. Über
-  Unity gespeichert ändert eine Bank nur die Zeilen, die sich ändern, der alte Eintrag `Assembly-CSharp::AudioBank`
-  bleibt stehen (geprüft in v1.5.3 an Kopien beider Banks).
+  wenig Münzen, fürs Erste fertig) und acht von Claude (Explosion, Motor, Achievement, Start, Spurwechsel, Highscore,
+  Plattform und seit v1.8.0 der Fund eines Collectibles, siehe unten). In Classic sind alle leer, die es 2020 nicht gab,
+  nur Kaufen klingt wie `ShipSelect` (siehe `classic-mode.md`). Für Musik und Explosion hat jede Bank eine Lautstärke,
+  in `NewBank` steht sie auf 1. Über Unity gespeichert ändert eine Bank nur die Zeilen, die sich ändern, der alte
+  Eintrag `Assembly-CSharp::AudioBank` bleibt stehen (geprüft in v1.5.3 an Kopien beider Banks).
 - **Zu wenig Münzen** klingt nach `PurchaseDenied.wav`, bis v1.7.0 `ShipDeselect.wav` (Moritz, 24.12.2026: „ShipDeselect
   in Kaufen ohne genug münzen umfunktionieren“): Ein Schiff abwählen gibt es im Spiel nicht, der Sound spielte also
   nirgends. Im Live-Set heißt seine Spur noch „Deselect“, der Export gehört unter den neuen Namen.
-- **Sieben Sounds sind gerechnet statt aufgenommen** (seit v1.7.0, von Claude auf Wunsch von Moritz, 24.12.2026), in
+- **Acht Sounds sind gerechnet statt aufgenommen** (seit v1.7.0, von Claude auf Wunsch von Moritz, 24.12.2026), in
   Python nur aus Rauschen und Sinus, ohne fremde Samples. Die Skripte liegen in `Space-Escaper/Recordings/`, unter
   `Explosion/Scripts/` und `Sounds/Scripts/`, den Ordner ignoriert Git.
   - **`New/Explosion.wav`** (gefällt Moritz): Knall, zwei Schläge, Grollen, Feuer, Druckwelle, klirrendes Metall,
@@ -54,6 +54,11 @@ Snapshot des Mixers (`m_FloatValues`), die Regler im Spiel ändern nur Music und
   - **`New/LaneChange1.wav` bis `3`:** ein kurzer, leiser Luftzug (0,3 s, -27 LUFS).
   - **`New/NewHighscore.wav`** (Moritz: „aber subtle“): drei weiche Töne (F, C, F) mit leisem Akkord, 2,2 s, -21 LUFS.
   - **`New/PlatformSlide.wav`:** Rollen und Motor der Plattform, dann rastet sie ein, 1,05 s, -20,5 LUFS.
+  - **`New/CollectibleFound.wav`** (seit v1.8.0, Moritz, 30.12.2026: „nen sound dafür darfst du erstmal createn fürs
+    erste“): ein kurzer Sog, dann zwei gläserne Töne (A, E) wie ein Funkfeuer, das etwas Verlorenes meldet. Dreimal
+    kommen sie als Echo zurück, alle 0,36 s, links, rechts und in der Mitte, jedes Mal leiser und dumpfer, dahinter ein
+    leiser Akkord in F-Dur wie die Spielmusik. 2,4 s, -17,5 LUFS, also klar über der Münze (-26) und knapp unter dem
+    Achievement: Ein Fund kommt nur alle paar Runs.
 - **Der Motor blendet ein und aus** (seit v1.7.0): beim Start des Runs 1,2 s lang unter dem Startsound, sonst und ohne
   Startsound in 0,1 s, gerade langsam genug, dass nichts knackt. `Launch.wav` enthält nur, was der Loop in dieser Zeit
   noch nicht bringt, `k_LaunchFadeDuration` im `AudioSystem` und `FADE` im Skript des Sounds gehören also zusammen.
@@ -97,8 +102,8 @@ Vier Fallen, die hier schon einmal Bugs verursacht haben:
 - **Musik und Motor regelt nur das AudioSystem,** nach dem Spielzustand (seit v1.5.0). Die Methoden dafür sind privat,
   Musik oder Motor von anderswo zu steuern, kompiliert also nicht. Bis v1.4.13 teilten sich `GameManager`, `PlayerMotor`
   und `PauseMenu` diese Aufgabe, und ein Musik-Stopp in `PlayerMotor.StartRunning()` würgte früher die gerade gestartete
-  Spielmusik ab. Einzelne Sounds (Explosion, Münze, Klicks, Kauf, Spurwechsel, Highscore, Plattform) spielt weiter, wer
-  sie auslöst, nur der Startsound gehört zum Motor.
+  Spielmusik ab. Einzelne Sounds (Explosion, Münze, Fund, Klicks, Kauf, Spurwechsel, Highscore, Plattform) spielt
+  weiter, wer sie auslöst, nur der Startsound gehört zum Motor.
 - **Mute ist Pause, nicht Lautstärke 0.** Musik wird pausiert (Position bleibt erhalten, Dekodierung stoppt wirklich),
   SFX werden gar nicht erst abgespielt. Beim Tod hält das Spiel die Musik seit v1.4.4 genauso an (`PauseMusic`, heute
   bei `ShipCrashed`), ein Revive setzt sie an derselben Stelle fort (`ResumeMusic` bei `ShipRevived`). Ein eigenes Flag
@@ -123,8 +128,8 @@ auf *Decompress on Load* mit 22050 Hz und Vorbis-Qualität 0.6. Das hat den PCM-
 Neue Clips entsprechend importieren, sonst landen sie wieder komplett im RAM.
 
 - **Die SFX der `NewBank` haben dazu „Preload Audio Data“ an** (seit v1.7.0). Sonst lädt jeder erst, wenn er zum ersten
-  Mal spielt, und der Frame der Münze oder des Crashs wartet darauf (im Editor 0,2 bis 3,7 ms). Zusammen belegen sie 1,7
-  MB und 200 KB im Build. Die von 2020 laden weiter erst bei Bedarf, also nur im Classic Mode.
+  Mal spielt, und der Frame der Münze oder des Crashs wartet darauf (im Editor 0,2 bis 3,7 ms). Zusammen belegen sie 2
+  MB und 225 KB im Build. Die von 2020 laden weiter erst bei Bedarf, also nur im Classic Mode.
 - **Eine neue WAV** importiert Unity mit voller Rate und Qualität 1, das meldet `AudioBankTests`. Ersetzt man eine unter
   demselben Namen, behält sie ihre Einstellungen.
 - **Hörbar kostet das nichts:** Über 11 kHz, was bei 22050 Hz wegfällt, liegen Moritz' Sounds mindestens 45 dB unter dem

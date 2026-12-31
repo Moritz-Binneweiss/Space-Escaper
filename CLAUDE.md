@@ -27,7 +27,7 @@ die Shell oder ein Skript im Editor passiert das nicht. **Vor der Arbeit an eine
 | Farbschemata | `colorways.md` |
 | Achievements | `achievements.md` |
 | Credits | `credits.md` |
-| Collectibles: Screen und Modelle, Glas | `collectibles.md` |
+| Collectibles: im Run, Übersicht, Seiten, Modelle, Glas | `collectibles.md` |
 | UI-Umbauten prüfen, Bilder der Screens aufnehmen | `ui-checks.md` |
 | Sounds, Musik, Mixer, Ableton-Projekt | `audio.md` |
 | Vibration | `vibration.md` |
@@ -54,14 +54,15 @@ die Shell oder ein Skript im Editor passiert das nicht. **Vor der Arbeit an eine
 Repo-Root ≠ Unity-Projekt: das Unity-Projekt liegt in `Space-Escaper/`. Pfade wie `Assets/…` zählen hier und in den
 Regeldateien ab dort.
 
-- `Assets/Scripts/` - 102 Skripte im Namespace `SpaceEscaper`, in Ordnern nach Bereich. Einstiegspunkte:
+- `Assets/Scripts/` - 116 Skripte im Namespace `SpaceEscaper`, in Ordnern nach Bereich. Einstiegspunkte:
   - `Game/GameManager.cs` (Spielzustand, auf seine Ereignisse hören fast alle anderen), `Game/RunScore.cs` (Score und
     Münzen eines Runs)
   - `Ship/PlayerMotor.cs` und `Ship/PlayerShip.cs` (das Schiff), `Ship/MobileInput.cs`, `Ship/ShipCatalog.cs`
   - `World/TileManager.cs` (Spawning), `World/CameraMotor.cs`, `World/Hangar.cs`
   - `UI/ScreenManager.cs` und je eine Komponente pro Screen (`UI/MainMenuScreen.cs` usw.)
   - `Save/SaveSystem.cs` und `Save/SaveData.cs`, `Audio/AudioSystem.cs`, `Achievements/AchievementTracker.cs`,
-    `Colorways/ColorwayManager.cs`, `Languages/LanguageManager.cs`, `ClassicMode/ClassicMode.cs`
+    `Collectibles/CollectibleSpawner.cs`, `Colorways/ColorwayManager.cs`, `Languages/LanguageManager.cs`,
+    `ClassicMode/ClassicMode.cs`
 - `Assets/Scenes/Game.unity` - **die einzige Szene**. Menü, Hangar und Gameplay laufen alle darin, „Exit“ lädt sie neu.
 - `Assets/Tests/` und `Assets/Editor/` - Tests und Test-Menü.
 - Alle übrigen Ordner in `Assets/` sind nach Asset-Typ sortiert, darin nach Gruppe (`Ships`, `Coin` …) und Neues nach

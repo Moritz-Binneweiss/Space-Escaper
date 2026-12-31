@@ -18,12 +18,12 @@ Rotation, Skalierung 1), ihre Kinder behalten dadurch ihre Weltposition.
 
 | Root-Objekt | Inhalt |
 |---|---|
-| `Systems` | `GameManager`, `RunScore`, `AchievementTracker`, `Hangar`, `TileManager`, `FieldManager`, `SpinManager`, `FloatingOrigin`, `EventSystem`, `ColorwayManager`, `LanguageManager`, `AdaptiveResolution`, `ClassicMode` |
+| `Systems` | `GameManager`, `RunScore`, `AchievementTracker`, `Hangar`, `TileManager`, `FieldManager`, `CollectibleSpawner`, `SpinManager`, `FloatingOrigin`, `EventSystem`, `ColorwayManager`, `LanguageManager`, `AdaptiveResolution`, `ClassicMode` |
 | `AudioSystem` | bleibt im Root, `DontDestroyOnLoad` wirkt nur auf Root-Objekte |
 | `Playership` | bleibt im Root, eine leere Gruppe wie die anderen. Das Schiff selbst ist ihr Kind `Ship` (`CharacterController`, `PlayerMotor`, `PlayerShip`) und bewegt sich jeden Frame. Darin hält `Body` (`ShipTilt`, seit v1.7.0) Modell und Flamme, nur er neigt sich |
-| `Cameras` | `MainCamera`, `ShopCamera` |
+| `Cameras` | `MainCamera`, `ShopCamera`, seit v1.8.0 `CollectibleCamera` für die Seite eines Fundstücks (`collectibles.md`). An ist immer nur eine |
 | `Environment` | `DirectionalLight`, `Spaceport`, `Hangar`, `ShopShips` |
-| `UI` | Canvas mit `ScreenManager`, darin je ein Canvas pro Screen mit seiner Komponente: `DeathMenu` (`DeathMenuScreen`), `MainMenu` (`MainMenuScreen`), `GameMenu` (`GameMenuScreen`), `PauseMenu` (`PauseMenuScreen`, `PauseSwipe`), `Settings` (`SettingsScreen`), `Colorways` (`ColorwaysScreen`), `Credits` (`CreditsScreen`), `Achievements` (`AchievementsScreen`), `Collectibles` (`CollectiblesScreen`), `Shop` (`ShopScreen`), in jedem ein Kind `SafeArea`, als letztes Kind die Blende `Curtain` (seit v1.5.5), siehe `ui.md` |
+| `UI` | Canvas mit `ScreenManager`, darin je ein Canvas pro Screen mit seiner Komponente: `DeathMenu` (`DeathMenuScreen`), `MainMenu` (`MainMenuScreen`), `GameMenu` (`GameMenuScreen`), `PauseMenu` (`PauseMenuScreen`, `PauseSwipe`), `Settings` (`SettingsScreen`), `Colorways` (`ColorwaysScreen`), `Credits` (`CreditsScreen`), `Achievements` (`AchievementsScreen`), `Collectibles` (`CollectiblesScreen`), `CollectiblePage` (`CollectiblePageScreen`), `Shop` (`ShopScreen`), in jedem ein Kind `SafeArea`, als letztes Kind die Blende `Curtain` (seit v1.5.5), siehe `ui.md` |
 
 - **Neue Objekte** kommen in die passende Gruppe. Eine neue Gruppe gehört in den Ursprung, sonst verschiebt sie alle
   Kinder mit, und bleibt leer (nur der Transform): Daran erkennt der Floating Origin sie.
@@ -52,7 +52,8 @@ Rotation, Skalierung 1), ihre Kinder behalten dadurch ihre Weltposition.
   vorher zwei fast gleiche Klassen). Die eine legt die Streckenabschnitte vor das Schiff (`Chunk…`, 60 Einheiten lang, 4
   auf einmal), die andere die Asteroidenfelder im Hintergrund (`AsteroidField…`, 40 lang, 8 auf einmal). Wann ein
   passierter Abschnitt nach vorn wandert, legt `m_recycleDistance` fest: 55 bei der Strecke, 50 bei den Feldern. Nur die
-  Strecke setzt ein Revive neu (`m_respawnsOnRevive`), siehe „Revive“ in `game-state.md`.
+  Strecke setzt ein Revive neu (`m_respawnsOnRevive`), siehe „Revive“ in `game-state.md`. Jeden neuen Abschnitt meldet
+  seit v1.8.0 das Ereignis `TileManager.TileSpawned`, so kommen die Collectibles auf die Strecke (`collectibles.md`).
 - **Floating Origin** (seit v1.4.13): Ist das Schiff 4800 Einheiten vom Ursprung entfernt, rückt
   `Systems/FloatingOrigin` Schiff und Welt um genau diese Strecke zurück, alles im selben Frame (`LateUpdate`), das Bild
   bleibt also gleich. `float` rechnet umso gröber, je weiter vom Ursprung: Ohne Zurückrücken wäre das Schiff nach 10
@@ -89,7 +90,8 @@ Rotation, Skalierung 1), ihre Kinder behalten dadurch ihre Weltposition.
   dessen mittlerem Tempo, die Münze mit 100°/s um die Senkrechte, so schnell, wie man sie vorher beim Einsammeln sah.
   `Asteroid005`, `006`, `007`, `017` und `025` drehen sich nicht, wie schon vorher. Eingesammelt schrumpft die Münze in
   0,1 s auf null (`Coin`, siehe „Münzstaub“ in `coin.md`). Ein neues drehendes Objekt bekommt einen `Spinner`, keinen
-  Animator.
+  Animator. Wie schnell, setzt ein Skript mit `DegreesPerSecond`, so bei den Trümmern der Collectibles. Seine erste
+  Drehung gehört dann schon in `Instantiate`, denn der `Spinner` merkt sie sich in `Awake`.
 - **Was der Animator in jedem Frame überschrieb, steht jetzt im Prefab:** die Startdrehung von `Asteroid001` (-90° um x,
   seit v1.7.0 steckt sie in seinem neuen Modell) und die Skalierung 1 statt 1,1 des alten Modells in `Asteroid021`. In
   `AsteroidField004` und `005` saßen drei Modelle versetzt zu ihrer Wurzel, im Spiel war das nie zu sehen, die

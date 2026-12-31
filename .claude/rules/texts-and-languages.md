@@ -48,7 +48,7 @@ INTERNET.
   `number.whole` („{0}“: Score, Münzen, Highscore), `number.gain` („+{0}“: Münzen des Runs, Belohnungen), `number.time`
   („{0}:{1:00}“), `number.multiplier` („×{0:0.0}“) und `number.percent` („{0}%“, auf Deutsch „{0} %“ mit geschütztem
   Leerzeichen wie nach DIN 5008). Kein Skript schreibt Zahlen mehr mit `SetText`, einen Text mit Ziffern ohne Schlüssel
-  meldet `SceneTests`. Setzt kein Skript die Zahlen eines Formats, zeigt es 0, so der Anteil der Collectibles („0%“).
+  meldet `SceneTests`. Setzt kein Skript die Zahlen eines Formats, zeigt es 0.
 - **Schlüssel** nennen Screen und Element (`death.title`, `settings.classicMode.description`). Was auf mehreren Screens
   dasselbe meint, steht unter `common` (`common.soon`, `common.score`), ein Titel und ein Button mit demselben Wort
   haben je einen eigenen (`hangar.title`, `common.hangar`). In der Datei stehen sie nach Screens in der Reihenfolge des
@@ -56,13 +56,15 @@ INTERNET.
 - **Was in jeder Sprache gleich bleibt,** trägt statt eines Schlüssels ein `UntranslatedText`: Namen von Personen,
   Schiffen, Farbschemata und Schriften, die Titel der Achievements und die Lizenzen in den Credits (Moritz, 25.11.2026).
   Eine Rolle in den Credits wird übersetzt, auch neben Namen („Icons · Cole Bemis · MIT License“). Seit Schritt 4b auch
-  die Version in den Settings und die Zähler der Collectibles („0 / 5“), bis v1.8.0 echte Zahlen bringt.
+  die Version in den Settings, seit v1.8.0 der Name eines Fundstücks auf seiner Seite.
+- **Absätze** in einem langen Text trennt ein `\n` in der JSON-Datei, so auf den Seiten der Fundstücke. Den Abstand
+  dazwischen setzt der Text in der Szene (`paragraphSpacing`).
 - **Deutsch** ist mein Entwurf, Moritz hat ihn fürs Erste abgenommen (27.11.2026: „ja passt erstmal fürs erste“). Er
-  spricht mit „du“ im Imperativ („Fliege ein gekauftes Schiff“), Achievements heißen Erfolge wie bei Google Play, ein
-  Run ein Flug. In Großbuchstaben steht „SS“ statt ẞ, Audiowide hat kein ẞ. Button der Pause und Titel der Settings
-  heißen OPTIONEN, EINSTELLUNGEN war auf dem Button 2,8 Einheiten zu breit. Seit Schritt 6 legt `LayoutTests` jeden
-  Screen auch auf Deutsch aus. Der Titel der Farbschemata heißt FARBSCHEMA wie ihre Zeile in den Settings: FARBSCHEMATA
-  passte, begann aber nur 9 Einheiten hinter dem Zurück-Button (Moritz, 27.11.2026).
+  spricht mit „du“ im Imperativ („Fliege ein gekauftes Schiff“), Achievements heißen Erfolge wie bei Google Play,
+  Collectibles Fundstücke, ein Run ein Flug. In Großbuchstaben steht „SS“ statt ẞ, Audiowide hat kein ẞ. Button der
+  Pause und Titel der Settings heißen OPTIONEN, EINSTELLUNGEN war auf dem Button 2,8 Einheiten zu breit. Seit Schritt 6
+  legt `LayoutTests` jeden Screen auch auf Deutsch aus. Der Titel der Farbschemata heißt FARBSCHEMA wie ihre Zeile in
+  den Settings: FARBSCHEMATA passte, begann aber nur 9 Einheiten hinter dem Zurück-Button (Moritz, 27.11.2026).
 - **Im Editor** meldet `Application.systemLanguage` die Sprache von Windows, hier Deutsch. Ein Test, der Texte prüft,
   setzt seine Sprache deshalb selbst.
 
