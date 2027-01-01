@@ -7,7 +7,7 @@ paths:
 
 # Tests
 
-Unity Test Framework 1.9.0. Die 401 EditMode-Tests in `Tests/EditMode/` prüfen Regeln, Daten, Szene und Layout ohne Play
+Unity Test Framework 1.9.0. Die 402 EditMode-Tests in `Tests/EditMode/` prüfen Regeln, Daten, Szene und Layout ohne Play
 Mode, in wenigen Sekunden. Die 40 PlayMode-Tests in `Tests/PlayMode/` spielen das Spiel über seine Buttons, zusammen gut
 zwei Minuten (Stand v1.8.0, Schritte 1 bis 5).
 
@@ -49,14 +49,14 @@ zwei Minuten (Stand v1.8.0, Schritte 1 bis 5).
 | `ShipWreckTests` | jedes Teil der Explosion mit Lack bekommt den des Schiffs, genau ein Partikelsystem zeigt seinen Flügel |
 | `ChunkTests` | feste Collider tragen `Obstacle`, Trigger sind Münzen mit Staub, die sich drehen, kein Collider dreht sich, die Kugeln der Asteroiden sind gleich groß, fast jeder Abschnitt hat Platz für ein Collectible, Asteroidenfelder ohne Collider, nirgends Animatoren |
 | `SceneTests` | `Game.unity`: kein fehlendes Skript, jede Referenz unserer Komponenten gesetzt, kein gespeicherter Button-Aufruf, Aufbau der Screens, nur das Hauptmenü an, Blende über allem, von jedem Manager genau einer, Himmel und Fog, je Schiff, Achievement, Fundstück, Farbschema und Sprache genau ein Element, das seine Daten zeigt, eine Rolle für jede Farbe, ein Schlüssel für jeden Text und jedes Zeichen in seiner Schrift |
-| `LayoutTests` | jeden Screen in jeder Sprache auf zehn Displays: alles in der Safe Area, kein Text läuft über, auch nicht mit den längsten Zahlen, Bedienelemente ab 48 dp, die Settings ohne Scrollen, Karte und Popup mit jedem Achievement und jedem Fundstück, die Seite jedes Fundstücks und mindestens 300 Einheiten Platz für es selbst |
+| `LayoutTests` | jeden Screen in jeder Sprache auf zehn Displays: alles in der Safe Area, kein Text läuft über, auch nicht mit den längsten Zahlen, Bedienelemente ab 48 dp, die Settings ohne Scrollen, Karte und Popup mit jedem Achievement und jedem Fundstück, die Seite jedes Fundstücks mit Platz für so viele Einträge, wie der längste Text hat, und mindestens 300 Einheiten für es selbst |
 | `SpriteAtlasTests` | jedes UI-Bild in einem Atlas, jeder Atlas im Build, ohne Drehen und enges Packen, kein ungenutztes Bild |
 | `CreditsTests` | oben in der README stehen dieselben Credits wie im Spiel |
 | `AchievementProgressTests`, `AchievementCatalogTests` | die Regeln an eigenen Achievements des Tests, dann die echten Daten |
-| `CollectibleScheduleTests`, `CollectibleCatalogTests` | wie weit es bis zum nächsten ist und welches kommt, an eigenen Collectibles des Tests, dann die echten Daten: jedes einmal im Katalog, eindeutige IDs, 5, 3 und 3 je Art, Name und Symbol, ein eigenes Bild, ein Text in den Sprachen, die Tage der Logbücher der Reihe nach, Modelle ohne Collider und Skript, so leicht einzusammeln wie eine Münze |
+| `CollectibleScheduleTests`, `CollectibleCatalogTests` | wie weit es bis zum nächsten ist und welches kommt, an eigenen Collectibles des Tests, dann die echten Daten: jedes einmal im Katalog, eindeutige IDs, 5, 3 und 3 je Art, Name und Symbol, ein eigenes Bild, Texte in den Sprachen, im Logbuch mindestens drei Einträge, jeder unter einer Überschrift, bei Karte und Pflanze Text und Einschätzung, Modelle ohne Collider und Skript, so leicht einzusammeln wie eine Münze |
 | `CollectibleDebrisTests` | an jeder Stelle jedes Abschnitts: Die Trümmer liegen über oder unter jedem Schiff und berühren weder Fels noch Stück noch einander, während sich alles dreht, fast immer sind alle drei da. Jeder Fund sieht anders aus, kein Teil hat einen Collider |
 | `ColorwayColorTests`, `ColorwayCatalogTests` | die Rechnung der Rollen an eigenen Schemata, dann die echten Daten samt Kontrast von mindestens 4,5:1 |
-| `LanguageTextsTests`, `LanguageCatalogTests`, `NumberFormatTests` | Lesen der JSON-Dateien, gleiche Schlüssel, Platzhalter und Großbuchstaben in jeder Sprache, welche Sprache ein Handy zeigt, Trenner und Runden der Zahlen |
+| `LanguageTextsTests`, `LanguageCatalogTests`, `NumberFormatTests` | Lesen der JSON-Dateien, gleiche Schlüssel, Platzhalter und Großbuchstaben in jeder Sprache, in den Texten nur Stile, die das Spiel kennt, welche Sprache ein Handy zeigt, Trenner und Runden der Zahlen |
 | `AudioBankTests` | die `NewBank` hat jeden Sound, der Spurwechsel mehrere, alle sind klein importiert, Musik wird gestreamt |
 | `EffectTests` | kein sichtbares Material braucht die Tiefentextur, Feuer und Staub von 2020 leuchten |
 | `ClassicModeTests` | alles auf der Strecke hat sein Modell von 2020, die für die Ferne sind leicht und gleich groß, kein Bild ist verzerrt |

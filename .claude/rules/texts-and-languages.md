@@ -36,7 +36,9 @@ INTERNET.
   im Hangar. Bis v1.6.0 war die Zeile ausgegraut, mit „SOON“.
 - **Texte:** An einem festen Text sitzt ein `LocalizedText` mit seinem Schlüssel, er setzt den Text beim Einschalten und
   bei jedem Wechsel, über `text`, das einen gleichen Text nicht neu aufbaut (`SetText` baut immer neu). In der Szene
-  steht Englisch, das prüft `SceneTests`.
+  steht Englisch, das prüft `SceneTests`. Ändert sich ein englischer Text, zieht `scene_texts.cs` in
+  `Recordings/Collectibles/Scripts/` die Szene nach (`python -X utf8 run.py scene_texts.cs`), mehr ändert es an ihr
+  nicht.
 - **Was Skripte setzen,** geht über das `LocalizedText` des Texts: `Show(key)` zeigt einen anderen Schlüssel (ON und
   OFF, SELECT), `Show(key, a, b)` einen mit Zahlen und `ShowNumbers(a, b)` dieselben mit neuen Zahlen. Die Formate
   stehen in der Sprache (`"death.runEnded": "RUN ENDED · {0}:{1:00}"`), die Zahlen füllt `NumberFormat` mit den Trennern
@@ -59,6 +61,11 @@ INTERNET.
   die Version in den Settings, seit v1.8.0 der Name eines Fundstücks auf seiner Seite.
 - **Absätze** in einem langen Text trennt ein `\n` in der JSON-Datei, so auf den Seiten der Fundstücke. Den Abstand
   dazwischen setzt der Text in der Szene (`paragraphSpacing`).
+- **Ein Stück Text mit eigenem Aussehen** steht in der JSON-Datei in `<style=Name>…</style>`, so das Beschädigte in den
+  Logbüchern (`<style=Damaged>`, seit v1.8.0). Was ein Stil tut, etwa seine Farbe, sagt unser Style Sheet
+  `UI/Fonts/TextStyles.asset`, es ist der Standard in den TMP Settings. So steht keine Farbe in den Texten. Einen Stil,
+  den es nicht kennt, zeigt TextMesh Pro als Tag auf dem Screen, das meldet `LanguageCatalogTests`. „Normal“ ist der
+  Stil aller übrigen Texte und bleibt darin.
 - **Deutsch** ist mein Entwurf, Moritz hat ihn fürs Erste abgenommen (27.11.2026: „ja passt erstmal fürs erste“). Er
   spricht mit „du“ im Imperativ („Fliege ein gekauftes Schiff“), Achievements heißen Erfolge wie bei Google Play,
   Collectibles Fundstücke, ein Run ein Flug. In Großbuchstaben steht „SS“ statt ẞ, Audiowide hat kein ẞ. Button der

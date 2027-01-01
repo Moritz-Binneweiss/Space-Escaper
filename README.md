@@ -114,9 +114,9 @@ The full license texts roll at the end of the credits in the game and lie next t
 
 - [x] Collectibles System: rare finds in the run between debris of lost ships, with a notice, a sound and a card on the death screen
 - [x] Overview, and a page for every find with its model to turn and its lore
-- [ ] 5 collectible logbooks
-- [ ] 3 collectible planetary data cards
-- [ ] 3 collectible plants
+- [x] 5 collectible logbooks
+- [x] 5 collectible planetary data cards
+- [x] 5 collectible plants
 - [x] The four achievements of the collectibles, and Space Achiever with them
 
 #### **v1.7.3** | Small Fixes _(December 29, 2026)_

@@ -27,7 +27,7 @@ Unity-Templates vorsehen. Im Root von `Assets/` liegen nur Ordner.
 | `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, seit v1.7.1 `SkyPicture.shader`, seit v1.8.0 `CardWindow.shader`, `CardFoil.shader` und `Glass.shader`, dazu `Space.hlsl`, Dunst und Krümmung für alle |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
-| `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe `ui-layout.md`), `CollectiblesAtlas.spriteatlasv2` (der für die Kacheln der Fundstücke) und `ClassicUIAtlas.spriteatlasv2` (der des Classic Mode) |
+| `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte, ihre Font Assets für TextMesh Pro und seit v1.8.0 `TextStyles.asset`, die Stile für Stücke eines Texts), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe `ui-layout.md`), `CollectiblesAtlas.spriteatlasv2` (der für die Kacheln der Fundstücke) und `ClassicUIAtlas.spriteatlasv2` (der des Classic Mode) |
 
 - **Gruppen heißen in allen Typ-Ordnern gleich:** `Asteroids`, `Coin`, `Collectibles` (seit v1.8.0), `Explosion` (seit
   v1.7.0), `Hangar`, `PixPal` (die gemeinsame Farbpalette, seit v1.7.0), `Ships`, `Spaceport`, `Skybox` und

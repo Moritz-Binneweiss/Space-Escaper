@@ -64,9 +64,10 @@ paths:
     das Projekt vertraut, Unity will sie ausdrücklich dort.
   - **`Assets/TextMesh Pro/` zieht ein Update nicht nach,** der Ordner ist eine Kopie aus dem Paket `com.unity.ugui`
     (`Package Resources/TMP Essential Resources.unitypackage`, ein tar.gz mit einem Ordner pro GUID). Nach jedem Update
-    vergleichen und nur die Shader übernehmen, `TMP Settings.asset` und die Schrift bleiben unsere. In v1.7.0 waren drei
-    Shader-Dateien noch vom Januar 2026. Im Shader aller Schriften (`TMP_SDF-Mobile.shader`) stand `#pragma
-    enable_d3d11_debug_symbols`, und damit übersetzte Unity ihn auch für OpenGL ES 3 viel umständlicher: Ohne die Zeile
-    ist er 39 % kleiner, pro Pixel 5 statt 11 Anweisungen, und alle Schriften sehen bitgleich aus. Auf dem Handy ist das
-    nicht gemessen. Wer beim Vergleichen `LiberationSans SDF.asset` lädt, dem schreibt Unity die Datei beim nächsten
-    Speichern ins neue Format um, ohne inhaltliche Änderung. Dann den Stand aus Git zurücklegen und neu importieren.
+    vergleichen und nur die Shader übernehmen, `TMP Settings.asset` (darin seit v1.8.0 unser Style Sheet) und die
+    Schrift bleiben unsere. In v1.7.0 waren drei Shader-Dateien noch vom Januar 2026. Im Shader aller Schriften
+    (`TMP_SDF-Mobile.shader`) stand `#pragma enable_d3d11_debug_symbols`, und damit übersetzte Unity ihn auch für OpenGL
+    ES 3 viel umständlicher: Ohne die Zeile ist er 39 % kleiner, pro Pixel 5 statt 11 Anweisungen, und alle Schriften
+    sehen bitgleich aus. Auf dem Handy ist das nicht gemessen. Wer beim Vergleichen `LiberationSans SDF.asset` lädt, dem
+    schreibt Unity die Datei beim nächsten Speichern ins neue Format um, ohne inhaltliche Änderung. Dann den Stand aus
+    Git zurücklegen und neu importieren.
