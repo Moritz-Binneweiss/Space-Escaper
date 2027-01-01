@@ -14,11 +14,11 @@ a re-release.
 ---
 
 > [!NOTE]
-> **Work in Progress** - as of December 2026
+> **Work in Progress** - as of January 2027
 >
 > This project is still actively being developed and may change frequently.
 
-**Version:** 1.7.3 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
+**Version:** 1.8.0 &nbsp;·&nbsp; **Unity:** 6000.7.1f1 &nbsp;·&nbsp; **Render Pipeline:** URP 17.7.0 &nbsp;·&nbsp; **Platform:** Android
 
 ---
 
@@ -109,15 +109,17 @@ The full license texts roll at the end of the credits in the game and lie next t
 - [ ] Verticality in level design
 - [ ] Vertical swipe controls
 - [ ] Mini tutorial system
+- [ ] All models checked and improved: nothing floats or clips through, and the same level of detail within a category
 
-### **v1.8.0** | Collectibles _(------- --, 2027)_
+### **v1.8.0** | Collectibles _(January 1, 2027)_
 
-- [x] Collectibles System: rare finds in the run between debris of lost ships, with a notice, a sound and a card on the death screen
-- [x] Overview, and a page for every find with its model to turn and its lore
-- [x] 5 collectible logbooks
-- [x] 5 collectible planetary data cards
-- [x] 5 collectible plants
-- [x] The four achievements of the collectibles, and Space Achiever with them
+- 📦 15 collectibles as rare finds in the run, floating between the debris of lost ships
+- 📖 5 logbooks, each with a look and a story of its own
+- 🪐 5 planetary data cards, each with its planet
+- 🌿 5 plants, one from each planet, in their transport boxes
+- 🔎 An overview and a page for every find: turn the model, bring it closer and read about it
+- 🔔 A notice in the run, a new sound and vibration, and a card on the death screen
+- 🏆 The four achievements of the collectibles can now be unlocked, and Space Achiever with them
 
 #### **v1.7.3** | Small Fixes _(December 29, 2026)_
 
