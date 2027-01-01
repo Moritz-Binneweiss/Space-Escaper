@@ -14,7 +14,7 @@ namespace SpaceEscaper.Tests
     public class CollectiblesScreenTests : PlayModeTest
     {
         // Two of eleven, rounded down.
-        private const string k_ShareOfTwo = "18%";
+        private const string k_ShareOfTwo = "13%";
 
         // In game time.
         private const float k_TurnTime = 1f;
@@ -56,7 +56,7 @@ namespace SpaceEscaper.Tests
             CollectiblesScreen overview = FindScreen<CollectiblesScreen>();
             AssertAtRest(overview);
             Assert.That(overview.Ring.ShareText, Is.EqualTo(k_ShareOfTwo), "The ring shows another share");
-            Assert.That(overview.PlantsText.Text.text, Is.EqualTo("1 / 3"), "The plants are counted wrong");
+            Assert.That(overview.PlantsText.Text.text, Is.EqualTo("1 / 5"), "The plants are counted wrong");
             foreach (CollectibleTile tile in overview.Tiles)
             {
                 bool isFound = tile.Collectible == viewed || tile.Collectible == found;
@@ -89,8 +89,8 @@ namespace SpaceEscaper.Tests
             Assert.That(mainMenu.NewCollectiblesBadge.activeSelf, Is.False, "The main menu still shows something new");
         }
 
-        // A page shows the texts of its collectible: a logbook all of its entries, each under its day, and a card
-        // after it only one.
+        // A page shows the texts of its collectible: a logbook all of its entries, each under its heading, and a card
+        // after it only its own.
         [UnityTest]
         public IEnumerator APageShowsAsManyEntriesAsThereAre()
         {

@@ -19,5 +19,7 @@ MonoBehaviour:
   m_model: {fileID: 2437002720624004561, guid: eead2c600983e004584e7d306b5601fd, type: 3}
   m_picture: {fileID: 21300000, guid: 1d05307c446386241a6c84e3f9f9a754, type: 3}
   m_entries:
-  - m_day: 0
+  - m_headingKey: 
     m_textKey: collectibles.wanybou
+  - m_headingKey: collectibles.assessment
+    m_textKey: collectibles.wanybou.assessment

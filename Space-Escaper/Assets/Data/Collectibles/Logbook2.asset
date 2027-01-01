@@ -19,9 +19,11 @@ MonoBehaviour:
   m_model: {fileID: 969917594135397338, guid: 737b40556f1c8d449b2804f5b0e6b20e, type: 3}
   m_picture: {fileID: 21300000, guid: 775d8f6998509e047b48ab0f3457cb73, type: 3}
   m_entries:
-  - m_day: 1
-    m_textKey: collectibles.logbookExample.entry1
-  - m_day: 2
-    m_textKey: collectibles.logbookExample.entry2
-  - m_day: 3
-    m_textKey: collectibles.logbookExample.entry3
+  - m_headingKey: collectibles.oganaRokolde.heading
+    m_textKey: collectibles.oganaRokolde
+  - m_headingKey: collectibles.oganaRokolde.entry1.heading
+    m_textKey: collectibles.oganaRokolde.entry1
+  - m_headingKey: collectibles.oganaRokolde.entry2.heading
+    m_textKey: collectibles.oganaRokolde.entry2
+  - m_headingKey: collectibles.oganaRokolde.entry3.heading
+    m_textKey: collectibles.oganaRokolde.entry3

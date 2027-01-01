@@ -19,5 +19,7 @@ MonoBehaviour:
   m_model: {fileID: 8567207914077918308, guid: 07dbec6d84e56bf4d810654010989e79, type: 3}
   m_picture: {fileID: 21300000, guid: 2becb75a4a310c24d955e0a7c0afddf9, type: 3}
   m_entries:
-  - m_day: 0
+  - m_headingKey: 
     m_textKey: collectibles.ampuloris
+  - m_headingKey: collectibles.assessment
+    m_textKey: collectibles.ampuloris.assessment

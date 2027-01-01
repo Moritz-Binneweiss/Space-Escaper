@@ -3,17 +3,17 @@ using UnityEngine;
 namespace SpaceEscaper
 {
     /// <summary>
-    /// Shows one entry on the page of a collectible: its text, in a logbook under its day.
+    /// Shows one entry on the page of a collectible: its text, under a heading if it has one.
     /// </summary>
     public class CollectibleEntryText : MonoBehaviour
     {
-        [SerializeField] private LocalizedText m_dayText;
+        [SerializeField] private LocalizedText m_headingText;
         [SerializeField] private LocalizedText m_text;
 
         public void Show(CollectibleEntry entry)
         {
-            m_dayText.gameObject.SetActive(entry.Day > 0);
-            m_dayText.ShowNumbers(entry.Day);
+            m_headingText.gameObject.SetActive(!string.IsNullOrEmpty(entry.HeadingKey));
+            m_headingText.Show(entry.HeadingKey);
             m_text.Show(entry.TextKey);
         }
     }

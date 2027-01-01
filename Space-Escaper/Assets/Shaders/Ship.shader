@@ -7,7 +7,7 @@
 //           Yucao: there every corner has its own, and the colors run into each other
 //   uv1     where on the metal a point is, in units, there the shader looks up its noise
 //   color   how much daylight gets there in r, how much light of the engine in g and 1 on its embers, 1 on the broken
-//           edges in b and a random number per plate in a
+//           edges in b (on the clouds of a planet: 1 where they are only fog) and a random number per plate in a
 // The noise has billows in r, scratches in b and slow clouds in a.
 Shader "ANIMO/Ship"
 {
@@ -190,8 +190,8 @@ Shader "ANIMO/Ship"
                             + mainLight.color * glint
                             + (_SkyLight.rgb * mirror + _RimLight.rgb * rim) * light;
 
-                // Clouds get thinner towards their outline.
-                half cover = saturate(1.0 - (1.0 - _Opacity) * (1.0 + outline));
+                // Clouds get thinner towards their outline, fog is thin everywhere.
+                half cover = saturate(1.0 - (1.0 - _Opacity) * (1.0 + outline + input.light.z));
                 return half4((color + input.glow) * cover, cover);
             }
             ENDHLSL

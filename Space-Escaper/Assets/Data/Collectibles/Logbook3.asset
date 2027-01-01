@@ -19,9 +19,11 @@ MonoBehaviour:
   m_model: {fileID: 599654935744486798, guid: 38032cbd5eafc6146afe549452bc27d3, type: 3}
   m_picture: {fileID: 21300000, guid: 566e22cdae3d4cf458d9d3439c62718c, type: 3}
   m_entries:
-  - m_day: 1
-    m_textKey: collectibles.logbookExample.entry1
-  - m_day: 2
-    m_textKey: collectibles.logbookExample.entry2
-  - m_day: 3
-    m_textKey: collectibles.logbookExample.entry3
+  - m_headingKey: collectibles.oniponiaEderta.heading
+    m_textKey: collectibles.oniponiaEderta
+  - m_headingKey: collectibles.oniponiaEderta.entry1.heading
+    m_textKey: collectibles.oniponiaEderta.entry1
+  - m_headingKey: collectibles.oniponiaEderta.entry2.heading
+    m_textKey: collectibles.oniponiaEderta.entry2
+  - m_headingKey: collectibles.oniponiaEderta.entry3.heading
+    m_textKey: collectibles.oniponiaEderta.entry3

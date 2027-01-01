@@ -80,7 +80,7 @@ namespace SpaceEscaper.Tests
             yield return null;
             Assert.That(gameMenu.CollectiblePopup.activeSelf, Is.True, "The find does not pop up");
             Assert.That(gameMenu.CollectibleTitleText.text, Is.EqualTo(data.Title), "The popup shows another find");
-            Assert.That(gameMenu.CollectibleCountText.text, Is.EqualTo("1 / 11"), "The popup counts the finds wrong");
+            Assert.That(gameMenu.CollectibleCountText.text, Is.EqualTo("1 / 15"), "The popup counts the finds wrong");
 
             yield return FlyUntilCrash();
             DeathMenuScreen deathMenu = FindScreen<DeathMenuScreen>();
@@ -89,7 +89,7 @@ namespace SpaceEscaper.Tests
             Assert.That(deathMenu.FoundTitleText.text, Is.EqualTo(data.Title), "The card shows another find");
             Assert.That(deathMenu.FoundLabelText.text, Is.EqualTo("NEW COLLECTIBLE"),
                 "The card counts more than the one find");
-            Assert.That(deathMenu.FoundCountText.text, Is.EqualTo("1 / 11"), "The card counts the finds wrong");
+            Assert.That(deathMenu.FoundCountText.text, Is.EqualTo("1 / 15"), "The card counts the finds wrong");
         }
 
         // The last plant is the last collectible too, so two achievements unlock. Find and achievements share one place
@@ -124,7 +124,7 @@ namespace SpaceEscaper.Tests
 
             yield return null;
             Assert.That(gameMenu.CollectiblePopup.activeSelf, Is.True, "The find does not pop up");
-            Assert.That(gameMenu.CollectibleCountText.text, Is.EqualTo("11 / 11"), "The popup counts the finds wrong");
+            Assert.That(gameMenu.CollectibleCountText.text, Is.EqualTo("15 / 15"), "The popup counts the finds wrong");
             while (gameMenu.CollectiblePopup.activeSelf)
             {
                 Assert.That(gameMenu.AchievementPopup.activeSelf, Is.False, "The achievement covers the find");

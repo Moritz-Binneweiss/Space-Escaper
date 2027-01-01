@@ -11,7 +11,8 @@ namespace SpaceEscaper.Tests
         private const string k_TrackPrefabPath = "Assets/Prefabs/Collectibles/2026/Collectible.prefab";
         private const string k_CoinPrefabPath = "Assets/Prefabs/Coin/Coin.prefab";
         private const string k_LanguageCatalogPath = "Assets/Data/Languages/LanguageCatalog.asset";
-        private const int k_EntriesOfALogbook = 3;
+        private const int k_MinEntriesOfALogbook = 3;
+        private const int k_EntriesOfACardOrPlant = 2;
 
         private CollectibleCatalog m_catalog;
 
@@ -45,8 +46,8 @@ namespace SpaceEscaper.Tests
 
         // Moritz, 30.12.2026: five logbooks, and a card and a plant for each of the three planets.
         [TestCase(CollectibleKind.Logbook, 5)]
-        [TestCase(CollectibleKind.PlanetaryDataCard, 3)]
-        [TestCase(CollectibleKind.Plant, 3)]
+        [TestCase(CollectibleKind.PlanetaryDataCard, 5)]
+        [TestCase(CollectibleKind.Plant, 5)]
         public void EveryKindIsComplete(CollectibleKind kind, int count)
         {
             int listed = 0;
@@ -112,8 +113,8 @@ namespace SpaceEscaper.Tests
             }
         }
 
-        // Moritz, 30.12.2026: a logbook has three entries, each under its day. What there is to tell about a card or a
-        // plant is one text without a day.
+        // Moritz, 31.12.2026: a logbook tells of single entries without days, so each has a heading. What there is to
+        // tell about a card or a plant needs none, only the assessment below it.
         [Test]
         public void EveryPageHasSomethingToTell()
         {
@@ -123,25 +124,29 @@ namespace SpaceEscaper.Tests
             foreach (CollectibleData collectible in m_catalog.Collectibles)
             {
                 bool isLogbook = collectible.Kind == CollectibleKind.Logbook;
-                if (collectible.Entries.Count != (isLogbook ? k_EntriesOfALogbook : 1))
+                int count = collectible.Entries.Count;
+                if (isLogbook ? count < k_MinEntriesOfALogbook : count != k_EntriesOfACardOrPlant)
                 {
-                    problems.Add($"{collectible.name} has {collectible.Entries.Count} entries");
+                    problems.Add($"{collectible.name} has {count} entries");
                 }
 
-                int lastDay = 0;
-                foreach (CollectibleEntry entry in collectible.Entries)
+                for (int i = 0; i < count; i++)
                 {
-                    if (isLogbook ? entry.Day <= lastDay : entry.Day != 0)
+                    CollectibleEntry entry = collectible.Entries[i];
+                    bool needsHeading = isLogbook || i > 0;
+                    if (string.IsNullOrEmpty(entry.HeadingKey) == needsHeading)
                     {
-                        problems.Add($"{collectible.name} has an entry of day {entry.Day} after day {lastDay}");
+                        problems.Add($"Entry {i} of {collectible.name} has the heading \"{entry.HeadingKey}\"");
+                    }
+                    else if (needsHeading && !texts.Contains(entry.HeadingKey))
+                    {
+                        problems.Add($"{collectible.name} has the key \"{entry.HeadingKey}\", which no language has");
                     }
 
                     if (!texts.Contains(entry.TextKey))
                     {
                         problems.Add($"{collectible.name} has the key \"{entry.TextKey}\", which no language has");
                     }
-
-                    lastDay = entry.Day;
                 }
             }
 

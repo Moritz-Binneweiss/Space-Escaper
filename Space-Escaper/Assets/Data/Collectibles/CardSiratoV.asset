@@ -19,5 +19,7 @@ MonoBehaviour:
   m_model: {fileID: 3475618433794356225, guid: eebf07b39f913424585d88f261b11c82, type: 3}
   m_picture: {fileID: 21300000, guid: 7453c6c0db2653043bdfe6eb707bcfc3, type: 3}
   m_entries:
-  - m_day: 0
+  - m_headingKey: 
     m_textKey: collectibles.siratoV
+  - m_headingKey: collectibles.assessment
+    m_textKey: collectibles.siratoV.assessment

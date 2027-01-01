@@ -13,15 +13,17 @@ MonoBehaviour:
   m_Name: Logbook5
   m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.CollectibleData
   m_id: Logbook5
-  m_title: LOGBOOK
+  m_title: DAN BAO
   m_kind: 0
   m_icon: {fileID: 21300000, guid: 7954ae0a710467d41a2a40be05dd9d6e, type: 3}
   m_model: {fileID: 4290912191491993274, guid: 84c1ed48781b2554c9c3f590870b6dd0, type: 3}
   m_picture: {fileID: 21300000, guid: e3f86cf24bbe8244db2972ebb28fe66b, type: 3}
   m_entries:
-  - m_day: 1
-    m_textKey: collectibles.logbookExample.entry1
-  - m_day: 2
-    m_textKey: collectibles.logbookExample.entry2
-  - m_day: 3
-    m_textKey: collectibles.logbookExample.entry3
+  - m_headingKey: collectibles.danBao.heading
+    m_textKey: collectibles.danBao
+  - m_headingKey: collectibles.danBao.entry1.heading
+    m_textKey: collectibles.danBao.entry1
+  - m_headingKey: collectibles.danBao.entry2.heading
+    m_textKey: collectibles.danBao.entry2
+  - m_headingKey: collectibles.danBao.entry3.heading
+    m_textKey: collectibles.danBao.entry3

@@ -81,7 +81,6 @@ namespace SpaceEscaper.Tests
             new LongestNumbers("pause.time", null, 59f, 59f),
             new LongestNumbers("death.runEnded", null, 59f, 59f),
             new LongestNumbers("number.percent", null, 100f),
-            new LongestNumbers("collectibles.day", null, 999f),
         };
 
         // Texts without a key, only the screens of the Classic Mode have them. Six digits as above, the coins of a run
@@ -264,11 +263,13 @@ namespace SpaceEscaper.Tests
                 collectible => gameMenu.ShowCollectible(collectible, m_collectibles.Count));
         }
 
-        // The scene keeps the page of a logbook, with all of its entries. The others show only the first.
+        // The scene keeps the page with the most entries, the others leave some of them out.
         [Test]
         public void EveryCollectibleFitsItsPage()
         {
             CollectiblePageScreen page = m_ui.GetComponentInChildren<CollectiblePageScreen>(true);
+            int longestText = m_collectibles.Max(collectible => collectible.Entries.Count);
+            Assert.That(page.Entries.Count, Is.EqualTo(longestText), "It has not as many entries as the longest text");
             try
             {
                 AssertEachFits(page.gameObject, m_collectibles, page.ShowTexts);

@@ -24,7 +24,7 @@ namespace SpaceEscaper
         [Tooltip("Meters to the first collectible, on average.")]
         [SerializeField] private int m_firstDistance = 1000;
         [Tooltip("Meters that each find adds on the way to the next one, on average.")]
-        [SerializeField] private int m_distancePerFind = 200;
+        [SerializeField] private int m_distancePerFind = 80;
         [Tooltip("The one of the track, not of the asteroid fields.")]
         [SerializeField] private TileManager m_track;
         [SerializeField] private Transform m_ship;

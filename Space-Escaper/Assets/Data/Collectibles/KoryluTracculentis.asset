@@ -19,5 +19,7 @@ MonoBehaviour:
   m_model: {fileID: 2420347610058957833, guid: e3511ea3c79a48d4b8d2b5a738286f75, type: 3}
   m_picture: {fileID: 21300000, guid: 673e287aba64e02428fa38854fe50adf, type: 3}
   m_entries:
-  - m_day: 0
+  - m_headingKey: 
     m_textKey: collectibles.koryluTracculentis
+  - m_headingKey: collectibles.assessment
+    m_textKey: collectibles.koryluTracculentis.assessment

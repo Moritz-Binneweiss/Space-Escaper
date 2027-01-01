@@ -21,7 +21,7 @@ namespace SpaceEscaper
         [SerializeField] private GameObject m_model;
         [Tooltip("Its model on its tile on the screen of the collectibles.")]
         [SerializeField] private Sprite m_picture;
-        [Tooltip("What its page tells, from top to bottom. A logbook has several entries, each under its day.")]
+        [Tooltip("What its page tells, from top to bottom, each part under its heading if it has one.")]
         [SerializeField] private CollectibleEntry[] m_entries;
 
         public string Id => m_id;
