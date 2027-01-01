@@ -8,8 +8,8 @@ namespace SpaceEscaper
 {
     /// <summary>
     /// The screen during a run: score, coins and score multiplier, and the pause button. Every few hundred points it
-    /// shows how far the highscore is and says when the run beats it, and an achievement the run unlocks pops up
-    /// under it for a moment. The first run after the app starts shows how to change lanes.
+    /// shows how far the highscore is and says when the run beats it. A collectible the ship finds and an achievement
+    /// the run unlocks pop up under it for a moment. The first run after the app starts shows how to change lanes.
     /// </summary>
     [NoAutoStaticsCleanup]
     public class GameMenuScreen : MonoBehaviour
@@ -44,13 +44,25 @@ namespace SpaceEscaper
         [SerializeField] private TMP_Text m_achievementTitleText;
         [SerializeField] private LocalizedText m_achievementRewardText;
 
+        [Header("Collectibles")]
+        [SerializeField] private CollectibleSpawner m_collectibles;
+        [SerializeField] private CollectibleCatalog m_collectibleCatalog;
+        [Tooltip("A collectible the ship has just found, shown for a moment in the place of the achievements.")]
+        [SerializeField] private GameObject m_collectiblePopup;
+        [SerializeField] private Image m_collectibleIcon;
+        [SerializeField] private TMP_Text m_collectibleTitleText;
+        [Tooltip("How many are found, out of all there are.")]
+        [SerializeField] private LocalizedText m_collectibleCountText;
+
         [Header("First Run")]
         [SerializeField] private GameObject m_swipeHint;
 
         private readonly List<AchievementData> m_achievementsToShow = new List<AchievementData>();
+        private readonly List<CollectibleData> m_collectiblesToShow = new List<CollectibleData>();
         private DropEffect m_highscoreBarDrop;
         private DropEffect m_newHighscoreBannerDrop;
         private DropEffect m_achievementPopupDrop;
+        private DropEffect m_collectiblePopupDrop;
         private DropEffect m_swipeHintDrop;
         private int m_shownScore;
         private int m_shownCoins;
@@ -60,6 +72,7 @@ namespace SpaceEscaper
         private bool m_hasShownNewHighscore;
         private float m_newHighscoreBannerEndTime;
         private float m_achievementPopupEndTime;
+        private float m_collectiblePopupEndTime;
         private float m_swipeHintEndTime;
 
         // Once per start of the app, so a run after a reload does not show it again.
@@ -72,6 +85,12 @@ namespace SpaceEscaper
         internal GameObject AchievementPopup => m_achievementPopup;
 
         internal TMP_Text AchievementTitleText => m_achievementTitleText;
+
+        internal GameObject CollectiblePopup => m_collectiblePopup;
+
+        internal TMP_Text CollectibleTitleText => m_collectibleTitleText;
+
+        internal TMP_Text CollectibleCountText => m_collectibleCountText.Text;
 
         // For tests, which check that the hint leaves with the crash.
         internal GameObject SwipeHint => m_swipeHint;
@@ -90,6 +109,7 @@ namespace SpaceEscaper
             m_highscoreBarDrop = m_highscoreBar.GetComponent<DropEffect>();
             m_newHighscoreBannerDrop = m_newHighscoreBanner.GetComponent<DropEffect>();
             m_achievementPopupDrop = m_achievementPopup.GetComponent<DropEffect>();
+            m_collectiblePopupDrop = m_collectiblePopup.GetComponent<DropEffect>();
             m_swipeHintDrop = m_swipeHint.GetComponent<DropEffect>();
         }
 
@@ -98,6 +118,7 @@ namespace SpaceEscaper
         {
             m_pauseButton.onClick.AddListener(m_gameManager.Pause);
             m_achievements.Unlocked += AchievementTracker_Unlocked;
+            m_collectibles.Found += CollectibleSpawner_Found;
             ShowScore();
             ShowCoins();
             ShowModifier();
@@ -114,6 +135,7 @@ namespace SpaceEscaper
         {
             m_pauseButton.onClick.RemoveListener(m_gameManager.Pause);
             m_achievements.Unlocked -= AchievementTracker_Unlocked;
+            m_collectibles.Found -= CollectibleSpawner_Found;
         }
 
         // After every Update, so the screen shows the score of this frame. A text only changes
@@ -140,7 +162,7 @@ namespace SpaceEscaper
 
             HideWhenDone(m_highscoreBarDrop, m_highscoreBarEndTime);
             HideWhenDone(m_newHighscoreBannerDrop, m_newHighscoreBannerEndTime);
-            ShowAchievementsUnlocked();
+            ShowFindsAndAchievements();
             HideSwipeHint();
         }
 
@@ -151,6 +173,16 @@ namespace SpaceEscaper
         {
             m_achievementTitleText.SetText(achievement.Title);
             m_achievementRewardText.ShowNumbers(achievement.Reward);
+        }
+
+        /// <summary>
+        /// Shows a collectible on its popup, and how many are found by now. For tests also outside a run.
+        /// </summary>
+        internal void ShowCollectible(CollectibleData collectible, int foundCount)
+        {
+            m_collectibleIcon.sprite = collectible.Icon;
+            m_collectibleTitleText.SetText(collectible.Title);
+            m_collectibleCountText.ShowNumbers(foundCount, m_collectibleCatalog.Collectibles.Count);
         }
 
         // Only what unlocks during the run. The screen is still up when the ship crashes, but what the crash unlocks
@@ -166,6 +198,11 @@ namespace SpaceEscaper
             {
                 m_achievementsToShow.Add(achievements[i]);
             }
+        }
+
+        private void CollectibleSpawner_Found(CollectibleData collectible)
+        {
+            m_collectiblesToShow.Add(collectible);
         }
 
         private void ShowScore()
@@ -227,21 +264,32 @@ namespace SpaceEscaper
             }
         }
 
-        // Several that unlock together come one after another, each as long as the other popups, the next once the one
-        // before has risen out.
-        private void ShowAchievementsUnlocked()
+        // They share one place, so they come one after another, each as long as the other popups, the next once the one
+        // before has risen out. A find comes before the achievements it unlocks. It has already sounded on the track.
+        private void ShowFindsAndAchievements()
         {
+            HideWhenDone(m_collectiblePopupDrop, m_collectiblePopupEndTime);
             HideWhenDone(m_achievementPopupDrop, m_achievementPopupEndTime);
-            if (m_achievementPopup.activeSelf || m_achievementsToShow.Count == 0)
+            if (m_collectiblePopup.activeSelf || m_achievementPopup.activeSelf)
             {
                 return;
             }
 
-            ShowAchievement(m_achievementsToShow[0]);
-            m_achievementsToShow.RemoveAt(0);
-            m_achievementPopupDrop.Play();
-            m_achievementPopupEndTime = Time.time + k_PopupDuration;
-            AudioSystem.Instance.PlayAchievementUnlocked();
+            if (m_collectiblesToShow.Count > 0)
+            {
+                ShowCollectible(m_collectiblesToShow[0], m_collectibleCatalog.CountFound(SaveSystem.Data));
+                m_collectiblesToShow.RemoveAt(0);
+                m_collectiblePopupDrop.Play();
+                m_collectiblePopupEndTime = Time.time + k_PopupDuration;
+            }
+            else if (m_achievementsToShow.Count > 0)
+            {
+                ShowAchievement(m_achievementsToShow[0]);
+                m_achievementsToShow.RemoveAt(0);
+                m_achievementPopupDrop.Play();
+                m_achievementPopupEndTime = Time.time + k_PopupDuration;
+                AudioSystem.Instance.PlayAchievementUnlocked();
+            }
         }
 
         // Time.time stands still in the pause, so a popup keeps its time left.

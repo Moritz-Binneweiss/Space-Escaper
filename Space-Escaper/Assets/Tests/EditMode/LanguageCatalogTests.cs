@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,6 +16,8 @@ namespace SpaceEscaper.Tests
         // English stands in for every language the game does not have and for every text another language lacks.
         private const string k_DefaultId = "en";
         private const string k_GermanId = "de";
+
+        private static readonly Regex s_StyledPart = new Regex("<style=([A-Za-z]+)>([^<>]+)</style>");
 
         private LanguageCatalog m_catalog;
 
@@ -150,6 +153,30 @@ namespace SpaceEscaper.Tests
                     if (text.Any(char.IsLower))
                     {
                         problems.Add($"{language.name}: {key} has small letters in \"{text}\"");
+                    }
+                }
+            }
+
+            Assert.That(problems, Is.Empty);
+        }
+
+        // A part of a text can have a look of its own, like <style=Damaged> in a logbook. TextMesh Pro shows a style it
+        // does not know as it is written, and one that nobody closes colors the rest of the text.
+        [Test]
+        public void EveryTagOfATextIsAStyleThatTheGameKnows()
+        {
+            TMP_StyleSheet styles = TMP_Settings.defaultStyleSheet;
+            List<string> problems = new List<string>();
+            foreach (LanguageData language in m_catalog.Languages)
+            {
+                LanguageTexts texts = Read(language);
+                foreach (string key in texts.Keys)
+                {
+                    string plain = s_StyledPart.Replace(texts.Get(key), part =>
+                        styles.GetStyle(part.Groups[1].Value) != null ? part.Groups[2].Value : part.Value);
+                    if (plain.IndexOfAny(new[] { '<', '>' }) >= 0)
+                    {
+                        problems.Add($"{language.name}: {key} shows a tag in \"{plain}\"");
                     }
                 }
             }

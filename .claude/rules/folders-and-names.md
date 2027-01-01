@@ -15,7 +15,7 @@ Unity-Templates vorsehen. Im Root von `Assets/` liegen nur Ordner.
 |---|---|
 | `Audio/` | Clips in `Classic/` und `New/`, die beiden Banks, der Mixer, in `New/` das Ableton-Projekt der neuen SFX |
 | `Branding/` | App-Icon, Splash-Logos und Splash-Hintergrund (Player Settings), Banner, weitere Logos |
-| `Data/` | ScriptableObjects mit Spieldaten, nach Gruppe (`Ships/`: ein `ShipData` pro Schiff und der `ShipCatalog`, `Achievements/`: ein `AchievementData` pro Achievement und der `AchievementCatalog`, `Colorways/`: ein `ColorwayData` pro Farbschema und der `ColorwayCatalog`, `Languages/`: ein `LanguageData` pro Sprache, ihre Texte als JSON und der `LanguageCatalog`, `ClassicMode/Resources/`: `ClassicLook` mit allem von 2020) |
+| `Data/` | ScriptableObjects mit Spieldaten, nach Gruppe (`Ships/`: ein `ShipData` pro Schiff und der `ShipCatalog`, `Achievements/`: ein `AchievementData` pro Achievement und der `AchievementCatalog`, `Collectibles/`: ein `CollectibleData` pro Fundstück und der `CollectibleCatalog`, `Colorways/`: ein `ColorwayData` pro Farbschema und der `ColorwayCatalog`, `Languages/`: ein `LanguageData` pro Sprache, ihre Texte als JSON und der `LanguageCatalog`, `ClassicMode/Resources/`: `ClassicLook` mit allem von 2020) |
 | `Editor/` | Werkzeuge für den Editor: das Test-Menü und seine Assembly Definition |
 | `Materials/` | Materialien, nach Gruppe |
 | `Models/` | `.fbx` und `.blend`-Quellen samt ihren Texturen, nach Gruppe |
@@ -24,17 +24,17 @@ Unity-Templates vorsehen. Im Root von `Assets/` liegen nur Ordner.
 | `Scenes/` | `Game.unity` |
 | `Scripts/` | alle Skripte in Ordnern nach Bereich (siehe unten), im Root nur `SpaceEscaper.asmdef` und `AssemblyInfo.cs` |
 | `Settings/` | URP-Asset, Renderer, Global Settings, Volume Profile |
-| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, seit v1.7.1 `SkyPicture.shader`, dazu `Space.hlsl`, Dunst und Krümmung für alle |
+| `Shaders/` | `BendWorld.shader`, seit v1.7.0 auch `ExplosionFire.shader`, `ExplosionWreck.shader`, `Glow.shader`, `Dust.shader`, `EngineFlame.shader`, `Coin.shader`, `CoinGlow.shader`, `Asteroid.shader`, `Sky.shader`, `Hangar.shader`, `Ship.shader`, `SoftShadow.shader`, `Spaceport.shader`, `PowerCore.shader` und `PowerGlow.shader`, seit v1.7.1 `SkyPicture.shader`, seit v1.8.0 `CardWindow.shader`, `CardFoil.shader` und `Glass.shader`, dazu `Space.hlsl`, Dunst und Krümmung für alle |
 | `Tests/` | `EditMode/` und `PlayMode/`, je mit den Tests und ihrer Assembly Definition |
 | `Textures/` | Texturen der Unity-Materialien, nach Gruppe |
-| `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte und ihre Font Assets für TextMesh Pro), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe `ui.md`) und `ClassicUIAtlas.spriteatlasv2` (der des Classic Mode) |
+| `UI/` | `Images/` nach Herkunft (siehe unten), `Fonts/` (Schriften, ihre Lizenztexte, ihre Font Assets für TextMesh Pro und seit v1.8.0 `TextStyles.asset`, die Stile für Stücke eines Texts), `UIAtlas.spriteatlasv2` (der Sprite Atlas der UI-Bilder, siehe `ui-layout.md`), `CollectiblesAtlas.spriteatlasv2` (der für die Kacheln der Fundstücke) und `ClassicUIAtlas.spriteatlasv2` (der des Classic Mode) |
 
-- **Gruppen heißen in allen Typ-Ordnern gleich:** `Asteroids`, `Coin`, `Explosion` (seit v1.7.0), `Hangar`, `PixPal`
-  (die gemeinsame Farbpalette, seit v1.7.0), `Ships`, `Spaceport`, `Skybox` und `ClassicMode` (nur, was der Modus eigens
-  braucht, seit v1.7.2). Was zum Schiff gehört, liegt also in `Models/Ships/`, `Materials/Ships/`, `Textures/Ships/` und
-  `Prefabs/Ships/`. `Animations/` gibt es seit Schritt 4 von v1.5.1 nicht mehr, sein letzter Inhalt war der Animator von
-  „Tap to Start“ (siehe „Keine Animatoren für Übergänge oder kurze Effekte“ in `ui.md`). Ein neuer Clip bekäme den
-  Ordner wieder, mit Gruppen wie oben.
+- **Gruppen heißen in allen Typ-Ordnern gleich:** `Asteroids`, `Coin`, `Collectibles` (seit v1.8.0), `Explosion` (seit
+  v1.7.0), `Hangar`, `PixPal` (die gemeinsame Farbpalette, seit v1.7.0), `Ships`, `Spaceport`, `Skybox` und
+  `ClassicMode` (nur, was der Modus eigens braucht, seit v1.7.2). Was zum Schiff gehört, liegt also in `Models/Ships/`,
+  `Materials/Ships/`, `Textures/Ships/` und `Prefabs/Ships/`. `Animations/` gibt es seit Schritt 4 von v1.5.1 nicht
+  mehr, sein letzter Inhalt war der Animator von „Tap to Start“ (siehe „Keine Animatoren für Übergänge oder kurze
+  Effekte“ in `ui.md`). Ein neuer Clip bekäme den Ordner wieder, mit Gruppen wie oben.
 - **Neue Assets** kommen in ihren Typ-Ordner und dort in die passende Gruppe, nicht lose in einen Typ-Ordner und nie in
   den Root von `Assets/`. Eine neue Gruppe bekommt in jedem Typ-Ordner, den sie braucht, denselben Namen.
 - **Neues aus dem Remaster liegt nach Jahr** (seit v1.7.0, Moritz, 24.12.2026: „fürs erste erstmal überall dann so
@@ -45,12 +45,13 @@ Unity-Templates vorsehen. Im Root von `Assets/` liegen nur Ordner.
   (siehe „Benennung von Dateien und Objekten“), deshalb liegen sie in `Models/` beieinander und nicht in `Textures/`.
 - **Skripte liegen nach Bereich** (seit v1.5.0, bis dahin flach, Entscheidung Oktober 2026): `Achievements/` (Daten,
   Regeln und Zählen der Achievements, seit v1.5.3), `Audio/` (`AudioSystem`, `AudioBank`), `ClassicMode/` (seit v1.7.2),
-  `Colorways/` (Daten, Rollen und Wahl der Farbschemata, seit v1.5.4), `Languages/` (Sprachen und ihre Texte, seit
-  v1.6.0), `Game/` (Spielzustand, Score, Bildrate, Auflösung, Vibration, Test-Panel), `Save/` (Spielstand), `Ship/` (das
-  Schiff, seine Eingabe, seine Neigung, sein Wrack und die Schiffsdaten), `UI/` (die Screens und ihre Bausteine) und
-  `World/` (Strecke, Floating Origin, Drehen, Münze, Raumhafen, Hangar, Kamera, Himmel). Ein neues Skript kommt in den
-  Ordner seines Bereichs, die Assembly `SpaceEscaper.asmdef` im Root gilt für alle Ordner darunter. Verschieben nur über
-  Unity, siehe „Benennung von Dateien und Objekten“. Ordner, die zwischen `AssetDatabase.StartAssetEditing` und
+  `Collectibles/` (Daten und Regeln der Collectibles und das Stück auf der Strecke, seit v1.8.0), `Colorways/` (Daten,
+  Rollen und Wahl der Farbschemata, seit v1.5.4), `Languages/` (Sprachen und ihre Texte, seit v1.6.0), `Game/`
+  (Spielzustand, Score, Bildrate, Auflösung, Vibration, Test-Panel), `Save/` (Spielstand), `Ship/` (das Schiff, seine
+  Eingabe, seine Neigung, sein Wrack und die Schiffsdaten), `UI/` (die Screens und ihre Bausteine) und `World/`
+  (Strecke, Floating Origin, Drehen, Münze, Raumhafen, Hangar, Kamera, Himmel). Ein neues Skript kommt in den Ordner
+  seines Bereichs, die Assembly `SpaceEscaper.asmdef` im Root gilt für alle Ordner darunter. Verschieben nur über Unity,
+  siehe „Benennung von Dateien und Objekten“. Ordner, die zwischen `AssetDatabase.StartAssetEditing` und
   `StopAssetEditing` entstehen, kennt Unity erst danach, ein `MoveAsset` hinein scheitert vorher. Also erst die Ordner
   anlegen, dann gebündelt verschieben.
 - **UI-Bilder liegen nach Herkunft** (seit v1.4.12): `UI/Images/2020/` hat die 38 Bilder von v1.0 bis v1.2, glänzend
@@ -63,11 +64,12 @@ Unity-Templates vorsehen. Im Root von `Assets/` liegen nur Ordner.
   v1.5.2, seit v1.5.3 dazu `PlaneLandingIcon` aus Lucide und `CupIcon`, die Tasse von Feather ohne Dampf, alle nach
   ihrer Form benannt) und der Ring um ihren Anteil (`ProgressRing`), für die Collectibles das Schloss ihrer Plätze
   (`LockIcon`) und die Symbole zweier Abschnitte (`LeafIcon`, `StarCardIcon`). Buch, Blatt und Karte teilen sich
-  Collectibles und Achievements, Paket und Medaille die Achievements mit dem Hauptmenü. Seit v1.5.4 hat jede Leuchtfarbe
-  und jedes Sternenlicht eines Farbschemas eine eigene Leuchte, nach ihrer Farbe benannt (`PlateGlowOrange`,
+  Collectibles und Achievements, Paket und Medaille die Achievements mit dem Hauptmenü. Seit v1.8.0 hat jedes Fundstück
+  ein Bild für seine Kachel, benannt nach ihm (`Logbook1Tile`, `CardNakyuTile`, `YucaoTile` …). Seit v1.5.4 hat jede
+  Leuchtfarbe und jedes Sternenlicht eines Farbschemas eine eigene Leuchte, nach ihrer Farbe benannt (`PlateGlowOrange`,
   `PlateGlowCyan` … und `PlateGlowGold`, `PlateGlowYellow`, `PlateGlowCream`, siehe „Farbschemata“ in `colorways.md`).
   Die Münze zeigt seit v1.7.0 die neue aus dem Spiel, von vorn gerendert, bis dahin war es die aus `2020/`, auf die
-  Mutter zugeschnitten (siehe „Nicht größer importieren als gezeigt“ in `textures.md`). Das Spiel nutzt 60 aus `2026/`.
+  Mutter zugeschnitten (siehe „Nicht größer importieren als gezeigt“ in `textures.md`). Das Spiel nutzt 71 aus `2026/`.
   Der Classic Mode zeigt 27 der 38 aus `2020/`, an den Skin-Buttons sind es schlichte Farbfelder (`Skin1Button`,
   `FreeterSkin1` …), und drei aus `2026/`, die aus alten Bildern entstanden sind (`ClassicSettingsHeader`,
   `ClassicPriceButton`, `ClassicModeButton`), dazu im Hauptmenü den Schriftzug aus `2021/`. In den übrigen elf stecken

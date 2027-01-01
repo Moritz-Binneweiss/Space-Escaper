@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 645af25ac57af3c48983c255bca2c03b, type: 3}
+  m_Name: CardBatuShan
+  m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.CollectibleData
+  m_id: CardBatuShan
+  m_title: BATU-SHAN
+  m_kind: 1
+  m_icon: {fileID: 21300000, guid: ef6bb3654e6e4f9418823005e1e78672, type: 3}
+  m_model: {fileID: 1940658775519489035, guid: 62d92732c32f7c849a9e0e48dae869ce, type: 3}
+  m_picture: {fileID: 21300000, guid: 541038f87964b6a4da70d68a475c4417, type: 3}
+  m_entries:
+  - m_headingKey: 
+    m_textKey: collectibles.batuShan
+  - m_headingKey: collectibles.assessment
+    m_textKey: collectibles.batuShan.assessment

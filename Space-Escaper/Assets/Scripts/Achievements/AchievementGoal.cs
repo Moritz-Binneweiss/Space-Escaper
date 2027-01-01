@@ -36,15 +36,23 @@ namespace SpaceEscaper
         ShipsOwned,
 
         /// <summary>
-        /// Logbooks found. Like the cards, the plants and all collectibles, nothing counts them before the
-        /// collectibles come with v1.8.0.
+        /// Logbooks found, out of all logbooks of the game.
         /// </summary>
         Logbooks,
 
-        StarSystemCards,
+        /// <summary>
+        /// Planetary data cards found, out of all of them.
+        /// </summary>
+        PlanetaryDataCards,
 
+        /// <summary>
+        /// Plants found, out of all of them.
+        /// </summary>
         Plants,
 
+        /// <summary>
+        /// Collectibles of every kind found, out of all collectibles of the game.
+        /// </summary>
         Collectibles,
 
         /// <summary>

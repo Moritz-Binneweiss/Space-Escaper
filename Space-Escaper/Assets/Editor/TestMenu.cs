@@ -6,8 +6,9 @@ using UnityEngine;
 namespace SpaceEscaper.Editor
 {
     /// <summary>
-    /// The "Space Escaper" menu for testing: a new install, coins, all ships and a ship
-    /// that does not crash. The save entries work in and outside Play Mode.
+    /// The "Space Escaper" menu for testing: a new install, coins, all ships, a ship that
+    /// does not crash and a collectible right ahead of it. The save entries work in and
+    /// outside Play Mode.
     /// </summary>
     [InitializeOnLoad]
     public static class TestMenu
@@ -18,10 +19,12 @@ namespace SpaceEscaper.Editor
         private const string k_UnlockShipsItem = k_Menu + "Unlock All Ships";
         private const string k_InvincibleItem = k_Menu + "Invincible";
         private const string k_InvincibleKey = "SpaceEscaper.Invincible";
+        private const string k_SpawnCollectibleItem = k_Menu + "Spawn Collectible";
         private const int k_CoinsToAdd = 1000;
 
         // More than 10 above the save entries, so a separator sits between them.
         private const int k_InvincibleItemPriority = 20;
+        private const int k_SpawnCollectibleItemPriority = 21;
 
         // The menu switch holds for every Play Mode of this editor session. In Play Mode,
         // the test panel in the Rendering Debugger can change it for the running one.
@@ -95,6 +98,24 @@ namespace SpaceEscaper.Editor
         {
             Menu.SetChecked(k_InvincibleItem, IsInvincible);
             return true;
+        }
+
+        // A click up here takes the focus from the game, which pauses a run until Continue.
+        [MenuItem(k_SpawnCollectibleItem, false, k_SpawnCollectibleItemPriority)]
+        private static void SpawnCollectible()
+        {
+            CollectibleSpawner spawner = UnityEngine.Object.FindAnyObjectByType<CollectibleSpawner>();
+            CollectibleData collectible = spawner.SpawnAhead();
+            Debug.Log(collectible != null
+                ? $"Put {collectible.name} on the track ahead."
+                : "The track ahead has no place for a collectible right now.");
+        }
+
+        // Only Play Mode has a track, and the Classic Mode has no collectibles.
+        [MenuItem(k_SpawnCollectibleItem, true)]
+        private static bool ValidateSpawnCollectible()
+        {
+            return EditorApplication.isPlaying && !ClassicMode.IsOn;
         }
 
         // Outside Play Mode the save comes from disk, inside it is the one the game plays

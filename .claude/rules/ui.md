@@ -8,19 +8,21 @@ paths:
 
 Seit v1.4.10 ist jeder Screen ein eigener Canvas unter `UI`: `MainMenu`, `GameMenu` (die Anzeige im Run), `PauseMenu`,
 `Settings`, `Colorways` (die Farbschemata, seit v1.5.4), `Credits`, `Achievements` und `Collectibles` (alle drei seit
-v1.5.2), `Shop` und `DeathMenu`. Der Root-Canvas `UI` trägt den `CanvasScaler` (Referenz 450 × 800, „Expand“, siehe
-„Layout für alle Seitenverhältnisse“ in `ui-layout.md`) und den `ScreenManager`. Bis v1.4.9 lagen alle Screens auf einem
-Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
+v1.5.2), `CollectiblePage` (die Seite eines Fundstücks, seit v1.8.0), `Shop` und `DeathMenu`. Der Root-Canvas `UI` trägt
+den `CanvasScaler` (Referenz 450 × 800, „Expand“, siehe „Layout für alle Seitenverhältnisse“ in `ui-layout.md`) und den
+`ScreenManager`. Bis v1.4.9 lagen alle Screens auf einem Canvas, und sechs Animatoren schoben die gerade nicht
+gebrauchten aus dem Bild.
 
 - **Ein Screen ist an, während eines Übergangs zwei.** `ScreenManager.Show(GameState)` zeigt den Screen des
   Spielzustands (siehe `game-state.md`), `ShowSettings()` die Settings, `ShowColorways()` die Farbschemata,
-  `ShowCredits()` die Credits, `ShowAchievements()` die Achievements und `ShowCollectibles()` die Collectibles. Alle
-  schalten ihn per `SetActive` ein und alle anderen aus, den bisherigen seit v1.5.5 erst am Ende des Übergangs (siehe
-  „Übergänge“). Bis v1.5.4 wechselten sie ohne Übergang. Beim Start zeigt er das Hauptmenü, egal welcher Screen beim
-  Bearbeiten an blieb. Gespeichert ist die Szene mit nur dem Hauptmenü an, so sieht sie im Editor aus wie beim Start.
-  Zum Bearbeiten einen Screen einschalten, vor dem Speichern wieder nur das Hauptmenü. Das prüft seit v1.5.0
-  `SceneTests`: Ein anderer Screen wachte sonst mit der Szene auf, vielleicht bevor bereit ist, was er zeigt, etwa der
-  `ShopScreen` vor dem `PlayerShip`, und erst danach schaltete der `ScreenManager` ihn aus.
+  `ShowCredits()` die Credits, `ShowAchievements()` die Achievements, `ShowCollectibles()` die Collectibles und
+  `ShowCollectiblePage()` die Seite von einem. Alle schalten ihn per `SetActive` ein und alle anderen aus, den
+  bisherigen seit v1.5.5 erst am Ende des Übergangs (siehe „Übergänge“). Bis v1.5.4 wechselten sie ohne Übergang. Beim
+  Start zeigt er das Hauptmenü, egal welcher Screen beim Bearbeiten an blieb. Gespeichert ist die Szene mit nur dem
+  Hauptmenü an, so sieht sie im Editor aus wie beim Start. Zum Bearbeiten einen Screen einschalten, vor dem Speichern
+  wieder nur das Hauptmenü. Das prüft seit v1.5.0 `SceneTests`: Ein anderer Screen wachte sonst mit der Szene auf,
+  vielleicht bevor bereit ist, was er zeigt, etwa der `ShopScreen` vor dem `PlayerShip`, und erst danach schaltete der
+  `ScreenManager` ihn aus.
 - **Jeder Screen hat eine Komponente mit seinem Namen und `Screen` dahinter** (seit v1.5.0), etwa `MainMenuScreen` am
   `UI/MainMenu`. Sie verbindet die Buttons ihres Screens in `OnEnable` und löst sie in `OnDisable`, eine Zeile pro
   Button (`m_startButton.onClick.AddListener(m_gameManager.Play)`). Was ein Button tut, steht also in der Komponente
@@ -29,13 +31,14 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
   `ShipButton` mit ihrem Schiff (siehe `shop.md`). Ein neuer Button bekommt ein Feld in der Komponente seines Screens
   und je eine Zeile in `OnEnable` und `OnDisable`.
 - **Die Komponente zeigt auch, was auf ihrem Screen steht** (seit v1.5.0, bis dahin setzte der `GameManager` alle
-  Texte): Hauptmenü (Münzen, Highscore, seit v1.5.3 die Zahl an der Medaille), Pause (Zeit, Score, Münzen, Highscore und
-  Strecke des Runs, seit v1.5.1) und Todesbildschirm (Zeit, Score, „NEW HIGHSCORE“, Münzen, Strecke, Revive-Button nur,
-  solange der Run ihn noch hat, seit v1.5.3 die Karte mit dem, was der Run freigeschaltet hat) setzen ihre Texte beim
-  Einschalten, aus dem Spielstand, dem `RunScore` und dem `AchievementTracker`, das Hauptmenü auch bei
-  `AchievementTracker.Unlocked`. Die Spiel-UI folgt dem `RunScore` in `LateUpdate`, also mit dem Score dieses Frames,
-  und setzt einen Text nur, wenn sich seine Zahl ändert. Steigen die Münzen, poppt das Icon. Seit v1.5.3 hört auch sie
-  auf `AchievementTracker.Unlocked`, für das Popup im Run. Der `ShopScreen` führt den Shop selbst (siehe `shop.md`).
+  Texte): Hauptmenü (Münzen, Highscore, seit v1.5.3 die Zahl an der Medaille, seit v1.8.0 die am Paket), Pause (Zeit,
+  Score, Münzen, Highscore und Strecke des Runs, seit v1.5.1) und Todesbildschirm (Zeit, Score, „NEW HIGHSCORE“, Münzen,
+  Strecke, Revive-Button nur, solange der Run ihn noch hat, seit v1.5.3 die Karte mit dem, was der Run freigeschaltet
+  hat) setzen ihre Texte beim Einschalten, aus dem Spielstand, dem `RunScore` und dem `AchievementTracker`, das
+  Hauptmenü auch bei `AchievementTracker.Unlocked`. Die Spiel-UI folgt dem `RunScore` in `LateUpdate`, also mit dem
+  Score dieses Frames, und setzt einen Text nur, wenn sich seine Zahl ändert. Steigen die Münzen, poppt das Icon. Seit
+  v1.5.3 hört auch sie auf `AchievementTracker.Unlocked`, für das Popup im Run. Der `ShopScreen` führt den Shop selbst
+  (siehe `shop.md`).
 - **Ein neuer Screen:** Objekt unter `UI` vor der Blende, auf den ganzen Canvas gestreckt (Anker 0 bis 1, Abstände 0),
   mit `Canvas`, `GraphicRaycaster`, Canvas Group und seiner eigenen `…Screen`-Komponente für die Buttons, als letztes
   Kind eine `SafeArea` (ebenso gestreckt, mit der gleichnamigen Komponente) für alles Bedienbare. Im `ScreenManager`
@@ -47,13 +50,13 @@ Canvas, und sechs Animatoren schoben die gerade nicht gebrauchten aus dem Bild.
   wenn sich Score oder Münzen ändern (gemessen in 2 von 30 Frames, vor Schritt 3b) und seit v1.5.1, wenn eine
   Einblendung kommt oder geht, in Pause, Tod und Hangar gar nicht, in den Settings beim Ziehen eines Reglers, in den
   Credits in jedem Frame, solange sie rollen, in den Achievements nur beim Ziehen der Liste und beim Abholen, in den
-  Farbschemata beim Wählen, in den Collectibles nie. Im Hauptmenü baut er in jedem Frame neu, für das Pulsieren um
-  LAUNCH (gemessen in v1.5.5: ohne `PulseEffect` in keinem Frame, mit in jedem, je 0,006 ms). Seit v1.5.5 bauen auch die
-  Bewegungen neu, solange sie laufen: die beiden Screens eines Übergangs, die Blende, eine fallende oder steigende
-  Einblendung, ein gleitender Schalter und die Spielanzeige, solange der Wisch-Hinweis pendelt (höchstens 6 s im ersten
-  Run nach dem Start der App), je rund 0,006 ms. Bis v1.4.9 baute der ganze UI-Canvas in jedem Frame neu, außer in der
-  Pause. Die Screen-Canvases erben Render Mode und Skalierung vom Root. Ihr eigener Render Mode steht trotzdem auf
-  Overlay, falls ein Screen je aus `UI` herauswandert.
+  Farbschemata beim Wählen, in den Collectibles nie, auf der Seite von einem nur beim Scrollen. Im Hauptmenü baut er in
+  jedem Frame neu, für das Pulsieren um LAUNCH (gemessen in v1.5.5: ohne `PulseEffect` in keinem Frame, mit in jedem, je
+  0,006 ms). Seit v1.5.5 bauen auch die Bewegungen neu, solange sie laufen: die beiden Screens eines Übergangs, die
+  Blende, eine fallende oder steigende Einblendung, ein gleitender Schalter und die Spielanzeige, solange der
+  Wisch-Hinweis pendelt (höchstens 6 s im ersten Run nach dem Start der App), je rund 0,006 ms. Bis v1.4.9 baute der
+  ganze UI-Canvas in jedem Frame neu, außer in der Pause. Die Screen-Canvases erben Render Mode und Skalierung vom Root.
+  Ihr eigener Render Mode steht trotzdem auf Overlay, falls ein Screen je aus `UI` herauswandert.
 - **Jeder Screen braucht seinen eigenen `GraphicRaycaster`.** Ein Raycaster trifft nur die Grafiken seines Canvas, ohne
   ihn reagiert kein Button des Screens. Der Root hat seit v1.4.10 keinen mehr, direkt unter ihm liegt nichts Klickbares.
 - **Die Reihenfolge im UI ist die Zeichenreihenfolge:** Spätere Geschwister liegen oben. Zwischen den Screens zählt sie
@@ -113,13 +116,14 @@ Zeiten wie die Plattform im Hangar von Version 6 der Mockups):
 - **Die Blende** (`UI/Curtain`) deckt den Screen im Grund des Farbschemas: ein Canvas mit Raycaster, Canvas Group und
   einem deckenden `Plate` (Faktor 640) mit `ColorwayTint` in der Rolle Grund, gespeichert aus. `Curtain.ChangeBehind`
   schließt sie in 0,2 s (ease-in), macht den Wechsel und öffnet sie in 0,3 s (ease-out). Sie verdeckt den Schnitt der
-  Kamera zum Hangar und das Laden der Szene, jede Szene beginnt hinter ihr, auch beim Start der App. Was hinter der
-  geschlossenen Blende wechselt, wechselt ohne Übergang. Solange sie zugeht, fängt sie die Tipps ab, so kommt ein
-  Wechsel nur einmal. Dafür sortiert ihr Canvas über den Screens (Override Sorting, Order 1): Treffer verschiedener
-  Raycaster sortiert Unity zuerst nach der Sortierung ihres Canvas, bei gleicher danach, wann der Raycaster angemeldet
-  wurde. Die Screens haben keinen gemeinsamen Raycaster, und die Blende geht nach dem Screen an, den sie verdeckt, ohne
-  eigene Sortierung lag sie in der Liste also hinter ihm (gefunden vom Test der Übergänge). Wie jeder Screen nimmt sie
-  Tipps erst an, wenn sie einmal gezeichnet ist, einen Frame nach dem Einschalten.
+  Kamera zum Hangar und zur Seite eines Fundstücks (seit v1.8.0) und das Laden der Szene, jede Szene beginnt hinter ihr,
+  auch beim Start der App. Was hinter der geschlossenen Blende wechselt, wechselt ohne Übergang. Solange sie zugeht,
+  fängt sie die Tipps ab, so kommt ein Wechsel nur einmal. Dafür sortiert ihr Canvas über den Screens (Override Sorting,
+  Order 1): Treffer verschiedener Raycaster sortiert Unity zuerst nach der Sortierung ihres Canvas, bei gleicher danach,
+  wann der Raycaster angemeldet wurde. Die Screens haben keinen gemeinsamen Raycaster, und die Blende geht nach dem
+  Screen an, den sie verdeckt, ohne eigene Sortierung lag sie in der Liste also hinter ihm (gefunden vom Test der
+  Übergänge). Wie jeder Screen nimmt sie Tipps erst an, wenn sie einmal gezeichnet ist, einen Frame nach dem
+  Einschalten.
 - **In unskalierter Zeit,** denn die Pause fährt bei stehender Zeit herein, und die Settings öffnen auch aus ihr. Ein
   Frame zählt dabei höchstens 1/30 s (`ScreenTime.Step`), so überspringt kein Ruckler einen Übergang, auch nicht die
   Ladeframes nach dem Neuladen (siehe „Play again“ in `game-state.md`). Continue setzt den Run sofort fort, die Pause
@@ -165,15 +169,16 @@ Zeiten wie die Plattform im Hangar von Version 6 der Mockups):
   (`m_highscoreBarStep` im Inspector), hat der Run ihn geschlagen, einmal „NEW HIGHSCORE!“, seit v1.7.0 mit einem leisen
   Sound. Im ersten Run nach dem Start der App steht „SWIPE TO CHANGE LANES“ über dem Schiff, bis zum ersten Wischer oder
   6 s lang, seit v1.7.0 höchstens bis zum Crash, sonst läge es über der Explosion. Seit v1.5.3 kommt unter der Leiste
-  2,5 s lang, was der Run an Achievements freischaltet (siehe „Achievements“ in `achievements.md`). Die Zeiten laufen
-  über `Time.time`, sie stehen in der Pause also still. Gespeichert sind alle vier ausgeschaltet, `LayoutTests` prüft
-  sie trotzdem, er schaltet in seiner Kopie alles ein. Seit v1.5.5 bewegen sie sich wie in Version 6 der Mockups (siehe
-  „Bewegungen“): Leiste, „NEW HIGHSCORE!“, Popup und Wisch-Hinweis fallen in 0,5 s 14 Einheiten von oben herein und
-  werden dabei sichtbar (`DropEffect` mit Canvas Group, `drop` im Mockup). Nach ihrer Zeit steigen sie in 0,3 s wieder
-  hinauf und blenden aus (ease-in, nach dem Durchsehen von Moritz, das Mockup zeigt das Gehen nicht). Eine Leiste, die
-  noch zu sehen ist, bleibt stehen und bleibt nur länger, eine, die gerade geht, kommt zurück. Das nächste Popup der
-  Achievements kommt, wenn das vorige draußen ist, und schlägt der Run den Highscore, steigt die Leiste hinaus, während
-  „NEW HIGHSCORE!“ hereinfällt. Die Pfeile des Wisch-Hinweises pendeln in 1,2 s 5 Einheiten zu jeder Seite
-  (`SwayEffect`, `sway` im Mockup). Ihr Bild liegt dafür in einem Kind `Image` unter `SwipeHint/Content/Icon`, denn
-  `Icon` steht in einer Layout-Gruppe, die seine Position beim nächsten Layout wieder setzen würde. Beides läuft in der
-  Zeit des Spiels und steht in der Pause.
+  2,5 s lang, was der Run an Achievements freischaltet (siehe „Achievements“ in `achievements.md`), seit v1.8.0 an
+  derselben Stelle auch ein Fund (`collectibles.md`). Die Zeiten laufen über `Time.time`, sie stehen in der Pause also
+  still. Gespeichert sind alle fünf ausgeschaltet, `LayoutTests` prüft sie trotzdem, er schaltet in seiner Kopie alles
+  ein. Seit v1.5.5 bewegen sie sich wie in Version 6 der Mockups (siehe „Bewegungen“): Leiste, „NEW HIGHSCORE!“, die
+  Popups und der Wisch-Hinweis fallen in 0,5 s 14 Einheiten von oben herein und werden dabei sichtbar (`DropEffect` mit
+  Canvas Group, `drop` im Mockup). Nach ihrer Zeit steigen sie in 0,3 s wieder hinauf und blenden aus (ease-in, nach dem
+  Durchsehen von Moritz, das Mockup zeigt das Gehen nicht). Eine Leiste, die noch zu sehen ist, bleibt stehen und bleibt
+  nur länger, eine, die gerade geht, kommt zurück. Das nächste Popup eines Fundes oder Achievements kommt, wenn das
+  vorige draußen ist, der Fund zuerst, und schlägt der Run den Highscore, steigt die Leiste hinaus, während „NEW
+  HIGHSCORE!“ hereinfällt. Die Pfeile des Wisch-Hinweises pendeln in 1,2 s 5 Einheiten zu jeder Seite (`SwayEffect`,
+  `sway` im Mockup). Ihr Bild liegt dafür in einem Kind `Image` unter `SwipeHint/Content/Icon`, denn `Icon` steht in
+  einer Layout-Gruppe, die seine Position beim nächsten Layout wieder setzen würde. Beides läuft in der Zeit des Spiels
+  und steht in der Pause.

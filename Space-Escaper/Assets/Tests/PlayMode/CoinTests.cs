@@ -57,6 +57,7 @@ namespace SpaceEscaper.Tests
             Assert.That(SaveSystem.Data.IsVibrationOn, Is.False, "The switch does not turn it off");
             AssertSaveIsWritten("The switch was not saved");
             Vibration.VibrateForCoin();
+            Vibration.VibrateForCollectible();
             Vibration.VibrateForCrash();
             Assert.That(Vibrations, Is.Empty, "It vibrates though it is switched off");
             yield return Tap(settings.VibrationToggle);

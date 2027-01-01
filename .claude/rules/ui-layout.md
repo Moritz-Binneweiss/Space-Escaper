@@ -86,13 +86,12 @@ seitdem als Rolle an jedem Element (siehe „Farbschemata“ in `colorways.md`).
   durchsichtigen Platte wie der Leiste zum Highscore schiene ein gefülltes Leuchten durch. Beide halten einen Schein von
   30 Einheiten um eine Platte mit Radius 20 bei Faktor 2: Faktor 40 / Radius passt ihn an eine Platte an, er reicht dann
   1,5 Radien hinaus. Seit v1.5.4 hat jedes Farbschema eigene Leuchten (siehe „Farbschemata“ in `colorways.md`).
-- **Was erst später kommt, ist ausgegraut** (seit Schritt 3b): der Datenschutz in den Settings (bis v1.6.0 auch Sprache
-  und Vibration), der Inhalt der Collectibles und seit v1.5.3 die vier Achievements der Collectibles und SPACE ACHIEVER
-  (siehe oben), bis zu ihren Screens in v1.5.2 auch Credits, Achievements und Collectibles. Ausgegraut heißt feste
-  Farben, wie CSS `opacity: 0.4` auf dem Untergrund aussähe, keine Canvas Group: Mit halber Deckkraft scheinen
-  übereinanderliegende Teile durcheinander durch, etwa der Schatten durch die Platte. Daneben steht ein graues „SOON“,
-  nicht ausgegraut, über einem Button mit einem Ring in der Farbe des Grunds wie die Zahlen der Mockups. Die Buttons
-  sind nicht `interactable`, ohne Übergang.
+- **Was erst später kommt, ist ausgegraut** (seit Schritt 3b): seit v1.8.0 nur noch der Datenschutz in den Settings.
+  Bis dahin waren es auch der Inhalt der Collectibles, ihre vier Achievements und SPACE ACHIEVER, bis v1.6.0 Sprache und
+  Vibration, bis v1.5.2 Credits, Achievements und Collectibles. Ausgegraut heißt feste Farben, wie CSS `opacity: 0.4`
+  auf dem Untergrund aussähe, keine Canvas Group: Mit halber Deckkraft scheinen übereinanderliegende Teile durcheinander
+  durch, etwa der Schatten durch die Platte. Daneben steht ein graues „SOON“, nicht ausgegraut, über einem Button mit
+  einem Ring in der Farbe des Grunds wie die Zahlen der Mockups. Die Buttons sind nicht `interactable`, ohne Übergang.
 - **Maße aus den Mockups:** Die Mockups setzen Texte meist mit normaler Zeilenhöhe, Audiowide mit 1,275 Schriftgrößen,
   Exo 2 mit 1,2. Ein Text von Exo 2 hat seine Grundlinie deshalb 0,1 Schriftgrößen tiefer als in einem Kasten mit
   Zeilenhöhe 1. Das Bauen der Screens rechnet mit Kästen der Zeilenhöhe 1, Exo 2 rückt dort um 0,1 Schriftgrößen nach
@@ -130,8 +129,10 @@ zeigt.
 
 - **Ein neues Bild** kommt einzeln in den Atlas (im Inspector unter „Objects for Packing“), ein nicht mehr genutztes
   heraus. Keine Ordner: In `2020/` liegen auch Bilder, die nichts nutzt. Die des Classic Mode haben ihren eigenen,
-  `UI/ClassicUIAtlas`, denn ein Atlas ist ganz im Speicher, sobald man eins seiner Bilder sieht. Was fehlt oder zu viel
-  ist, meldet `SpriteAtlasTests`.
+  `UI/ClassicUIAtlas`, denn ein Atlas ist ganz im Speicher, sobald man eins seiner Bilder sieht. Die Kacheln der
+  Fundstücke liegen seit v1.8.0 in `UI/CollectiblesAtlas` (1 MiB, `collectibles.md`): Der `UIAtlas` ist zu 83 % voll,
+  ein größeres neues Bild sprengt ihn und verdoppelt seinen Speicher. Was fehlt oder zu viel ist, meldet
+  `SpriteAtlasTests`.
 - **Einstellungen:** nicht drehen und nicht eng packen, denn ein UI-Bild zeigt das Rechteck seines Sprites (ein neuer
   Atlas hat beides an). 4 Pixel Abstand, so teilen sich zwei Sprites nie einen 4×4-Block von ETC2. Alpha Dilation an,
   ohne Mipmaps, Kompressorqualität „Best“. Durchsichtige Ränder schneidet Unity beim Packen ab (648×207 wird 634×193),

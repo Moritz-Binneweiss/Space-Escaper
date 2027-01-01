@@ -15,12 +15,16 @@ namespace SpaceEscaper.Tests
         private const string k_FarModelEnding = "Far";
         private const int k_MinFarModels = 50;
 
+        // Close enough for a collectible on the track from the start, and for the first flight to get there.
+        private const int k_MetersToCollectible = 40;
+
         // The switch in the settings reloads the scene with the look of 2020. Its screens lead through the same game:
         // the hangar without the ships that came later, a run with a pause, a crash and a revive, and in the settings
-        // back to today's look. The ship flies as level as it did, whatever it learned since.
+        // back to today's look. The ship flies as level as it did, whatever it learned since, and finds no collectible.
         [UnityTest]
         public IEnumerator TheClassicModeShowsTheGameOf2020()
         {
+            SaveSystem.Data.MetersToCollectible = k_MetersToCollectible;
             yield return LoadGame();
             yield return Tap(FindScreen<MainMenuScreen>().SettingsButton);
             GameManager gameManager = GameManager.Instance;
@@ -54,6 +58,7 @@ namespace SpaceEscaper.Tests
                 Assert.That(ClassicMode.Look.FindTrackPiece(model.sharedMesh), Is.Null, "A coin looks like today");
             }
 
+            Assert.That(Object.FindObjectsByType<Collectible>(), Is.Empty, "A collectible is on the track");
             AssertOnlyFarTilesAreLight();
 
             yield return Tap(FindScreen<ClassicGameMenuScreen>().PauseButton);
@@ -98,6 +103,8 @@ namespace SpaceEscaper.Tests
             Application.onBeforeRender -= watch;
             Assert.That(largestTurn, Is.LessThan(k_MinShake), "The crash shakes the view");
             Assert.That(Vibrations, Is.Empty, "The phone vibrates");
+            Assert.That(SaveSystem.Data.MetersToCollectible, Is.EqualTo(k_MetersToCollectible),
+                "The flight brings the next collectible closer");
             yield return Tap(FindScreen<ClassicDeathMenuScreen>().ReviveButton);
             Assert.That(gameManager.State, Is.EqualTo(GameState.Run), "The revive does not lead back to the run");
             AssertOnlyFarTilesAreLight();

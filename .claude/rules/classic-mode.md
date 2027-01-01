@@ -20,7 +20,8 @@ Schiff fliegt wie damals.
   sind fünf Screenshots von Moritz von damals und der Trailer, sie liegen in `Recordings/ClassicMode/`. Gemessen, nicht
   geschätzt: Platz und Größe jedes Knopfs, Kamera, Plattform und Schiff im Hangar.
 - **Was es 2020 nicht gab, zeigt er nicht** (Moritz, 29.12.2026: „Genau so“). Das gilt auch für alles, was noch kommt,
-  etwa Collectibles (v1.8.0) und Schild (v1.9.0): Im Modus bleibt es weg und braucht dort keinen alten Look.
+  etwa das Schild (v1.9.0): Im Modus bleibt es weg und braucht dort keinen alten Look. Seit v1.8.0 treibt dort auch kein
+  Collectible auf der Strecke, und die Meter bis zum nächsten stehen still.
 - **Alles Alte steht in einem Asset,** `Data/ClassicMode/Resources/ClassicLook.asset`: Himmel, Licht, Raumhafen, Hangar,
   die Screens, Explosion und Münzstaub, zu jedem Schiff von 2020 Modell, Größe im Hangar und Flamme und zu jedem Modell
   der Strecke sein altes. Was die Szene oder ein `ShipData` verlinkt, läge immer im Speicher. Aus dem `Resources`-Ordner

@@ -2,11 +2,12 @@
 //
 // The mesh brings:
 //   normal  flat on the plates, the broken edges between them lead from one side to the next
-//   uv0     the color, a field of PixPal. All corners of a face have the same one, so the vertex shader reads it, with
-//           its glow and how much it shines: paint not at all, bare metal more, glass most
+//   uv0     the color, a field of PixPal. The vertex shader reads it, with its glow and how much it shines: paint not
+//           at all, bare metal more, glass most. All corners of a face have the same one, but for the fruits of the
+//           Yucao: there every corner has its own, and the colors run into each other
 //   uv1     where on the metal a point is, in units, there the shader looks up its noise
 //   color   how much daylight gets there in r, how much light of the engine in g and 1 on its embers, 1 on the broken
-//           edges in b and a random number per plate in a
+//           edges in b (on the clouds of a planet: 1 where they are only fog) and a random number per plate in a
 // The noise has billows in r, scratches in b and slow clouds in a.
 Shader "ANIMO/Ship"
 {
@@ -38,6 +39,14 @@ Shader "ANIMO/Ship"
 
         [Header(World)]
         _Curvature ("Curvature", Float) = 0.001
+
+        // Always. Equal for the planets of the data cards, seen only in the window of their card (CardWindow.shader).
+        [Enum(UnityEngine.Rendering.CompareFunction)] _WindowTest ("Test against the Window of a Card", Float) = 8
+
+        // Zero and 1 cover what is behind. One Minus Src Alpha and less let it shine through, as in the clouds of these
+        // planets.
+        [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Light from behind", Float) = 0
+        _Opacity ("How much it covers", Range(0, 1)) = 1
     }
 
     SubShader
@@ -53,6 +62,14 @@ Shader "ANIMO/Ship"
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
+            Blend One [_DstBlend]
+
+            Stencil
+            {
+                Ref 64
+                ReadMask 64
+                Comp [_WindowTest]
+            }
 
             HLSLPROGRAM
             #pragma vertex   Vertex
@@ -86,6 +103,7 @@ Shader "ANIMO/Ship"
                 half  _Sharpness;
                 half  _Glow;
                 half  _Embers;
+                half  _Opacity;
             CBUFFER_END
 
             // How far the fire of the engine burns, from 0 to 1. EngineFlame sets it for all ships.
@@ -171,7 +189,10 @@ Shader "ANIMO/Ship"
                 half3 color = albedo * (mainLight.color * sun + fill * light + _EngineColor.rgb * input.light.y)
                             + mainLight.color * glint
                             + (_SkyLight.rgb * mirror + _RimLight.rgb * rim) * light;
-                return half4(color + input.glow, 1.0);
+
+                // Clouds get thinner towards their outline, fog is thin everywhere.
+                half cover = saturate(1.0 - (1.0 - _Opacity) * (1.0 + outline + input.light.z));
+                return half4((color + input.glow) * cover, cover);
             }
             ENDHLSL
         }

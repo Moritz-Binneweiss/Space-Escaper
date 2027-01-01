@@ -185,8 +185,57 @@ namespace SpaceEscaper.Tests
             Assert.That(loaded.Coins, Is.EqualTo(11));
         }
 
-        // The achievements came with new fields and without a new version, so a save from before them loads as it
-        // is, with nothing counted yet.
+        [Test]
+        public void CollectiblesSurviveSaveAndLoad()
+        {
+            SaveData saveData = SaveData.FromJson(null);
+            saveData.FindCollectible("Logbook1");
+            saveData.FindCollectible("Yucao");
+            saveData.ViewCollectible("Yucao");
+            saveData.MetersToCollectible = 900;
+            saveData.FlyTowardsCollectible(250);
+
+            SaveData loaded = SaveData.FromJson(saveData.ToJson());
+
+            Assert.That(loaded.IsCollectibleFound("Logbook1"), Is.True);
+            Assert.That(loaded.IsCollectibleViewed("Logbook1"), Is.False);
+            Assert.That(loaded.IsCollectibleFound("Yucao"), Is.True);
+            Assert.That(loaded.IsCollectibleViewed("Yucao"), Is.True);
+            Assert.That(loaded.IsCollectibleFound("Ampuloris"), Is.False);
+            Assert.That(loaded.MetersToCollectible, Is.EqualTo(650));
+        }
+
+        // New means found and not looked at yet, so one that is not found cannot be.
+        [Test]
+        public void ACollectibleIsNewFromTheFindUntilItsPageOpens()
+        {
+            SaveData saveData = SaveData.FromJson(null);
+            Assert.That(saveData.IsCollectibleNew("Yucao"), Is.False);
+
+            saveData.FindCollectible("Yucao");
+            Assert.That(saveData.IsCollectibleNew("Yucao"), Is.True);
+
+            saveData.ViewCollectible("Yucao");
+            Assert.That(saveData.IsCollectibleNew("Yucao"), Is.False);
+            Assert.That(saveData.IsCollectibleFound("Yucao"), Is.True);
+        }
+
+        // Before the game has drawn how far the first one is, no flight brings it closer. It would be due right away.
+        [Test]
+        public void TheWayToTheNextCollectibleEndsAtZero()
+        {
+            SaveData saveData = SaveData.FromJson(null);
+            saveData.FlyTowardsCollectible(100);
+            Assert.That(saveData.HasMetersToCollectible, Is.False);
+
+            saveData.MetersToCollectible = 60;
+            saveData.FlyTowardsCollectible(100);
+            Assert.That(saveData.HasMetersToCollectible, Is.True);
+            Assert.That(saveData.MetersToCollectible, Is.Zero);
+        }
+
+        // Achievements and collectibles came with new fields and without a new version, so a save from before them
+        // loads as it is, with nothing counted or found yet.
         [Test]
         public void SaveFromBeforeTheAchievementsKeepsWhatItHas()
         {
@@ -202,6 +251,8 @@ namespace SpaceEscaper.Tests
             Assert.That(saveData.Crashes, Is.Zero);
             Assert.That(saveData.CoinsCollected, Is.Zero);
             Assert.That(saveData.IsAchievementUnlocked("Liftoff"), Is.False);
+            Assert.That(saveData.IsCollectibleFound("Logbook1"), Is.False);
+            Assert.That(saveData.HasMetersToCollectible, Is.False);
             Assert.That(saveData.ColorwayId, Is.Empty);
             Assert.That(saveData.LanguageId, Is.Empty);
             Assert.That(saveData.IsVibrationOn, Is.True);

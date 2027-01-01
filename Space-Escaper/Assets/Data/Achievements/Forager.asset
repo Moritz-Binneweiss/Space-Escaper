@@ -17,7 +17,7 @@ MonoBehaviour:
   m_descriptionKey: achievements.forager.description
   m_icon: {fileID: 21300000, guid: a650d42a42ed48b4d8a33acd278d786c, type: 3}
   m_goal: 8
-  m_target: 2
+  m_target: 0
   m_progressKey: achievements.progress
-  m_reward: 200
-  m_isComingSoon: 1
+  m_reward: 300
+  m_isComingSoon: 0

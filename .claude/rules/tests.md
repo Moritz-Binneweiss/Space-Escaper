@@ -7,9 +7,9 @@ paths:
 
 # Tests
 
-Unity Test Framework 1.9.0. Die 348 EditMode-Tests in `Tests/EditMode/` prüfen Regeln, Daten, Szene und Layout ohne Play
-Mode, in wenigen Sekunden. Die 29 PlayMode-Tests in `Tests/PlayMode/` spielen das Spiel über seine Buttons, zusammen
-rund zwei Minuten (Stand v1.7.3).
+Unity Test Framework 1.9.0. Die 402 EditMode-Tests in `Tests/EditMode/` prüfen Regeln, Daten, Szene und Layout ohne Play
+Mode, in wenigen Sekunden. Die 40 PlayMode-Tests in `Tests/PlayMode/` spielen das Spiel über seine Buttons, zusammen gut
+zwei Minuten (Stand v1.8.0, Schritte 1 bis 5).
 
 - **Welche:** Beim Arbeiten und vor einem Commit nur die Tests, die zur Änderung gehören, alle zusammen vor dem Release
   einer Version und wenn eine Änderung überall wirkt, etwa ein Unity-Update (Moritz, 25.12.2026: „Meistens reichen nur
@@ -47,14 +47,16 @@ rund zwei Minuten (Stand v1.7.3).
 | `SaveDataTests`, `RunCoinsTests` | Neuinstallation, ältere und unbekannte Spielstände, Kauf, Highscore, dass jede Einstellung Speichern und Laden übersteht, Münzen nach Crash und Revive |
 | `ShipCatalogTests` | jedes `ShipData` genau einmal im Katalog, eindeutige IDs, Preise, Modell, Flamme mit Schweif, eigener Lack, Beine, die auf derselben Höhe enden, je Familie Schiffe, ein Flügel für das Wrack und ihr Name |
 | `ShipWreckTests` | jedes Teil der Explosion mit Lack bekommt den des Schiffs, genau ein Partikelsystem zeigt seinen Flügel |
-| `ChunkTests` | feste Collider tragen `Obstacle`, Trigger sind Münzen mit Staub, die sich drehen, kein Collider dreht sich, die Kugeln der Asteroiden sind gleich groß, Asteroidenfelder ohne Collider, nirgends Animatoren |
-| `SceneTests` | `Game.unity`: kein fehlendes Skript, jede Referenz unserer Komponenten gesetzt, kein gespeicherter Button-Aufruf, Aufbau der Screens, nur das Hauptmenü an, Blende über allem, von jedem Manager genau einer, Himmel und Fog, je Schiff, Achievement, Farbschema und Sprache genau ein Element, das seine Daten zeigt, eine Rolle für jede Farbe, ein Schlüssel für jeden Text und jedes Zeichen in seiner Schrift |
-| `LayoutTests` | jeden Screen in jeder Sprache auf zehn Displays: alles in der Safe Area, kein Text läuft über, auch nicht mit den längsten Zahlen, Bedienelemente ab 48 dp, die Settings ohne Scrollen, Karte und Popup der Achievements |
+| `ChunkTests` | feste Collider tragen `Obstacle`, Trigger sind Münzen mit Staub, die sich drehen, kein Collider dreht sich, die Kugeln der Asteroiden sind gleich groß, fast jeder Abschnitt hat Platz für ein Collectible, Asteroidenfelder ohne Collider, nirgends Animatoren |
+| `SceneTests` | `Game.unity`: kein fehlendes Skript, jede Referenz unserer Komponenten gesetzt, kein gespeicherter Button-Aufruf, Aufbau der Screens, nur das Hauptmenü an, Blende über allem, von jedem Manager genau einer, Himmel und Fog, je Schiff, Achievement, Fundstück, Farbschema und Sprache genau ein Element, das seine Daten zeigt, eine Rolle für jede Farbe, ein Schlüssel für jeden Text und jedes Zeichen in seiner Schrift |
+| `LayoutTests` | jeden Screen in jeder Sprache auf zehn Displays: alles in der Safe Area, kein Text läuft über, auch nicht mit den längsten Zahlen, Bedienelemente ab 48 dp, die Settings ohne Scrollen, Karte und Popup mit jedem Achievement und jedem Fundstück, die Seite jedes Fundstücks mit Platz für so viele Einträge, wie der längste Text hat, und mindestens 300 Einheiten für es selbst |
 | `SpriteAtlasTests` | jedes UI-Bild in einem Atlas, jeder Atlas im Build, ohne Drehen und enges Packen, kein ungenutztes Bild |
 | `CreditsTests` | oben in der README stehen dieselben Credits wie im Spiel |
 | `AchievementProgressTests`, `AchievementCatalogTests` | die Regeln an eigenen Achievements des Tests, dann die echten Daten |
+| `CollectibleScheduleTests`, `CollectibleCatalogTests` | wie weit es bis zum nächsten ist und welches kommt, an eigenen Collectibles des Tests, dann die echten Daten: jedes einmal im Katalog, eindeutige IDs, 5, 3 und 3 je Art, Name und Symbol, ein eigenes Bild, Texte in den Sprachen, im Logbuch mindestens drei Einträge, jeder unter einer Überschrift, bei Karte und Pflanze Text und Einschätzung, Modelle ohne Collider und Skript, so leicht einzusammeln wie eine Münze |
+| `CollectibleDebrisTests` | an jeder Stelle jedes Abschnitts: Die Trümmer liegen über oder unter jedem Schiff und berühren weder Fels noch Stück noch einander, während sich alles dreht, fast immer sind alle drei da. Jeder Fund sieht anders aus, kein Teil hat einen Collider |
 | `ColorwayColorTests`, `ColorwayCatalogTests` | die Rechnung der Rollen an eigenen Schemata, dann die echten Daten samt Kontrast von mindestens 4,5:1 |
-| `LanguageTextsTests`, `LanguageCatalogTests`, `NumberFormatTests` | Lesen der JSON-Dateien, gleiche Schlüssel, Platzhalter und Großbuchstaben in jeder Sprache, welche Sprache ein Handy zeigt, Trenner und Runden der Zahlen |
+| `LanguageTextsTests`, `LanguageCatalogTests`, `NumberFormatTests` | Lesen der JSON-Dateien, gleiche Schlüssel, Platzhalter und Großbuchstaben in jeder Sprache, in den Texten nur Stile, die das Spiel kennt, welche Sprache ein Handy zeigt, Trenner und Runden der Zahlen |
 | `AudioBankTests` | die `NewBank` hat jeden Sound, der Spurwechsel mehrere, alle sind klein importiert, Musik wird gestreamt |
 | `EffectTests` | kein sichtbares Material braucht die Tiefentextur, Feuer und Staub von 2020 leuchten |
 | `ClassicModeTests` | alles auf der Strecke hat sein Modell von 2020, die für die Ferne sind leicht und gleich groß, kein Bild ist verzerrt |
@@ -84,13 +86,16 @@ rund zwei Minuten (Stand v1.7.3).
 ## PlayMode-Tests
 
 Seit v1.7.3 hat jedes Thema seine Klasse, alle erben von `PlayModeTest`. Dort steht, was alle brauchen: `LoadGame`,
-`StartRun`, `FlyUntilCrash`, `Tap`, `WaitForScreens`, `WaitForReload`. Ein neuer Test kommt in die Klasse seines Themas.
+`StartRun`, `FlyUntilCrash`, `FindAllCollectibles`, `Tap`, `WaitForScreens`, `WaitForReload`. Ein neuer Test kommt in
+die Klasse seines Themas.
 
 | Klasse | spielt |
 |---|---|
 | `RunTests` | einen Run bis zum Crash und nach dem Revive weiter, während die Welt alle 20 statt 4800 Einheiten zurückrückt: nichts springt, der Score bleibt nach dem Crash stehen, alles ist gespeichert. Dazu ein Revive vor dem Todesbildschirm, der Wisch-Hinweis, „Play again“ und „Hangar“ |
 | `ShipTests` | Wrack im Lack des Schiffs, Startsound und Motor, Beine, ein Wischer wirkt im selben Frame, Spurwechsel und ihre Sounds, Neigung, Rolle, das Schiff bleibt auf 9:20 im Bild |
 | `CoinTests` | der Staub aller Münzen kommt aus einem Effekt, Münze und Crash vibrieren, ausgeschaltet nichts |
+| `CollectibleTests` | ein fälliges Stück liegt statt einer Münze auf der Strecke, eingesammelt steht es sofort im Spielstand, klingt, vibriert und zeigt sich im Run und auf dem Todesbildschirm, verpasst oder nach einem Crash kommt es wieder. An seinen Trümmern fliegt das Schiff vorbei, sie bleiben auf der Strecke, und das nächste Stück bringt ein anderes Wrack. Das letzte schaltet seine Achievements frei, danach kommt keins mehr |
+| `CollectiblesScreenTests` | ein neuer Fund führt vom Paket im Hauptmenü über seine Kachel auf seine Seite und zurück, danach ist er nicht mehr neu. Jede Seite zeigt so viele Einträge, wie es gibt, ein Finger dreht das Stück, zwei holen es heran |
 | `AchievementTests` | Belohnungen warten an der Medaille, Popup im Run |
 | `ScreenTests` | Übergänge und Blende, die Pause kommt von unten und lässt sich wegwischen, das Display bleibt in den Credits an |
 | `HangarTests` | die Plattform fährt zur nächsten Familie, zu wenig Münzen |
@@ -132,6 +137,10 @@ Seit v1.7.3 hat jedes Thema seine Klasse, alle erben von `PlayModeTest`. Dort st
   `PlayerMotor` schaltet die Unverwundbarkeit beim Start des Play Mode aus, das Test-Menü bei `EnteredPlayMode` wieder
   ein, und eine Zeile in der Konsole erinnert daran. Die PlayMode-Tests schalten sie für ihren Lauf aus, auch bei
   gesetztem Haken (geprüft in v1.5.0).
+- **Spawn Collectible** (seit v1.8.0) setzt im Play Mode sofort ein Collectible aufs nächste Stück Strecke, mindestens
+  40 Einheiten vor das Schiff, und schreibt in die Konsole, welches. Es kommt eins, das noch fehlt, und erst, wenn alle
+  gefunden sind, irgendeins. Der Klick nach oben pausiert den Run, nach „Continue“ kommt es entgegen. Im Classic Mode
+  ist der Punkt aus.
 - **Im Build** schaltet die Unverwundbarkeit ein Panel „Space Escaper“ im Rendering Debugger
   (`Scripts/Game/TestPanel.cs`), auf dem Handy per Dreifinger-Doppeltipp. Im Editor steht es im Play Mode unter Window >
   Analysis > Rendering Debugger und gilt nur für den laufenden Play Mode.

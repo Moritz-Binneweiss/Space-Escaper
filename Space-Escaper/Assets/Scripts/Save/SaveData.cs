@@ -6,7 +6,8 @@ namespace SpaceEscaper
 {
     /// <summary>
     /// Everything the game keeps between sessions: coins, highscore, ships, audio settings, the achievements, the
-    /// colorway and language of the UI, whether the Classic Mode is on and whether the phone vibrates.
+    /// collectibles, the colorway and language of the UI, whether the Classic Mode is on and whether the phone
+    /// vibrates.
     /// <see cref="SaveSystem"/> stores it as one JSON file.
     /// </summary>
     /// <remarks>
@@ -18,6 +19,9 @@ namespace SpaceEscaper
     {
         // Written into every save, so the game can tell a save of another version.
         private const int k_CurrentVersion = 2;
+
+        // No collectible can be this far away, so it stands for a distance that has not been drawn yet.
+        private const int k_NoMeters = -1;
 
         [SerializeField] private int m_version = k_CurrentVersion;
         [SerializeField] private int m_coins;
@@ -36,6 +40,9 @@ namespace SpaceEscaper
         [SerializeField] private int m_coinsCollected;
         [SerializeField] private List<string> m_unlockedAchievementIds = new List<string>();
         [SerializeField] private List<string> m_claimedAchievementIds = new List<string>();
+        [SerializeField] private List<string> m_foundCollectibleIds = new List<string>();
+        [SerializeField] private List<string> m_viewedCollectibleIds = new List<string>();
+        [SerializeField] private int m_metersToCollectible = k_NoMeters;
         [SerializeField] private string m_colorwayId = "";
         [SerializeField] private string m_languageId = "";
         [SerializeField] private bool m_isVibrationOn = true;
@@ -65,6 +72,21 @@ namespace SpaceEscaper
         /// Coins collected in runs, without the rewards of achievements.
         /// </summary>
         public int CoinsCollected => m_coinsCollected;
+
+        /// <summary>
+        /// Meters left to the next collectible, over as many runs as it takes. At 0 the next place on the track brings
+        /// one.
+        /// </summary>
+        public int MetersToCollectible
+        {
+            get => m_metersToCollectible;
+            set => m_metersToCollectible = value;
+        }
+
+        /// <summary>
+        /// False in a new save, until the game has drawn how far away the first collectible is.
+        /// </summary>
+        public bool HasMetersToCollectible => m_metersToCollectible != k_NoMeters;
 
         /// <summary>
         /// Whether the next scene that loads shows the original of 2020. What the game shows now is
@@ -263,6 +285,51 @@ namespace SpaceEscaper
             m_claimedAchievementIds.Add(achievementId);
             m_coins += reward;
             return true;
+        }
+
+        /// <summary>
+        /// Counts down the meters to the next collectible by those just flown.
+        /// </summary>
+        public void FlyTowardsCollectible(int meters)
+        {
+            if (HasMetersToCollectible)
+            {
+                m_metersToCollectible = Mathf.Max(0, m_metersToCollectible - meters);
+            }
+        }
+
+        public bool IsCollectibleFound(string collectibleId)
+        {
+            return m_foundCollectibleIds.Contains(collectibleId);
+        }
+
+        public void FindCollectible(string collectibleId)
+        {
+            if (!IsCollectibleFound(collectibleId))
+            {
+                m_foundCollectibleIds.Add(collectibleId);
+            }
+        }
+
+        /// <summary>
+        /// Whether the player has looked at a collectible since finding it. Until then it is new.
+        /// </summary>
+        public bool IsCollectibleViewed(string collectibleId)
+        {
+            return m_viewedCollectibleIds.Contains(collectibleId);
+        }
+
+        public bool IsCollectibleNew(string collectibleId)
+        {
+            return IsCollectibleFound(collectibleId) && !IsCollectibleViewed(collectibleId);
+        }
+
+        public void ViewCollectible(string collectibleId)
+        {
+            if (!IsCollectibleViewed(collectibleId))
+            {
+                m_viewedCollectibleIds.Add(collectibleId);
+            }
         }
 
         /// <summary>

@@ -38,15 +38,15 @@ erste davon nach dem Tod an blieb, zählte der Score hinter dem Todesbildschirm 
 - **Jeder Wechsel** zeigt den Screen des Zustands (`ScreenManager.Show(GameState)`, seit v1.5.5 mit Übergang) und setzt
   `Time.timeScale`, 0 nur in der Pause. Nur der Todesbildschirm kommt seit v1.7.0 erst 0,6 s nach dem Crash (siehe
   „Übergänge“ in `ui.md`).
-- **Hinter der Blende** (seit v1.5.5): Die Buttons zum Hangar und zurück und die, die die Szene neu laden (Exit in der
-  Pause, Play again, Hangar und Menü auf dem Todesbildschirm), rufen ihre Methode über
-  `ScreenManager.ChangeBehindCurtain` auf. Die Methode läuft also erst, wenn die Blende zu ist, 0,2 s nach dem Tipp, und
-  wechselt dann sofort wie bisher. Der `GameManager` weiß von der Blende nichts, ein direkter Aufruf (Tests, Test-Menü)
-  wechselt ohne sie. LAUNCH, Pause, Continue und Revive wechseln gleich mit dem Tipp.
+- **Hinter der Blende** (seit v1.5.5): Die Buttons zum Hangar und zurück, seit v1.8.0 auch zur Seite eines Fundstücks
+  und zurück, und die, die die Szene neu laden (Exit in der Pause, Play again, Hangar und Menü auf dem Todesbildschirm),
+  rufen ihre Methode über `ScreenManager.ChangeBehindCurtain` auf. Die Methode läuft also erst, wenn die Blende zu ist,
+  0,2 s nach dem Tipp, und wechselt dann sofort wie bisher. Der `GameManager` weiß von der Blende nichts, ein direkter
+  Aufruf (Tests, Test-Menü) wechselt ohne sie. LAUNCH, Pause, Continue und Revive wechseln gleich mit dem Tipp.
 - **Settings, Farbschemata, Credits, Achievements und Collectibles sind kein Zustand,** sondern Screens über Hauptmenü
   oder Pause, Achievements und Collectibles nur über dem Hauptmenü. Der Zustand bleibt dabei stehen, „Zurück“ in den
   Settings, den Achievements und den Collectibles zeigt wieder seinen Screen, „Zurück“ in den Farbschemata und den
-  Credits die Settings.
+  Credits die Settings, auf der Seite eines Fundstücks (seit v1.8.0) die Collectibles.
 - **Ereignisse,** statisch am `GameManager` wie `FloatingOrigin.WorldShifted`: `RunStarted`, `HangarOpened`,
   `HangarClosed`, `RunPaused`, `RunResumed`, `ShipCrashed` und `ShipRevived`. Sie kommen direkt nach dem Wechsel im
   selben Aufruf. Ein Tipp erreicht die Buttons vor allen `Update()`, beim Revive ist die Strecke also neu, bevor das
@@ -83,7 +83,8 @@ erste davon nach dem Tod an blieb, zählte der Score hinter dem Todesbildschirm 
 - **Münzen** melden sich über das statische Ereignis `Coin.Collected` (seit v1.5.0, bis dahin
   `GameManager.CollectCoin`), `RunScore` zählt sie, seit v1.5.3 auch der `AchievementTracker`, für die Achievements: Er
   schaltet dabei frei, was die Münze erreicht, und speichert dann gleich. Den Multiplikator rechnet `RunScore` aus dem
-  Tempo (`PlayerMotor.SpeedGain`), bis v1.4.13 schickte der `PlayerMotor` ihn bei jeder Tempo-Stufe.
+  Tempo (`PlayerMotor.SpeedGain`), bis v1.4.13 schickte der `PlayerMotor` ihn bei jeder Tempo-Stufe. Ein Fund meldet
+  sich seit v1.8.0 über `CollectibleSpawner.Found`, ein Ereignis der Szene statt der Klasse (`collectibles.md`).
 - **Neues, das auf den Spielverlauf reagiert,** meldet sich an einem Ereignis an (in `OnEnable`, ab in `OnDisable`) oder
   liest `State`, statt einen eigenen Schalter zu führen. Was mit dem Schiff mitläuft und `Time.deltaTime` zählt, liest
   `IsShipFlying`. Ein neuer Übergang ist eine Methode im `GameManager`: Zustand prüfen, `ChangeState`, dann das Ereignis

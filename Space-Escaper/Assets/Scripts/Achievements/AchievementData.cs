@@ -18,7 +18,8 @@ namespace SpaceEscaper
         [SerializeField] private string m_descriptionKey;
         [SerializeField] private Sprite m_icon;
         [SerializeField] private AchievementGoal m_goal;
-        [Tooltip("How many it takes. Owning ships and unlocking other achievements take all there are instead.")]
+        [Tooltip("How many it takes. Owning ships, finding collectibles and unlocking other achievements take all " +
+            "there are instead.")]
         [SerializeField] private int m_target = 1;
         [Tooltip("The key of the numbers of its progress in the files of the languages, {0} how far it has come " +
             "and {1} the target, maybe with a unit like m for meters.")]

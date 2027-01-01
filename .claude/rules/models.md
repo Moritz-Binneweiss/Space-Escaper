@@ -19,6 +19,7 @@ paths:
   dunklen Ton des Lacks. So sind im Spiel die Münze, ihr Staub, die Explosion, alle Asteroiden, der Hangar, der
   Raumhafen, alle vier Schiffe und die Antriebsflammen, jedes mit eigener Regeldatei. Alle außer den Flammen sind dazu
   halb realistisch gezeichnet, auch die Asteroiden (Moritz, 25.12.2026, zum ersten: „finde asteroid001 den neuen gut“).
+  Seit v1.8.0 kommen die elf Collectibles und ihre Trümmer dazu (`collectibles.md`).
 - **Maße für neue Modelle** (aus dem Plan von v1.7.0, 1 m in Blender ist 1 Einheit):
   - **Schiff:** Nase nach +Y, rund 3 breit und 0,7 bis 1 hoch, bis 10.000 Dreiecke. Der Drehpunkt sitzt in der Mitte,
     auch in der Höhe, denn um ihn rollt es: Nase 1,7 bis 2,4 davor, Heck höchstens 2,9 dahinter, Unterseite höchstens
@@ -51,9 +52,10 @@ paths:
   genau).
 - **Die `.blend` der neuen Modelle zeigen den Look des Spiels** (seit v1.7.0, Wunsch Moritz, 25.12.2026): `Coin`,
   `Explosion`, `EngineFlame`, `EngineBar`, `EngineBand`, `Hangar`, `Platform`, `Spaceport`, `Aristocrat`, `Freeter`,
-  `Ftr500`, `Vagor` und die 25 Asteroiden in ihren `2026/`-Ordnern öffnen sich in Material Preview und sehen dort fast
-  aus wie im Spiel. Jedes Material ist der Shader des Spiels als ein Node mit denselben Reglern, Rauschen, Matcap und
-  Palette liegen in der Datei.
+  `Ftr500`, `Vagor`, die 25 Asteroiden und seit v1.8.0 `Planets`, `Cards`, `Logbooks`, `Ampuloris`,
+  `KoryluTracculentis`, `Yucao` und `Debris` in ihren `2026/`-Ordnern öffnen sich in Material Preview und sehen dort
+  fast aus wie im Spiel. Jedes Material ist der Shader des Spiels als ein Node mit denselben Reglern, Rauschen, Matcap
+  und Palette liegen in der Datei.
   - Regler in Blender ändern nur das Bild dort. Ins Spiel kommen Werte über das Material in Unity.
   - `GlowPreview` (Münze, Flamme) ist der Schein für die Ansicht, nicht auswählbar und nie im Export.
   - **Nach einem Neubau per Skript** und nach jeder Änderung an Shader, Material oder Licht `bash

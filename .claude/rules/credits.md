@@ -1,12 +1,9 @@
 ---
 paths:
   - "Space-Escaper/Assets/Scripts/UI/Credits*.cs"
-  - "Space-Escaper/Assets/Scripts/UI/CollectiblesScreen.cs"
 ---
 
-# Credits und Collectibles
-
-## Credits
+# Credits
 
 **Credits** (seit v1.5.2, Vorlage Version 6 der Mockups): geöffnet über die Zeile „Credits“ unter INFO in den Settings,
 die ganze Zeile ist der Button, ihr Label dunkelt beim Tippen ab wie der Schalter der Zeilen darüber. „Zurück“ zeigt die
@@ -34,16 +31,3 @@ beginnt unter dem Ausschnitt und dort wieder, sobald alles oben hinaus ist, auf 
   Verlassen zurück auf den Wert davor. Auf dem Handy ist das noch nicht geprüft.
 - **Gemessen** im Editor: Draw Calls nur des UI 4 bis 5, je nach Stelle der Rolle. Der Canvas baut beim Rollen in jedem
   Frame neu, im Mittel 0,006 ms.
-
-## Collectibles
-
-**Collectibles** (seit v1.5.2, Layout aus Version 6 der Mockups): geöffnet über das Paket neben LAUNCH im Hauptmenü,
-„Zurück“ zeigt den Screen des Zustands, also das Hauptmenü. Die Collectibles selbst kommen erst mit v1.8.0 (Moritz,
-19.11.2026: „keine actuals ... sonder nur so platzhalter aalso ausgegrautet boxen mit soon“), der Screen zeigt deshalb
-nur ihre Plätze. Der Kopf ist der der Achievements, sein Ring leer, „0%“ ausgegraut. Darunter je Abschnitt (LOGBOOKS,
-STAR-SYSTEM CARDS, PLANTS) Symbol, Name und „0 / 5“, „0 / 3“ oder „0 / 2“, ausgegraut wie alles, was später kommt. Die
-Karten sind drei statt zwei wie im Mockup und stehen über den Plants statt darunter (Moritz, 19.11.2026). Je Abschnitt
-folgt eine Reihe Kacheln, eine pro Collectible: wie die eines noch nicht gefundenen im Mockup, mit Schloss, aber ohne
-„Not found“ darunter, und mit „SOON“ an der Ecke, wo das Mockup „NEW“ zeigt. Außer Zurück nimmt nichts Tipps an. Die
-Abschnitte passen auf jedes Display, eine Liste zum Scrollen braucht es nicht. Gemessen im Editor: Draw Calls nur des UI
-3, der Canvas baut nie neu.

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 645af25ac57af3c48983c255bca2c03b, type: 3}
+  m_Name: Logbook3
+  m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.CollectibleData
+  m_id: Logbook3
+  m_title: ONIPONIA EDERTA
+  m_kind: 0
+  m_icon: {fileID: 21300000, guid: 7954ae0a710467d41a2a40be05dd9d6e, type: 3}
+  m_model: {fileID: 599654935744486798, guid: 38032cbd5eafc6146afe549452bc27d3, type: 3}
+  m_picture: {fileID: 21300000, guid: 566e22cdae3d4cf458d9d3439c62718c, type: 3}
+  m_entries:
+  - m_headingKey: collectibles.oniponiaEderta.heading
+    m_textKey: collectibles.oniponiaEderta
+  - m_headingKey: collectibles.oniponiaEderta.entry1.heading
+    m_textKey: collectibles.oniponiaEderta.entry1
+  - m_headingKey: collectibles.oniponiaEderta.entry2.heading
+    m_textKey: collectibles.oniponiaEderta.entry2
+  - m_headingKey: collectibles.oniponiaEderta.entry3.heading
+    m_textKey: collectibles.oniponiaEderta.entry3

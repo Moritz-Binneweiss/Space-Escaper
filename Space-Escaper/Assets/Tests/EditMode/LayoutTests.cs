@@ -28,15 +28,23 @@ namespace SpaceEscaper.Tests
         private const string k_UiRootName = "UI";
         private const string k_SettingsName = "Settings";
         private const string k_AchievementCatalogPath = "Assets/Data/Achievements/AchievementCatalog.asset";
+        private const string k_CollectibleCatalogPath = "Assets/Data/Collectibles/CollectibleCatalog.asset";
         private const string k_GroupSeparatorKey = "number.groupSeparator";
         private const string k_DecimalSeparatorKey = "number.decimalSeparator";
         private const string k_ProgressKey = "achievements.progress";
+        private const string k_CollectiblesProgressKey = "collectibles.progress";
         private const string k_RewardsBadgeLabelPath = "RewardsBadge/Label";
+        private const string k_NewCollectiblesBadgeLabelPath = "NewBadge/Label";
+        private const string k_FramePath = "SafeArea/Frame";
+        private const string k_PanelPath = "SafeArea/Panel";
         private const string k_PriceName = "PriceText";
 
         // Android asks for touch targets of at least 48 dp. The narrowest common phones are 360 dp wide.
         private const float k_MinTapSizeDp = 48f;
         private const float k_NarrowPhoneWidthDp = 360f;
+
+        // Two thirds of the width of a phone, so one still reads what stands on a collectible.
+        private const float k_MinRoomForACollectible = 300f;
 
         // Fitting rectangles leaves small differences in the float math, far below a pixel.
         private const float k_Tolerance = 0.5f;
@@ -85,7 +93,8 @@ namespace SpaceEscaper.Tests
         private bool m_isOpenedByTest;
         private Scene m_layoutScene;
         private GameObject m_ui;
-        private int m_achievementCount;
+        private IReadOnlyList<AchievementData> m_achievements;
+        private IReadOnlyList<CollectibleData> m_collectibles;
 
         // Every language of the catalog lays the screens out, so a new one comes with the others.
         private static IEnumerable<string> LanguageIds => AssetDatabase
@@ -106,8 +115,8 @@ namespace SpaceEscaper.Tests
             // file, so the test reads them again.
             LanguageCatalog languages = AssetDatabase.LoadAssetAtPath<LanguageCatalog>(k_LanguageCatalogPath);
             LanguageManager.Reload(languages, languages.Find(m_languageId, SystemLanguage.Unknown));
-            m_achievementCount = AssetDatabase.LoadAssetAtPath<AchievementCatalog>(k_AchievementCatalogPath)
-                .Achievements.Count;
+            m_achievements = AssetDatabase.LoadAssetAtPath<AchievementCatalog>(k_AchievementCatalogPath).Achievements;
+            m_collectibles = AssetDatabase.LoadAssetAtPath<CollectibleCatalog>(k_CollectibleCatalogPath).Collectibles;
 
             m_scene = SceneManager.GetSceneByPath(k_ScenePath);
             m_isOpenedByTest = !m_scene.isLoaded;
@@ -222,103 +231,87 @@ namespace SpaceEscaper.Tests
             }
         }
 
-        // The card on the death screen shows one achievement at a time and counts the others on its label, at
-        // most all of them. The scene keeps only the first. The card is as wide on every display, so one is enough.
+        // The cards of the death screen count the others of the run on their label, at most all of them.
         [Test]
         public void EveryAchievementFitsTheCardOfTheDeathScreen()
         {
-            LayOut(s_Devices[0]);
             DeathMenuScreen deathMenu = m_ui.GetComponentInChildren<DeathMenuScreen>(true);
-            RectTransform card = (RectTransform)deathMenu.UnlockedCard.transform;
-            TMP_Text[] texts = card.GetComponentsInChildren<TMP_Text>(true);
-            string[] savedTexts = System.Array.ConvertAll(texts, text => text.text);
-            LocalizedText label = deathMenu.UnlockedLabelText.GetComponent<LocalizedText>();
-            string labelKey = label.Key;
-            AchievementCatalog catalog = AssetDatabase.LoadAssetAtPath<AchievementCatalog>(k_AchievementCatalogPath);
-            List<string> problems = new List<string>();
-            try
-            {
-                foreach (AchievementData achievement in catalog.Achievements)
-                {
-                    deathMenu.ShowUnlocked(achievement, catalog.Achievements.Count);
-                    LayoutRebuilder.ForceRebuildLayoutImmediate(card);
-                    foreach (TMP_Text text in texts)
-                    {
-                        text.ForceMeshUpdate(true, true);
-                        AddIfTooLarge(problems, text);
-                    }
-                }
-            }
-            finally
-            {
-                // For more than one achievement the label shows a key of its own.
-                label.Show(labelKey);
-                for (int i = 0; i < texts.Length; i++)
-                {
-                    texts[i].text = savedTexts[i];
-                }
-            }
-
-            Assert.That(problems, Is.Empty);
+            AssertEachFits(deathMenu.UnlockedCard, m_achievements,
+                achievement => deathMenu.ShowUnlocked(achievement, m_achievements.Count));
         }
 
-        // The popup in the run shows one achievement at a time, the scene keeps the first. The reward grows to the left
-        // with its number, toward the label. The popup is as wide on every display, so one of them is enough.
+        [Test]
+        public void EveryCollectibleFitsTheCardOfTheDeathScreen()
+        {
+            DeathMenuScreen deathMenu = m_ui.GetComponentInChildren<DeathMenuScreen>(true);
+            AssertEachFits(deathMenu.FoundCard, m_collectibles,
+                collectible => deathMenu.ShowFound(collectible, m_collectibles.Count, m_collectibles.Count));
+        }
+
         [Test]
         public void EveryAchievementFitsThePopupOfTheRun()
         {
-            LayOut(s_Devices[0]);
             GameMenuScreen gameMenu = m_ui.GetComponentInChildren<GameMenuScreen>(true);
-            RectTransform popup = (RectTransform)gameMenu.AchievementPopup.transform;
-            TMP_Text label = popup.Find("LabelText").GetComponent<TMP_Text>();
-            RectTransform reward = (RectTransform)popup.Find("Reward");
-            TMP_Text[] texts = popup.GetComponentsInChildren<TMP_Text>(true);
-            string[] savedTexts = System.Array.ConvertAll(texts, text => text.text);
-            AchievementCatalog catalog = AssetDatabase.LoadAssetAtPath<AchievementCatalog>(k_AchievementCatalogPath);
-            List<string> problems = new List<string>();
+            AssertEachFits(gameMenu.AchievementPopup, m_achievements, gameMenu.ShowAchievement);
+        }
+
+        [Test]
+        public void EveryCollectibleFitsThePopupOfTheRun()
+        {
+            GameMenuScreen gameMenu = m_ui.GetComponentInChildren<GameMenuScreen>(true);
+            AssertEachFits(gameMenu.CollectiblePopup, m_collectibles,
+                collectible => gameMenu.ShowCollectible(collectible, m_collectibles.Count));
+        }
+
+        // The scene keeps the page with the most entries, the others leave some of them out.
+        [Test]
+        public void EveryCollectibleFitsItsPage()
+        {
+            CollectiblePageScreen page = m_ui.GetComponentInChildren<CollectiblePageScreen>(true);
+            int longestText = m_collectibles.Max(collectible => collectible.Entries.Count);
+            Assert.That(page.Entries.Count, Is.EqualTo(longestText), "It has not as many entries as the longest text");
             try
             {
-                foreach (AchievementData achievement in catalog.Achievements)
-                {
-                    gameMenu.ShowAchievement(achievement);
-                    LayoutRebuilder.ForceRebuildLayoutImmediate(reward);
-                    foreach (TMP_Text text in texts)
-                    {
-                        text.ForceMeshUpdate(true, true);
-                        AddIfTooLarge(problems, text);
-                    }
-
-                    float gap = GetRect(reward).xMin - GetShownRect(label).xMax;
-                    if (gap < -k_Tolerance)
-                    {
-                        problems.Add(string.Format(CultureInfo.InvariantCulture,
-                            "The reward of {0} reaches {1:0.#} into the label", achievement.Id, -gap));
-                    }
-                }
+                AssertEachFits(page.gameObject, m_collectibles, page.ShowTexts);
             }
             finally
             {
-                for (int i = 0; i < texts.Length; i++)
+                foreach (CollectibleEntryText entry in page.Entries)
                 {
-                    texts[i].text = savedTexts[i];
+                    entry.gameObject.SetActive(true);
                 }
             }
-
-            Assert.That(problems, Is.Empty);
         }
 
-        // The card hangs under the tiles and the buttons stand on the bottom, so a short display brings them
+        // The collectible stands between the back button and the text, which is higher on a taller display.
+        [TestCaseSource(nameof(s_Devices))]
+        public void EveryPageHasRoomForItsCollectible(Device device)
+        {
+            LayOut(device);
+            Transform page = m_ui.GetComponentInChildren<CollectiblePageScreen>(true).transform;
+            Rect frame = GetRect((RectTransform)page.Find(k_FramePath));
+            Rect panel = GetRect((RectTransform)page.Find(k_PanelPath));
+            Assert.That(frame.yMin, Is.GreaterThanOrEqualTo(panel.yMax - k_Tolerance), "It stands behind the text");
+            Assert.That(Mathf.Min(frame.width, frame.height), Is.GreaterThanOrEqualTo(k_MinRoomForACollectible),
+                string.Format(CultureInfo.InvariantCulture, "{0:0.#} x {1:0.#} are left for it", frame.width,
+                    frame.height));
+        }
+
+        // The cards hang under the tiles and the buttons stand on the bottom, so a short display brings them
         // together.
         [TestCaseSource(nameof(s_Devices))]
-        public void TheCardOfTheDeathScreenStaysAboveItsButtons(Device device)
+        public void TheCardsOfTheDeathScreenStayAboveItsButtons(Device device)
         {
             LayOut(device);
             DeathMenuScreen deathMenu = m_ui.GetComponentInChildren<DeathMenuScreen>(true);
-            float cardBottom = GetRect((RectTransform)deathMenu.UnlockedCard.transform).yMin;
             float buttonsTop = GetRect((RectTransform)deathMenu.ReviveButton.transform).yMax;
-            string message = string.Format(CultureInfo.InvariantCulture,
-                "The card reaches {0:0.#} into the revive button", buttonsTop - cardBottom);
-            Assert.That(cardBottom, Is.GreaterThanOrEqualTo(buttonsTop - k_Tolerance), message);
+            foreach (GameObject card in new[] { deathMenu.UnlockedCard, deathMenu.FoundCard })
+            {
+                float cardBottom = GetRect((RectTransform)card.transform).yMin;
+                string message = string.Format(CultureInfo.InvariantCulture,
+                    "{0} reaches {1:0.#} into the revive button", card.name, buttonsTop - cardBottom);
+                Assert.That(cardBottom, Is.GreaterThanOrEqualTo(buttonsTop - k_Tolerance), message);
+            }
         }
 
         // The UI is 450 units wide on every phone, so a unit is smallest on the narrowest ones. A control
@@ -395,6 +388,53 @@ namespace SpaceEscaper.Tests
                 device.SafeAreaInPixels.size / scaleFactor);
         }
 
+        // A popup of the run or a card of the death screen shows one thing at a time, and the scene keeps an example.
+        // Here it shows them all, one after another. Both are as wide on every display, so one of them is enough.
+        private void AssertEachFits<T>(GameObject panel, IReadOnlyList<T> all, System.Action<T> show)
+        {
+            LayOut(s_Devices[0]);
+            Graphic[] contents = System.Array.FindAll(panel.GetComponentsInChildren<Graphic>(true),
+                graphic => graphic is TMP_Text || IsPicture(graphic));
+            LocalizedText[] localizedTexts = panel.GetComponentsInChildren<LocalizedText>(true);
+            string[] savedKeys = System.Array.ConvertAll(localizedTexts, text => text.Key);
+            TMP_Text[] texts = panel.GetComponentsInChildren<TMP_Text>(true);
+            string[] savedTexts = System.Array.ConvertAll(texts, text => text.text);
+            List<string> problems = new List<string>();
+            try
+            {
+                foreach (T one in all)
+                {
+                    show(one);
+                    foreach (LayoutGroup group in panel.GetComponentsInChildren<LayoutGroup>(true))
+                    {
+                        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)group.transform);
+                    }
+
+                    foreach (TMP_Text text in texts)
+                    {
+                        text.ForceMeshUpdate(true, true);
+                        AddIfTooLarge(problems, text);
+                    }
+
+                    AddOverlaps(problems, contents);
+                }
+            }
+            finally
+            {
+                for (int i = 0; i < localizedTexts.Length; i++)
+                {
+                    localizedTexts[i].Show(savedKeys[i]);
+                }
+
+                for (int i = 0; i < texts.Length; i++)
+                {
+                    texts[i].text = savedTexts[i];
+                }
+            }
+
+            Assert.That(problems, Is.Empty);
+        }
+
         private void AddShownOutside(List<string> problems, Rect safeArea)
         {
             Rect screen = GetRect((RectTransform)m_ui.transform);
@@ -442,8 +482,9 @@ namespace SpaceEscaper.Tests
             }
         }
 
-        // A progress is one less than its target at most, and the medal counts all achievements. Rewards and prices
-        // show their data, as the scene does.
+        // The progress of an achievement is one less than its target at most, that of the collectibles gets there. The
+        // medal counts all achievements and the package all collectibles. Rewards and prices show their data, as the
+        // scene does.
         private void ShowLongestNumbers(LocalizedText text)
         {
             TextWithNumbers.TryRead(text.Text.text, LanguageManager.Get(text.Key), GetSeparator(k_GroupSeparatorKey),
@@ -453,9 +494,17 @@ namespace SpaceEscaper.Tests
             {
                 first = second - 1f;
             }
+            else if (text.Key == k_CollectiblesProgressKey)
+            {
+                first = second;
+            }
             else if (path.EndsWith("/" + k_RewardsBadgeLabelPath))
             {
-                first = m_achievementCount;
+                first = m_achievements.Count;
+            }
+            else if (path.EndsWith("/" + k_NewCollectiblesBadgeLabelPath))
+            {
+                first = m_collectibles.Count;
             }
 
             foreach (LongestNumbers longest in s_LongestNumbers)
@@ -537,6 +586,23 @@ namespace SpaceEscaper.Tests
             }
         }
 
+        // What stands on the right of a popup grows to the left with its number, toward the label. What is switched off
+        // for the one it shows keeps its old place.
+        private static void AddOverlaps(List<string> problems, Graphic[] allContents)
+        {
+            Graphic[] contents = System.Array.FindAll(allContents, graphic => graphic.isActiveAndEnabled);
+            for (int i = 0; i < contents.Length; i++)
+            {
+                for (int j = i + 1; j < contents.Length; j++)
+                {
+                    if (GetShownRect(contents[i]).Overlaps(GetShownRect(contents[j])))
+                    {
+                        problems.Add(GetPath(contents[i].transform) + " runs into " + GetPath(contents[j].transform));
+                    }
+                }
+            }
+        }
+
         private static char GetSeparator(string key)
         {
             return LanguageManager.Get(key)[0];
@@ -561,15 +627,20 @@ namespace SpaceEscaper.Tests
             if (text == null)
             {
                 Rect box = GetRect(graphic.rectTransform);
-                Image image = graphic as Image;
-                bool isPicture = image != null && image.sprite != null && image.type == Image.Type.Simple;
-                return isPicture ? GetDrawnPart(image.sprite, box) : box;
+                return IsPicture(graphic) ? GetDrawnPart(((Image)graphic).sprite, box) : box;
             }
 
             Bounds bounds = text.textBounds;
             Vector3 min = text.rectTransform.TransformPoint(bounds.min);
             Vector3 max = text.rectTransform.TransformPoint(bounds.max);
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        // An icon and not a frame, whose sprite is sliced.
+        private static bool IsPicture(Graphic graphic)
+        {
+            Image image = graphic as Image;
+            return image != null && image.sprite != null && image.type == Image.Type.Simple;
         }
 
         private static Rect GetDrawnPart(Sprite sprite, Rect box)

@@ -12,11 +12,12 @@ paths:
 im bild“): ein tiefblauer Schein, wo die Strecke verschwindet, runde Sterne, ganz schwache Wolken und ein Planet mit
 Ring, dazu eine etwas wärmere Sonne, blauere Schatten und Dunst über allem, was weit weg ist.
 
-- **Himmel:** `Materials/Skybox/2026/Sky.mat` (`ANIMO/Sky`) an den `Skybox`-Komponenten beider Kameras und in den
+- **Himmel:** `Materials/Skybox/2026/Sky.mat` (`ANIMO/Sky`) an den `Skybox`-Komponenten aller Kameras und in den
   Lighting-Einstellungen, dort nur für die Scene View. Alles darin ist gerechnet, ohne Bild: Sterne bleiben in jeder
   Auflösung rund und scharf. Regler für Schein, Wolken, Sterne und den Platz des Planeten stehen am Material. Ihn
   beleuchtet die Sonne der Szene. Sterne und Wolken liegen auf zwei flachen Bildern, eins passt zur Kamera im Run, eins
-  zum Menü, dazwischen liegt eine Naht, die nur beim Schwenk am Start kurz durchs Bild läuft.
+  zum Menü, dazwischen liegt eine Naht, die nur beim Schwenk am Start kurz durchs Bild läuft. Die Kamera der Fundstücke
+  (seit v1.8.0) schaut waagrecht, 16° nach links, so steht kein Planet hinter dem Stück (`collectibles.md`).
 - **Der Schein und der Dunst haben dieselbe Farbe:** die Fog-Farbe der Szene (Window > Rendering > Lighting >
   Environment, Mode „Linear“, 40 bis 330 Einheiten). `Space.hlsl` rechnet daraus für jede Blickrichtung, wie blau es
   dort ist, so verschwindet Entferntes genau im Himmel dahinter. Ohne Fog wäre auch der Schein weg, das prüft
@@ -28,7 +29,7 @@ Ring, dazu eine etwas wärmere Sonne, blauere Schatten und Dunst über allem, wa
   `#3F4565`), bis dahin kam es aus Unitys Standard-Himmel.
 - **Nur einmal gerechnet** (seit v1.7.1, Moritz, 27.12.2026: „Ja hört sich gut an. Mache das“): Pro Pixel kostet der
   Himmel 109 Anweisungen, an Sternen und Planet bis zu 72 mehr, und im Run sind im Mittel 83 % der Pixel Himmel. Nach
-  dem Schwenk am Start steht die Kamera aber fast still. `SkyPicture` an beiden Kameras malt ihn deshalb in ein Bild und
+  dem Schwenk am Start steht die Kamera aber fast still. `SkyPicture` an jeder Kamera malt ihn deshalb in ein Bild und
   zeigt danach nur noch das (`ANIMO/SkyPicture`, eine Textur). Was das spart, steht unter `rendering.md`.
   - **Das Bild** zeigt die Richtung, in der die Kamera zur Ruhe kommt (`CameraMotor.RestingRotation`), in der vollen
     Auflösung des Bildschirms und an jedem Rand 4 % weiter, so reicht es auch im Kamera-Shake. Es entsteht in 16

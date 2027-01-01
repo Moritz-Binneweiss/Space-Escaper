@@ -8,8 +8,8 @@ using UnityEngine.Android;
 namespace SpaceEscaper
 {
     /// <summary>
-    /// Vibrates the phone: a tick for a coin, a thump that dies away for a crash. The settings switch it off, the
-    /// Classic Mode goes without, as 2020 did, and anywhere but on Android it does nothing.
+    /// Vibrates the phone: a tick for a coin, a firmer click for a collectible, a thump that dies away for a crash. The
+    /// settings switch it off, the Classic Mode goes without, as 2020 did, and anywhere but on Android it does nothing.
     /// </summary>
     /// <remarks>
     /// Talks to the vibrator of Android itself, because Handheld.Vibrate has no short impulse. The permission it needs
@@ -21,6 +21,7 @@ namespace SpaceEscaper
         internal enum Effect
         {
             Coin,
+            Collectible,
             Crash,
         }
 
@@ -33,6 +34,10 @@ namespace SpaceEscaper
         private const long k_TickDuration = 15;
         private const int k_TickStrength = 90;
 
+        // The click for a collectible on these phones, about twice of both.
+        private const long k_ClickDuration = 30;
+        private const int k_ClickStrength = 190;
+
         private const int k_NoRepeat = -1;
 
         // The crash hits at full strength and dies away in about a quarter of a second. It ends at zero, which stops
@@ -44,6 +49,7 @@ namespace SpaceEscaper
         private static AndroidJavaObject s_vibrator;
         private static IntPtr s_vibrateMethod;
         private static AndroidJavaObject s_tick;
+        private static AndroidJavaObject s_click;
         private static AndroidJavaObject s_thump;
 
         // Missing before Android 13.
@@ -63,6 +69,8 @@ namespace SpaceEscaper
 
         public static void VibrateForCoin() => Vibrate(Effect.Coin);
 
+        public static void VibrateForCollectible() => Vibrate(Effect.Collectible);
+
         public static void VibrateForCrash() => Vibrate(Effect.Crash);
 
         private static void Vibrate(Effect effect)
@@ -79,7 +87,7 @@ namespace SpaceEscaper
                 return;
             }
 
-            AndroidJavaObject vibration = effect == Effect.Coin ? s_tick : s_thump;
+            AndroidJavaObject vibration = GetVibration(effect);
             if (s_attributes != null)
             {
                 s_vibrator.Call(s_vibrateMethod, vibration, s_attributes);
@@ -103,9 +111,14 @@ namespace SpaceEscaper
             int apiLevel = version.GetStatic<int>("SDK_INT");
 
             using AndroidJavaClass effects = new AndroidJavaClass("android.os.VibrationEffect");
-            s_tick = apiLevel >= k_Android10
+            bool hasOwnEffects = apiLevel >= k_Android10;
+            s_tick = hasOwnEffects
                 ? effects.CallStatic<AndroidJavaObject>("createPredefined", effects.GetStatic<int>("EFFECT_TICK"))
                 : effects.CallStatic<AndroidJavaObject>("createOneShot", k_TickDuration, k_TickStrength);
+            s_click = hasOwnEffects
+                ? effects.CallStatic<AndroidJavaObject>("createPredefined",
+                    effects.GetStatic<int>("EFFECT_HEAVY_CLICK"))
+                : effects.CallStatic<AndroidJavaObject>("createOneShot", k_ClickDuration, k_ClickStrength);
             s_thump = effects.CallStatic<AndroidJavaObject>("createWaveform", s_thumpDurations, s_thumpStrengths,
                 k_NoRepeat);
 
@@ -123,6 +136,21 @@ namespace SpaceEscaper
                 "vibrator");
             s_vibrateMethod = AndroidJNIHelper.GetMethodID(vibrator.GetRawClass(), "vibrate", signature);
             s_vibrator = vibrator;
+        }
+
+        private static AndroidJavaObject GetVibration(Effect effect)
+        {
+            switch (effect)
+            {
+                case Effect.Coin:
+                    return s_tick;
+
+                case Effect.Collectible:
+                    return s_click;
+
+                default:
+                    return s_thump;
+            }
         }
 #endif
     }

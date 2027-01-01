@@ -28,9 +28,18 @@ namespace SpaceEscaper
 
         private readonly List<GameObject> m_activeTiles = new List<GameObject>();
 
-        // For tests, which check that the tiles and the spawn point line up end to end.
+        /// <summary>
+        /// Where the last tile ends and the next one will start.
+        /// </summary>
+        public float NextSpawnZ => m_nextSpawnZ;
+
+        // For the test menu, which puts a collectible on one, and for tests, which check that they line up end to end.
         internal IReadOnlyList<GameObject> Tiles => m_activeTiles;
-        internal float NextSpawnZ => m_nextSpawnZ;
+
+        /// <summary>
+        /// Raised for every tile as it spawns, also for those the scene starts with.
+        /// </summary>
+        public event System.Action<GameObject> TileSpawned;
 
         private void OnEnable()
         {
@@ -97,7 +106,10 @@ namespace SpaceEscaper
             ClassicMode.DressTile(tile, m_player);
             m_activeTiles.Add(tile);
             m_nextSpawnZ += m_tileLength;
+            OnTileSpawned(tile);
         }
+
+        private void OnTileSpawned(GameObject tile) => TileSpawned?.Invoke(tile);
 
         private void DeleteOldestTile()
         {

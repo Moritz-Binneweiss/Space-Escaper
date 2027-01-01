@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 645af25ac57af3c48983c255bca2c03b, type: 3}
+  m_Name: CardNakyu
+  m_EditorClassIdentifier: SpaceEscaper::SpaceEscaper.CollectibleData
+  m_id: CardNakyu
+  m_title: NAKYU
+  m_kind: 1
+  m_icon: {fileID: 21300000, guid: ef6bb3654e6e4f9418823005e1e78672, type: 3}
+  m_model: {fileID: 8018846038867001717, guid: e117f4ee355958447b2a19d7a36d41cd, type: 3}
+  m_picture: {fileID: 21300000, guid: cf913491980b64d4881ee176fccf6334, type: 3}
+  m_entries:
+  - m_headingKey: 
+    m_textKey: collectibles.nakyu
+  - m_headingKey: collectibles.assessment
+    m_textKey: collectibles.nakyu.assessment

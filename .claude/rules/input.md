@@ -46,7 +46,8 @@ Editor-Neustart.
   Pixeln), bei 420 dpi also 21 Pixel. Unitys 10 Pixel sind auf dem Handy unter einem Millimeter: Ein Tipp, der leicht
   wackelt, zöge sonst die Liste oder das Sheet, auf dem sein Button liegt, und der Button klickte nicht. Das betrifft
   die Pause, die sich seit v1.5.5 wegwischen lässt, die Listen der Settings und der Achievements und die Credits. Im
-  Editor bleibt es bei 10 Pixeln.
+  Editor bleibt es bei 10 Pixeln. Ein Fundstück auf seiner Seite folgt dem Finger dagegen ab dem ersten Pixel, dort gibt
+  es nichts zu tippen (`CollectibleTouch`, seit v1.8.0).
 - Eingaben lassen sich im Play Mode per `InputSystem.QueueStateEvent` simulieren (so wurde die Umstellung getestet:
   UI-Klick, Pfeiltasten, Maus-Wischer). Ohne Fokus aufs Game-Fenster dafür vorübergehend `InputSystem.settings`
   umstellen (`editorInputBehaviorInPlayMode = AllDeviceInputAlwaysGoesToGameView`, `backgroundBehavior = IgnoreFocus`)
